@@ -1,0 +1,13 @@
+# Backup types
+
+{% embed url="https://aws.amazon.com/compare/the-difference-between-incremental-differential-and-other-backups/" %}
+
+| **Backup types**    | **Data**                                                                                                                 | **Backup speed**                                                        | **Storage space**                                | **Restoration speed**                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Active full         | Copies all data.                                                                                                         | Slow.                                                                   | Substantial.                                     | Fast.                                                                               |
+| Incremental         | Copies only the changed data since last backup.                                                                          | Faster than differential.                                               | Smaller than differential.                       | Slower than differential as it requires a full backup plus all incremental backups. |
+| Differential        | Copies changed data since last full backup.                                                                              | Slower than incremental but faster than active full backup.             | Gets larger especially with subsequent backups.  | Faster than incremental as it requires just the full and last differential.         |
+| Synthetic full      | Copies changed data incrementally but consolidates changes with the last full backup to create a synthetic full backup.  | Faster than active full as it copies only incremental changes.          | About the same storage as active full.           | Similar to active full.                                                             |
+| Incremental forever | Creates one full, then subsequent (forever) incrementals.                                                                | Faster than synthetic full as it never creates subsequent full backups. | Takes less space than active and synthetic full. | Offers faster restoration than active and synthetic full.                           |
+
+<br>
