@@ -2,7 +2,7 @@
 
 AWS Systems Manager is a comprehensive management service that allows you to manage your infrastructure, automate operations, and ensure the security and compliance of your environment. It’s designed to help you manage your Amazon EC2 instances, on-premises servers, and other resources in a unified manner. Let's dive into the specific features you mentioned across different areas:
 
-{% embed url="https://aws.amazon.com/systems-manager/pricing/" %}
+[https://aws.amazon.com/systems-manager/pricing/](https://aws.amazon.com/systems-manager/pricing/)
 
 #### 1. **Operation Management**
 

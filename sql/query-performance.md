@@ -1,6 +1,6 @@
 # Query Performance
 
-{% embed url="https://learn.microsoft.com/en-us/sql/relational-databases/performance/display-the-estimated-execution-plan?view=sql-server-ver17" %}
+[https://learn.microsoft.com/en-us/sql/relational-databases/performance/display-the-estimated-execution-plan?view=sql-server-ver17](https://learn.microsoft.com/en-us/sql/relational-databases/performance/display-the-estimated-execution-plan?view=sql-server-ver17)
 
 * Subqueries can be written as JOINs, and vice versa.
 * Depending on the case, `EXISTS` and `NOT EXISTS` can perform better.

@@ -1,6 +1,6 @@
 # My Dockerize and k8s experience with MSSQL and .NET
 
-{% embed url="https://github.com/alperenakkoz/Library-Website/tree/master" %}
+[https://github.com/alperenakkoz/Library-Website/tree/master](https://github.com/alperenakkoz/Library-Website/tree/master)
 
 1-  Run docker init in the project. It will create a Dockerfile for the application. You can check it's details but it's probably going to be enough. For my case it wasn't. I needed to download icu-libs .
 
@@ -47,9 +47,9 @@ ENTRYPOINT ["dotnet", "Library.dll"]
 
 First, I took the backup of the DB. The key problem here is that you cannot put and make it work. You need a few steps.
 
-{% embed url="https://learn.microsoft.com/en-us/sql/linux/tutorial-restore-backup-in-sql-server-container?view=sql-server-ver17&tabs=cli" %}
+[https://learn.microsoft.com/en-us/sql/linux/tutorial-restore-backup-in-sql-server-container?view=sql-server-ver17&tabs=cli](https://learn.microsoft.com/en-us/sql/linux/tutorial-restore-backup-in-sql-server-container?view=sql-server-ver17&tabs=cli)
 
-{% embed url="https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-migrate-restore-database?view=sql-server-ver17" %}
+[https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-migrate-restore-database?view=sql-server-ver17](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-migrate-restore-database?view=sql-server-ver17)
 
 ```sql
 --inside mssql or using sqlcmd
@@ -166,10 +166,11 @@ FROM DISK = 'C:\Users\alper\OneDrive\Desktop\Library-Website\backup\Library.bak'
 
 7- It's time to integrate k8s. I created 2 deployments, 2 services, 1 configmap and 1 secret. The folder is below. I created secret without yaml file.
 
-{% embed url="https://github.com/alperenakkoz/Library-Website/tree/master/k8s" %}
+[https://github.com/alperenakkoz/Library-Website/tree/master/k8s](https://github.com/alperenakkoz/Library-Website/tree/master/k8s)
 
 8- I tested it in local with minikube now it's time to put in Actions.
 
+{% raw %}
 ```yaml
 name: Dockerize and Test with Kubernetes
 
@@ -262,3 +263,4 @@ jobs:
           docker push alperenakkoz/library-website-db:latest
           docker push alperenakkoz/library-website-server:latest
 ```
+{% endraw %}

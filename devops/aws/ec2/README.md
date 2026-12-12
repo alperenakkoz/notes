@@ -86,7 +86,7 @@ aws ec2 modify-instance-maintenance-options \
 
 <figure><img src="../../../.gitbook/assets/image (1).png" alt=""><figcaption></figcaption></figure>
 
-{% embed url="https://docs.aws.amazon.com/cli/latest/reference/ec2/get-console-screenshot.html" %}
+[https://docs.aws.amazon.com/cli/latest/reference/ec2/get-console-screenshot.html](https://docs.aws.amazon.com/cli/latest/reference/ec2/get-console-screenshot.html)
 
 ***
 

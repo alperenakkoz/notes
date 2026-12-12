@@ -237,7 +237,7 @@ You can’t use these as variable names (reserved by AWS):
 
 A list of third-party service providers can be integrated to work with EventBridge. Events will emit from the service provider into your Event Bus.
 
-{% embed url="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html" %}
+[https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html)
 
 ***
 

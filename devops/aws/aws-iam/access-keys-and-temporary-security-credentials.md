@@ -8,7 +8,7 @@ Access keys consist of two parts: an access key ID (for example, `AKIAIOSFODNN7E
 
 ***
 
-{% embed url="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html" %}
+[https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html)
 
 You can use the AWS Security Token Service (AWS STS) to create and provide trusted users with temporary security credentials that can control access to your AWS resources. **Temporary security credentials work almost identically to long-term access key credentials**, with the following differences:
 

@@ -30,7 +30,7 @@ You can use roles to delegate access to users, applications, or services that do
 
 ***
 
-{% embed url="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities" %}
+[https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities)
 
 IAM quotas
 
@@ -74,7 +74,7 @@ With resource-based policies, you can specify who has access to the resource and
 
 You must use the `Principal` element in [resource-based policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html).
 
-{% embed url="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html" %}
+[https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html)
 
 * ```json
   {
@@ -146,7 +146,7 @@ A **Trust Policy** is a special type of policy that defines **who can assume** a
 
 **Role Passing** is the process by which an IAM role is **passed** to a service like **EC2**, **Lambda**, or **ECS** so that the service can assume the role and access resources on behalf of the entity (e.g., a user, service, or application).
 
-{% embed url="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html" %}
+[https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)
 
 ```json
 {

@@ -8,7 +8,7 @@ Containers          2                   0                   212 B               
 Local Volumes       2                   1                   36 B                0 B (0%)
 ```
 
-{% embed url="https://docs.docker.com/reference/cli/docker/system/events/" %}
+[https://docs.docker.com/reference/cli/docker/system/events/](https://docs.docker.com/reference/cli/docker/system/events/)
 
 ```bash
 #This command displays system wide information regarding the Docker installation

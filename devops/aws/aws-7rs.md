@@ -1,6 +1,6 @@
 # AWS 7Rs
 
-{% embed url="https://builder.aws.com/content/2cKbgI3WsAYTiDM0J48uEMVqOVW/understanding-the-7-rs-cloud-migration-strategies" %}
+[https://builder.aws.com/content/2cKbgI3WsAYTiDM0J48uEMVqOVW/understanding-the-7-rs-cloud-migration-strategies](https://builder.aws.com/content/2cKbgI3WsAYTiDM0J48uEMVqOVW/understanding-the-7-rs-cloud-migration-strategies)
 
 <figure><img src="../../.gitbook/assets/aws-.webp" alt=""><figcaption></figcaption></figure>
 

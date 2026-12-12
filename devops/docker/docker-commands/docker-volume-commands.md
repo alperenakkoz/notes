@@ -1,6 +1,6 @@
 # Docker volume commands
 
-{% embed url="https://docs.docker.com/reference/cli/docker/volume/" %}
+[https://docs.docker.com/reference/cli/docker/volume/](https://docs.docker.com/reference/cli/docker/volume/)
 
 ```bash
 docker volume create foo

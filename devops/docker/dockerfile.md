@@ -90,4 +90,4 @@ ONBUILD RUN echo "This is a triggered instruction for build time."
 | Combining with Args | Works well with CMD to define default arguments                                          | Typically overridden when ENTRYPOINT is used                               |
 | Typical Examples    | `ENTRYPOINT ["python"]` to always run Python                                             | `CMD ["app.py"]` as a default script to execute with Python                |
 
-{% embed url="https://spacelift.io/blog/docker-entrypoint-vs-cmd" %}
+[https://spacelift.io/blog/docker-entrypoint-vs-cmd](https://spacelift.io/blog/docker-entrypoint-vs-cmd)

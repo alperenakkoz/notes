@@ -6,6 +6,6 @@
 
 You can also redirect to another action or return view etc.
 
-{% embed url="https://learn.microsoft.com/en-us/aspnet/core/web-api/action-return-types?view=aspnetcore-9.0#actionresult-vs-iactionresult" %}
+[https://learn.microsoft.com/en-us/aspnet/core/web-api/action-return-types?view=aspnetcore-9.0#actionresult-vs-iactionresult](https://learn.microsoft.com/en-us/aspnet/core/web-api/action-return-types?view=aspnetcore-9.0#actionresult-vs-iactionresult)
 
-{% embed url="https://www.c-sharpcorner.com/UploadFile/dacca2/various-return-types-from-mvc-controller/" %}
+[https://www.c-sharpcorner.com/UploadFile/dacca2/various-return-types-from-mvc-controller/](https://www.c-sharpcorner.com/UploadFile/dacca2/various-return-types-from-mvc-controller/)

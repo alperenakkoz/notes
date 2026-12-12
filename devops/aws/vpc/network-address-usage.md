@@ -8,7 +8,7 @@ Peered: 128000 default, 512000 quota increase
 
 You can manually calculate or use CloudWatch NAU metrics to automatically keeping track. You need to enable it on VPC. Also add a CloudWatch Alarm for it
 
-{% embed url="https://docs.aws.amazon.com/vpc/latest/userguide/network-address-usage.html" %}
+[https://docs.aws.amazon.com/vpc/latest/userguide/network-address-usage.html](https://docs.aws.amazon.com/vpc/latest/userguide/network-address-usage.html)
 
 | Resource                                                                                                         | NAU units |
 | ---------------------------------------------------------------------------------------------------------------- | --------- |

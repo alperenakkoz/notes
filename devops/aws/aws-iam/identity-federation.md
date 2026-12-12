@@ -1,6 +1,6 @@
 # Identity Federation
 
-{% embed url="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html" %}
+[https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html)
 
 Allows users to exist on a different platform. Example; accessing AWS with your Facebook account.
 

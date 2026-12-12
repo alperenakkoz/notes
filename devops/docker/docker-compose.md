@@ -2,7 +2,7 @@
 
 docker-compose.yml
 
-{% embed url="https://docs.docker.com/compose/" %}
+[https://docs.docker.com/compose/](https://docs.docker.com/compose/)
 
 ```yaml
 networks:

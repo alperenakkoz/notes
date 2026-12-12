@@ -4,7 +4,7 @@ description: mssql
 
 # Functions
 
-{% embed url="https://www.w3schools.com/sql/sql_ref_sqlserver.asp" %}
+[https://www.w3schools.com/sql/sql_ref_sqlserver.asp](https://www.w3schools.com/sql/sql_ref_sqlserver.asp)
 
 For strings;
 

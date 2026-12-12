@@ -1,6 +1,6 @@
 # Backup types
 
-{% embed url="https://aws.amazon.com/compare/the-difference-between-incremental-differential-and-other-backups/" %}
+[https://aws.amazon.com/compare/the-difference-between-incremental-differential-and-other-backups/](https://aws.amazon.com/compare/the-difference-between-incremental-differential-and-other-backups/)
 
 | **Backup types**    | **Data**                                                                                                                 | **Backup speed**                                                        | **Storage space**                                | **Restoration speed**                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------- |

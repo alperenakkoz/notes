@@ -12,7 +12,7 @@ There are a lot of options. Most used ones;
 * [`-i, --interactive`](https://docs.docker.com/reference/cli/docker/container/run/#interactive)use it to keep STDIN open even if not attached
 * [`-t, --tty`](https://docs.docker.com/reference/cli/docker/container/run/#tty)use it to allocate a pseudo -TTY
 
-{% embed url="https://stackoverflow.com/questions/30209776/docker-container-will-automatically-stop-after-docker-run-d" %}
+[https://stackoverflow.com/questions/30209776/docker-container-will-automatically-stop-after-docker-run-d](https://stackoverflow.com/questions/30209776/docker-container-will-automatically-stop-after-docker-run-d)
 
 * [`--rm`](https://docs.docker.com/reference/cli/docker/container/run/#rm) automatically remove the container and its associated anonymous volumes when it exits
 * [`-v, --volume`](https://docs.docker.com/reference/cli/docker/container/run/#volume)bind mount a volume
@@ -23,7 +23,7 @@ There are a lot of options. Most used ones;
 * [`-w, --workdir`](https://docs.docker.com/reference/cli/docker/container/run/#workdir) Working directory inside the container
 * `--entrypoint` overwrite the default ENTRYPOINT of the image
 
-{% embed url="https://stackoverflow.com/questions/28721699/root-password-inside-a-docker-container" %}
+[https://stackoverflow.com/questions/28721699/root-password-inside-a-docker-container](https://stackoverflow.com/questions/28721699/root-password-inside-a-docker-container)
 
 [Docker container](https://docs.docker.com/reference/cli/docker/container/) commands. It's for managing containers.
 

@@ -8,7 +8,7 @@ It's good for automate some tasks in SQL.&#x20;
 
 They are precompiled and can have multiple operations because of that it boosts performance.
 
-{% embed url="https://www.tutorialsteacher.com/articles/functions-vs-stored-procedures-in-sqlserver" %}
+[https://www.tutorialsteacher.com/articles/functions-vs-stored-procedures-in-sqlserver](https://www.tutorialsteacher.com/articles/functions-vs-stored-procedures-in-sqlserver)
 
 ```sql
 CREATE PROCEDURE NAME 
@@ -24,4 +24,4 @@ GO;
 EXEC SP_NAME @Parameter = 5;
 ```
 
-{% embed url="https://www.geeksforgeeks.org/sql/what-is-stored-procedures-in-sql/" %}
+[https://www.geeksforgeeks.org/sql/what-is-stored-procedures-in-sql/](https://www.geeksforgeeks.org/sql/what-is-stored-procedures-in-sql/)

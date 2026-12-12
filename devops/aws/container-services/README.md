@@ -54,11 +54,9 @@ docker push <ecr_uri>:latest
 2. **Cannot Be Shared**\
    Each EKS cluster is isolated, meaning that you cannot share an EKS cluster across different AWS accounts or Kubernetes clusters. The control plane is dedicated to a single cluster, ensuring that the resources are only used by that cluster.
 
-{% embed url="https://docs.aws.amazon.com/eks/latest/userguide/eks-deployment-options.html" %}
+[https://docs.aws.amazon.com/eks/latest/userguide/eks-deployment-options.html](https://docs.aws.amazon.com/eks/latest/userguide/eks-deployment-options.html)
 
-{% hint style="info" %}
-Not same as k8s. It has specifics too and AWS owned.
-{% endhint %}
+> **Info:** Not same as k8s. It has specifics too and AWS owned.
 
 | **Feature**                            | **Amazon EC2 (EKS)**                                                                                                                                                                              | **AWS Fargate (EKS)**                                                                                                                                                                                  |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

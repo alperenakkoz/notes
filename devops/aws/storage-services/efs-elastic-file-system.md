@@ -22,9 +22,7 @@
 * EFS client enables the ability to use Amazon CloudWatch to monitor an EFS file system's mount status.
 * You need to install the Amazon EFS client on an Amazon EC2 instance prior to mounting an EFS file system.&#x20;
 
-{% hint style="info" %}
-includes the Amazon EFS mount helper, which makes it easier to **mount EFS file systems**
-{% endhint %}
+> **Info:** includes the Amazon EFS mount helper, which makes it easier to **mount EFS file systems**
 
 _mount helper is a program that you use when you mount a specific type of file system_
 
@@ -37,9 +35,7 @@ _mount helper is a program that you use when you mount a specific type of file s
 * Auto-mounting EFS file systems when an EC2 instance reboots
 * Mounting a file system when creating a new EC2 instance
 
-{% hint style="info" %}
-Before EFS mount helper, standard Linux NFS client was recommended for mounting.
-{% endhint %}
+> **Info:** Before EFS mount helper, standard Linux NFS client was recommended for mounting.
 
 * mount helper defines a new network file system type, called **efs**
   * which is fully compatible with the standard **mount** command in Linux.

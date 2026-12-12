@@ -212,7 +212,7 @@ You build a container:
 
 ***
 
-{% embed url="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html" %}
+[https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html)
 
 ***
 

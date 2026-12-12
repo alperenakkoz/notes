@@ -134,9 +134,7 @@ The improve **read contention** which in-turn improves performance and latency:
 
 * Read contention is when multiple processes or instances competing for access to the same index or data block at the same time.
 
-{% hint style="info" %}
-You **must have automatic backups enabled** to use Read Replicas.
-{% endhint %}
+> **Info:** You **must have automatic backups enabled** to use Read Replicas.
 
 **Asynchronous replication** occurs between the primary RDS instance and the replicas.
 
@@ -481,9 +479,7 @@ aws rds create-db-instance \
   --engine-version 8.0.23
 ```
 
-{% hint style="info" %}
-**Public Access** does not override Security Groups rules, so ensure you allow inbound traffic on your specific DB ports.
-{% endhint %}
+> **Info:** **Public Access** does not override Security Groups rules, so ensure you allow inbound traffic on your specific DB ports.
 
 The **Public Access** feature is useful when you are confident with password authentication and security groups, and you want the convenience to connect to the RDS instance without having to use an intermediate way of accessing the RDS instance's database.
 

@@ -41,4 +41,4 @@ Open-source file system for parallel computing
 
 ***
 
-{% embed url="https://aws.amazon.com/fsx/when-to-choose-fsx/" %}
+[https://aws.amazon.com/fsx/when-to-choose-fsx/](https://aws.amazon.com/fsx/when-to-choose-fsx/)

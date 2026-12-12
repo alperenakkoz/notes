@@ -1,6 +1,6 @@
 # Clustered and Non-Clustered Index
 
-{% embed url="https://www.geeksforgeeks.org/sql/difference-between-clustered-and-non-clustered-index/" %}
+[https://www.geeksforgeeks.org/sql/difference-between-clustered-and-non-clustered-index/](https://www.geeksforgeeks.org/sql/difference-between-clustered-and-non-clustered-index/)
 
 #### **Clustered Index**
 

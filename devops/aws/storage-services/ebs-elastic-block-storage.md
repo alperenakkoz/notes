@@ -34,9 +34,7 @@ Volumes are automatically replicated within their Availability Zone (AZ) to prot
 * **Throughput Optimized HDD (st1)** — magnetic drive optimized for quick throughput
 * **Magnetic (standard)** — previous generation HDD
 
-{% hint style="info" %}
-All io2 volumes created after November 21 2023 are io2 Block Express volumes. You can convert previous io2 to io2 block express.
-{% endhint %}
+> **Info:** All io2 volumes created after November 21 2023 are io2 Block Express volumes. You can convert previous io2 to io2 block express.
 
 ***
 

@@ -272,7 +272,7 @@ namespace PizzaExample
 
 Instead of giving long parameters to constructor you divide the process.
 
-{% embed url="https://refactoring.guru/design-patterns/builder/csharp/example" %}
+[https://refactoring.guru/design-patterns/builder/csharp/example](https://refactoring.guru/design-patterns/builder/csharp/example)
 
 ### Prototype
 

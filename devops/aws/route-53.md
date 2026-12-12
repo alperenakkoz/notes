@@ -42,7 +42,7 @@ You can:
    * DNSSEC are a suite of extension specifications by the IETF for **securing data exchanged in the DNS in IP networks.**
    * DNSSEC signing lets DNS resolvers validate that a DNS response came from Route 53 and has not been tampered with.
 
-{% embed url="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-ksk.html" %}
+[https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-ksk.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-ksk.html)
 
 ***
 

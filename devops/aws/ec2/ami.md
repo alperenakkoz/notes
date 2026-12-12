@@ -88,7 +88,7 @@ Can be selected based on;
 1. EBS-backed Instances : The storage is independent of the instance
 2. Instance Store-backed Instances : It won't survive stop, hibernate, terminate
 
-{% embed url="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html" %}
+[https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html)
 
 #### **AMI Launch Permissions**
 

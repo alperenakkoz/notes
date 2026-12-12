@@ -2,9 +2,7 @@
 
 Amazon EKS is a managed service that eliminates the need to install, operate and maintain your own k8s control plane on AWS.
 
-{% hint style="info" %}
-You are still connecting and managing your cluster via KubeCTL
-{% endhint %}
+> **Info:** You are still connecting and managing your cluster via KubeCTL
 
 Use ALB to route traffic to your nodes **via the AWS ALB ingress controller**.
 
@@ -41,9 +39,9 @@ EKS can use for its compıte nodes;
 
 Third party add ons:
 
-{% embed url="https://docs.aws.amazon.com/eks/latest/userguide/workloads-add-ons-available-vendors.html" %}
+[https://docs.aws.amazon.com/eks/latest/userguide/workloads-add-ons-available-vendors.html](https://docs.aws.amazon.com/eks/latest/userguide/workloads-add-ons-available-vendors.html)
 
-{% embed url="https://docs.aws.amazon.com/eks/latest/userguide/community-addons.html" %}
+[https://docs.aws.amazon.com/eks/latest/userguide/community-addons.html](https://docs.aws.amazon.com/eks/latest/userguide/community-addons.html)
 
 ***
 
@@ -89,7 +87,7 @@ eksctl create cluster -f cluster.yaml
 
 EKS-D is a k8s distribution based on and used by EKS to create reliable and secure k8s clusters.
 
-{% embed url="https://distro.eks.amazonaws.com/" %}
+[https://distro.eks.amazonaws.com/](https://distro.eks.amazonaws.com/)
 
 Use cases:
 

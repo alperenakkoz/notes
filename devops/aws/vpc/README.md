@@ -33,7 +33,7 @@ A subnet is a range of IP addresses in your VPC. Subnets are used to divide the 
 
 200 subnets per VPC.
 
-{% embed url="https://cidr.xyz/" %}
+[https://cidr.xyz/](https://cidr.xyz/)
 
 Each subnet must have a **CIDR block** (a range of IP addresses). This block must be a subset of the VPC's CIDR range. The allowed IPv4 CIDR block size for a subnet is between a `/28` netmask and `/16` netmask. The first four IP addresses and the last IP address in each subnet CIDR block are not available for your use, and they cannot be assigned to a resource, such as an EC2 instance. For example, in a subnet with CIDR block `10.0.0.0/24`, the following five IP addresses are reserved:
 
@@ -63,7 +63,7 @@ Each subnet must explicitly or implicitly associated with route table. A subnet 
 
 Destination is the where request will go (IPv4 and IPv6 CIDR blocks or managed prefix list) .
 
-{% embed url="https://stackoverflow.com/questions/47374929/what-is-destination-and-target-in-route-table-aws-vpc" %}
+[https://stackoverflow.com/questions/47374929/what-is-destination-and-target-in-route-table-aws-vpc](https://stackoverflow.com/questions/47374929/what-is-destination-and-target-in-route-table-aws-vpc)
 
 Target;
 
@@ -163,7 +163,7 @@ Redundant within a single subnet. You need NAT Gateway per subnet.
 
 You pay; per hour, per GB . Can get expensive quickly
 
-{% embed url="https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html" %}
+[https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html)
 
 Two connection modes;
 

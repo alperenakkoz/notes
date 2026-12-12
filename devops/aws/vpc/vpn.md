@@ -38,7 +38,7 @@
 * Customer gateway device : a physical or software application
 * Transit gateway for multiples
 
-{% embed url="https://docs.aws.amazon.com/vpn/latest/s2svpn/Examples.html" %}
+[https://docs.aws.amazon.com/vpn/latest/s2svpn/Examples.html](https://docs.aws.amazon.com/vpn/latest/s2svpn/Examples.html)
 
 Features:
 

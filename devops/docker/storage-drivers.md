@@ -1,6 +1,6 @@
 # Storage drivers
 
-{% embed url="https://docs.docker.com/engine/storage/drivers/" %}
+[https://docs.docker.com/engine/storage/drivers/](https://docs.docker.com/engine/storage/drivers/)
 
 The layers are stacked on top of each other. When you create a new container, you add a new writable layer on top of the underlying layers. This layer is often called the “container layer”. All changes made to the running container, such as writing new files, modifying existing files, and deleting files, are written to this thin writable container layer.
 

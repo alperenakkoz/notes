@@ -179,7 +179,7 @@ A CloudWatch Metrics represents **a time-ordered set of data points**. It's a **
 
 CloudWatch comes with many **predefined** metrics that are generally name spaced by AWS service. For example;
 
-{% embed url="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html" %}
+[https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html)
 
 ***
 

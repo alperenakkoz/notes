@@ -58,7 +58,7 @@ You can use it to build **RESTful APIs**, **HTTP APIs**, and **WebSocket APIs**,
 
 For websocket you priced for number of messages sent and the data transfer size,&#x20;
 
-{% embed url="https://aws.amazon.com/api-gateway/pricing/" %}
+[https://aws.amazon.com/api-gateway/pricing/](https://aws.amazon.com/api-gateway/pricing/)
 
 ***
 

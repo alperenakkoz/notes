@@ -2,9 +2,7 @@
 
 The basic idea is that creating pipelines that help you for continuous integration and continuous delivery (or deployment).
 
-{% embed url="https://blog.bytebytego.com/p/a-crash-course-in-cicd" %}
-Nice picture
-{% endembed %}
+[https://blog.bytebytego.com/p/a-crash-course-in-cicd](https://blog.bytebytego.com/p/a-crash-course-in-cicd) (Nice picture)
 
 ### Continuous Integration <a href="#id-2fbf" id="id-2fbf"></a>
 

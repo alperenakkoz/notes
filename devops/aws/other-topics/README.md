@@ -3,32 +3,32 @@
 AWS Local Zones\
 Run applications on AWS infrastructure closer to your end users and workloads
 
-{% embed url="https://aws.amazon.com/about-aws/global-infrastructure/localzones/" %}
+[https://aws.amazon.com/about-aws/global-infrastructure/localzones/](https://aws.amazon.com/about-aws/global-infrastructure/localzones/)
 
 AWS Wavelength\
 Run applications using AWS Infrastructure and services in AWS telco partners’ data centers to meet your low latency, data residency, and resiliency needs. 5G
 
-{% embed url="https://aws.amazon.com/wavelength/" %}
+[https://aws.amazon.com/wavelength/](https://aws.amazon.com/wavelength/)
 
 AWS Outposts Family\
 Run AWS infrastructure and services on premises for a truly consistent hybrid experience
 
-{% embed url="https://aws.amazon.com/outposts/" %}
+[https://aws.amazon.com/outposts/](https://aws.amazon.com/outposts/)
 
 AWS Ground Station\
 Easily control satellites and ingest data with fully managed Ground Station as a Service
 
-{% embed url="https://aws.amazon.com/ground-station/" %}
+[https://aws.amazon.com/ground-station/](https://aws.amazon.com/ground-station/)
 
 AWS Snowball\
 Accelerate moving offline data or remote storage to the cloud
 
-{% embed url="https://aws.amazon.com/snowball/" %}
+[https://aws.amazon.com/snowball/](https://aws.amazon.com/snowball/)
 
 Amazon Kinesis\
 Collect, process, and analyze real-time video and data streams
 
-{% embed url="https://aws.amazon.com/kinesis/" %}
+[https://aws.amazon.com/kinesis/](https://aws.amazon.com/kinesis/)
 
 Amazon Macie
 

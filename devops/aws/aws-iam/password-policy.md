@@ -1,6 +1,6 @@
 # Password policy
 
-{% embed url="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html" %}
+[https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html)
 
 If an administrator does not set a custom password policy, IAM user passwords must meet the default AWS password policy.
 

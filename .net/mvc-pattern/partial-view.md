@@ -16,4 +16,4 @@ Partial views can be _chained_—a partial view can call another partial view if
 @await Html.PartialAsync("_PartialName", model)
 ```
 
-{% embed url="https://learn.microsoft.com/en-us/aspnet/core/mvc/views/partial?view=aspnetcore-9.0" %}
+[https://learn.microsoft.com/en-us/aspnet/core/mvc/views/partial?view=aspnetcore-9.0](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/partial?view=aspnetcore-9.0)

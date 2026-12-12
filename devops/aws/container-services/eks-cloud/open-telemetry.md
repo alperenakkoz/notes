@@ -26,7 +26,7 @@ The local Collector Agent is the default location to which instrumentation libra
 
 ADOT is a secure, production-ready, AWS supported distribution of the OpenTelemetry project.
 
-{% embed url="https://aws-otel.github.io/" %}
+[https://aws-otel.github.io/](https://aws-otel.github.io/)
 
 <figure><img src="../../../../.gitbook/assets/Addon-2-1024x710.png" alt=""><figcaption></figcaption></figure>
 

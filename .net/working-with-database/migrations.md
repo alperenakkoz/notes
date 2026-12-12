@@ -4,13 +4,13 @@ You need to connect your models to your database. You can do this with migration
 
 
 
-{% embed url="https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/?tabs=dotnet-core-cli" %}
+[https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/?tabs=dotnet-core-cli](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/?tabs=dotnet-core-cli)
 
 Commands;
 
-{% embed url="https://learn.microsoft.com/en-us/ef/core/cli/dotnet" %}
+[https://learn.microsoft.com/en-us/ef/core/cli/dotnet](https://learn.microsoft.com/en-us/ef/core/cli/dotnet)
 
-{% embed url="https://learn.microsoft.com/en-us/ef/core/cli/powershell" %}
+[https://learn.microsoft.com/en-us/ef/core/cli/powershell](https://learn.microsoft.com/en-us/ef/core/cli/powershell)
 
 To create migration file
 

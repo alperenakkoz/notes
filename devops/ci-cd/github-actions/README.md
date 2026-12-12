@@ -33,17 +33,19 @@
 
     If you need a different operating system or require a specific hardware configuration, you can host your own runners. For more information about self-hosted runners, see [Managing self-hosted runners](https://docs.github.com/en/actions/how-tos/managing-self-hosted-runners).
 
-{% embed url="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#defining-configuration-variables-for-multiple-workflows" %}
+[https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#defining-configuration-variables-for-multiple-workflows](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#defining-configuration-variables-for-multiple-workflows)
 
-{% embed url="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets" %}
+[https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
 
+{% raw %}
 ```yaml
 env:
   MY_ENV_VAR: ${{ <expression> }}
   personal_access_token: ${{ secrets.token }}
 ```
+{% endraw %}
 
-{% embed url="https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-a-matrix-strategy-with-a-reusable-workflow" %}
+[https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-a-matrix-strategy-with-a-reusable-workflow](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-a-matrix-strategy-with-a-reusable-workflow)
 
 **Needs:**
 
@@ -104,4 +106,4 @@ jobs:
 
 ***
 
-{% embed url="https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments" %}
+[https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)

@@ -21,4 +21,4 @@ A **Launch Template** in AWS is a resource in **Amazon EC2** that helps you defi
 7. **Integration with EC2 Fleet and On-Demand Instances**:
    * Launch templates are useful when managing large fleets of EC2 instances. You can specify configurations for both **On-Demand Instances** and **Spot Instances** within the same template.
 
-{% embed url="https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-template.html" %}
+[https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-template.html](https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-template.html)

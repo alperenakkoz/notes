@@ -30,7 +30,7 @@ Terraform state can be stored locally and in remote storage. When Terraform runs
 
 It is important to note that even mature providers don’t have some resources offered by their corresponding native services.
 
-{% embed url="https://developer.hashicorp.com/terraform/language/expressions/version-constraints#version-constraint-syntax" %}
+[https://developer.hashicorp.com/terraform/language/expressions/version-constraints#version-constraint-syntax](https://developer.hashicorp.com/terraform/language/expressions/version-constraints#version-constraint-syntax)
 
 ```hcl
 terraform {

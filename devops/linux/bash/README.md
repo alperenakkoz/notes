@@ -110,7 +110,7 @@ echo ${#my_array[*]} # 6
 echo ${my_array[@]:3:10} # 3 four 5
 ```
 
-{% embed url="https://linuxize.com/post/bash-read/" %}
+[https://linuxize.com/post/bash-read/](https://linuxize.com/post/bash-read/)
 
 
 

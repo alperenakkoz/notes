@@ -80,7 +80,7 @@ pipeline { //Defines the overall structure of the Jenkins pipeline
 
 ```
 
-{% embed url="https://www.jenkins.io/blog/2017/09/25/declarative-1/" %}
+[https://www.jenkins.io/blog/2017/09/25/declarative-1/](https://www.jenkins.io/blog/2017/09/25/declarative-1/)
 
 #### Scripted <a href="#id-3df9" id="id-3df9"></a>
 

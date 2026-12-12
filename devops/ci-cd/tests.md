@@ -66,6 +66,6 @@ A software testing method that **simulates** a complete application **production
 
 It applies to all interface elements of an application. UI testing focuses on two aspects: **behavior and errors.** The goal of UI testing is to ensure all UI elements meet performance and functionality requirements and are free from defects.
 
-{% embed url="https://www.geeksforgeeks.org/software-testing/types-software-testing/" %}
+[https://www.geeksforgeeks.org/software-testing/types-software-testing/](https://www.geeksforgeeks.org/software-testing/types-software-testing/)
 
 <br>

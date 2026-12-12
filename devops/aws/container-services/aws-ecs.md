@@ -45,9 +45,7 @@ ECS Fargate is serverless orchestration container service. AWS manages the under
 * Apply an **IAM role** to the Task
 * Fargate has two predefined capacity providers FARGATE and FATEGATE SPOT or you can create your own custom capacity provider. Cluster or Service/Task level
 
-{% hint style="info" %}
-You can apply SG and IAM roles for both ECS and Fargate Tasks and Services
-{% endhint %}
+> **Info:** You can apply SG and IAM roles for both ECS and Fargate Tasks and Services
 
 ***
 
@@ -154,9 +152,7 @@ You can apply SG and IAM roles for both ECS and Fargate Tasks and Services
 
 Allows you to directly interact with containers without needing to first interact with the host contrainer OS, open inbound ports or manage SSH keys.
 
-{% hint style="info" %}
-Both works in Fargate and ECS EC2 containers
-{% endhint %}
+> **Info:** Both works in Fargate and ECS EC2 containers
 
 * ECS Exec commands run as root
 * ECS Exec commands cannot be executed via Management Console. You must use a terminal
@@ -233,9 +229,7 @@ When you create your cluster you'll define a ServiceConnectDefaults. This create
 
 ECS Optimized AMIs are preconfigured with the requirements and recommendations to run your container workloads.
 
-{% hint style="info" %}
-When you launch EC2 instance via ECS EC2 management console it will automatically use an optimized AMI **by default**
-{% endhint %}
+> **Info:** When you launch EC2 instance via ECS EC2 management console it will automatically use an optimized AMI **by default**
 
 **Features:**
 

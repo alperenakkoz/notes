@@ -8,7 +8,7 @@ docker compose exec db psql -U user -d mydb  # Connect to the DB
 docker compose down            # Tear it all down
 ```
 
-{% embed url="https://docs.docker.com/reference/cli/docker/compose/" %}
+[https://docs.docker.com/reference/cli/docker/compose/](https://docs.docker.com/reference/cli/docker/compose/)
 
 | Command                                                                                   | Description                                                                           |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |

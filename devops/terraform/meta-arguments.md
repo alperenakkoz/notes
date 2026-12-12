@@ -1,6 +1,6 @@
 # Meta-Arguments
 
-{% embed url="https://developer.hashicorp.com/terraform/language/meta-arguments" %}
+[https://developer.hashicorp.com/terraform/language/meta-arguments](https://developer.hashicorp.com/terraform/language/meta-arguments)
 
 #### [The lifecycle Meta-Argument — Configuration Language | Terraform | HashiCorp Developer](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle) <a href="#id-9265" id="id-9265"></a>
 

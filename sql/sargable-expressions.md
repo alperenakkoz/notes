@@ -11,5 +11,5 @@ SELECT ModifiedDate FROM Dummy_PersonTable where ModifiedDate BETWEEN '20090101'
 
 ```
 
-{% embed url="https://www.sqlshack.com/how-to-use-sargable-expressions-in-t-sql-queries-performance-advantages-and-examples/" %}
+[https://www.sqlshack.com/how-to-use-sargable-expressions-in-t-sql-queries-performance-advantages-and-examples/](https://www.sqlshack.com/how-to-use-sargable-expressions-in-t-sql-queries-performance-advantages-and-examples/)
 

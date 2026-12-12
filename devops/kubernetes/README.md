@@ -59,7 +59,7 @@ The Kubernetes API lets you query and manipulate the state of objects in Kuberne
 kubectl get nodes -o wide
 ```
 
-{% embed url="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/" %}
+[https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/)
 
 ```bash
   # Listen on ports 5000 and 6000 locally, forwarding data to/from ports 5000 and 6000 in the pod
@@ -84,7 +84,7 @@ kubectl get nodes -o wide
   kubectl port-forward pod/mypod :5000
 ```
 
-{% embed url="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_wait/" %}
+[https://kubernetes.io/docs/reference/kubectl/generated/kubectl_wait/](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_wait/)
 
 ```bash
   # Wait for the pod "busybox1" to contain the status condition of type "Ready"
