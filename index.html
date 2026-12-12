@@ -113,45 +113,44 @@
       color: var(--gb-heading);
     }
 
-    /* Search Input */
-    .sidebar .search {
-      margin: 0;
-      padding: 0;
-      border: none !important;
-      position: relative;
-    }
-
-    .sidebar .search .input-wrap {
+    /* GitBook In-Place Page Filter Input */
+    .gb-filter-wrap {
       display: flex;
       align-items: center;
       position: relative;
       background: var(--gb-bg);
-      border: 1px solid var(--gb-border);
-      border-radius: 8px;
-      padding: 0 10px 0 32px;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 0 28px 0 32px;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
     }
 
-    .sidebar .search .input-wrap::before {
-      content: '';
+    body.gb-dark .gb-filter-wrap {
+      border-color: var(--gb-border);
+    }
+
+    .gb-filter-wrap:focus-within {
+      border-color: var(--gb-heading);
+      box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.12);
+    }
+
+    body.gb-dark .gb-filter-wrap:focus-within {
+      border-color: #9ca3af;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+    }
+
+    .gb-filter-icon {
       position: absolute;
       left: 10px;
       top: 50%;
       transform: translateY(-50%);
       width: 14px;
       height: 14px;
-      opacity: 0.55;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath stroke-linecap='round' d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+      color: var(--gb-muted);
+      pointer-events: none;
     }
 
-    .sidebar .search .input-wrap:focus-within {
-      border-color: var(--gb-accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-
-    .sidebar .search input {
+    .gb-filter-input {
       width: 100%;
       border: none !important;
       outline: none !important;
@@ -160,48 +159,48 @@
       color: var(--gb-heading);
       font-family: inherit;
       font-size: 13.5px;
-      padding: 7px 0;
+      line-height: 1.4;
+      padding: 6px 0;
     }
 
-    .sidebar .search input::placeholder {
+    .gb-filter-input::placeholder {
       color: var(--gb-muted);
     }
 
-    .sidebar .search .clear-button {
+    .gb-filter-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      padding: 4px;
       cursor: pointer;
       color: var(--gb-muted);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      line-height: 1;
     }
 
-    .sidebar .search .results-panel {
-      max-height: 55vh;
-      overflow-y: auto;
-      margin-top: 8px;
-      border-top: 1px solid var(--gb-border);
-      padding-top: 6px;
-    }
-
-    .sidebar .search .matching-post {
-      border-bottom: 1px solid var(--gb-border);
-      padding: 8px 6px;
-      border-radius: 6px;
-    }
-
-    .sidebar .search .matching-post:hover {
-      background: var(--gb-nav-hover-bg);
-    }
-
-    .sidebar .search .matching-post h2 {
-      font-size: 13.5px;
-      font-weight: 600;
+    .gb-filter-clear:hover {
       color: var(--gb-heading);
-      margin: 0 0 3px;
     }
 
-    .sidebar .search .matching-post p {
-      font-size: 12.5px;
+    .gb-filter-wrap.has-value .gb-filter-clear {
+      display: inline-flex;
+    }
+
+    .gb-filter-empty {
+      display: none;
+      padding: 14px 12px;
+      font-size: 13px;
       color: var(--gb-muted);
-      margin: 0;
-      line-height: 1.45;
+    }
+
+    .sidebar-nav.gb-filtering .gb-filter-empty.visible {
+      display: block;
     }
 
     .sidebar > h1.app-name {
@@ -319,7 +318,42 @@
       transform: rotate(90deg);
     }
 
-    /* Sidebar toggle button */
+    /* In-place filtering states on sidebar tree */
+    .sidebar-nav.gb-filtering li.gb-filter-hidden {
+      display: none !important;
+    }
+
+    .sidebar-nav.gb-filtering li.gb-folder > ul {
+      display: none;
+    }
+
+    .sidebar-nav.gb-filtering li.gb-folder.gb-filter-open > ul {
+      display: block;
+    }
+
+    .sidebar-nav.gb-filtering li.gb-folder > .gb-nav-row > .gb-toggle {
+      display: none;
+    }
+
+    .sidebar-nav.gb-filtering li.gb-folder.gb-filter-has-children > .gb-nav-row > .gb-toggle {
+      display: inline-flex;
+    }
+
+    .sidebar-nav.gb-filtering li.gb-folder > .gb-nav-row > .gb-toggle svg {
+      transform: rotate(0deg);
+    }
+
+    .sidebar-nav.gb-filtering li.gb-folder.gb-filter-open > .gb-nav-row > .gb-toggle svg {
+      transform: rotate(90deg);
+    }
+
+    /* Sidebar toggle button (mobile only) */
+    @media (min-width: 769px) {
+      .sidebar-toggle {
+        display: none !important;
+      }
+    }
+
     .sidebar-toggle {
       background-color: transparent !important;
       width: auto;
@@ -627,6 +661,7 @@
 
       var currentDescription = '';
       var openFolders = new Set(['/']);
+      var currentFilterQuery = '';
 
       function resolvePath(baseFile, relPath, leadingSlash) {
         var parts = (baseFile || '').replace(/^\/+/, '').split('/');
@@ -665,6 +700,72 @@
         return p.toLowerCase();
       }
 
+      function applySidebarFilter(query) {
+        currentFilterQuery = query || '';
+        var q = currentFilterQuery.trim().toLowerCase();
+        var nav = document.querySelector('.sidebar-nav');
+        if (!nav) return;
+
+        var emptyEl = nav.querySelector('.gb-filter-empty');
+        if (!emptyEl) {
+          emptyEl = document.createElement('div');
+          emptyEl.className = 'gb-filter-empty';
+          emptyEl.textContent = 'No pages found';
+          nav.appendChild(emptyEl);
+        }
+
+        var rootUl = nav.querySelector(':scope > ul');
+        if (!rootUl) return;
+
+        if (!q) {
+          nav.classList.remove('gb-filtering');
+          emptyEl.classList.remove('visible');
+          nav.querySelectorAll('li').forEach(function (li) {
+            li.classList.remove('gb-filter-hidden', 'gb-filter-has-children', 'gb-filter-open');
+          });
+          return;
+        }
+
+        nav.classList.add('gb-filtering');
+
+        function filterNode(li) {
+          var a = li.querySelector(':scope > .gb-nav-row > a');
+          var title = a ? a.textContent.trim().toLowerCase() : '';
+          var selfMatches = title.indexOf(q) !== -1;
+
+          var childUl = li.querySelector(':scope > ul');
+          var anyChildVisible = false;
+          if (childUl) {
+            for (var i = 0; i < childUl.children.length; i++) {
+              var ch = childUl.children[i];
+              if (ch.tagName === 'LI') {
+                if (filterNode(ch)) {
+                  anyChildVisible = true;
+                }
+              }
+            }
+          }
+
+          var visible = selfMatches || anyChildVisible;
+          li.classList.toggle('gb-filter-hidden', !visible);
+          li.classList.toggle('gb-filter-has-children', anyChildVisible);
+          li.classList.toggle('gb-filter-open', anyChildVisible);
+          return visible;
+        }
+
+        var anyRootVisible = false;
+        for (var j = 0; j < rootUl.children.length; j++) {
+          var topLi = rootUl.children[j];
+          if (topLi.tagName === 'LI') {
+            if (filterNode(topLi)) {
+              anyRootVisible = true;
+            }
+          }
+        }
+
+        emptyEl.classList.toggle('visible', !anyRootVisible);
+      }
+
       function ensureSidebarHeader() {
         var sidebar = document.querySelector('.sidebar');
         if (!sidebar) return;
@@ -680,6 +781,18 @@
                   '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
                 '</svg>' +
               '</button>' +
+            '</div>' +
+            '<div class="gb-filter-wrap">' +
+              '<svg class="gb-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                '<circle cx="11" cy="11" r="7"></circle>' +
+                '<path stroke-linecap="round" d="M20 20l-3.8-3.8"></path>' +
+              '</svg>' +
+              '<input type="text" class="gb-filter-input" placeholder="Find pages..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Find pages" />' +
+              '<button type="button" class="gb-filter-clear" title="Clear search" aria-label="Clear search">' +
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                  '<path stroke-linecap="round" d="M18 6L6 18M6 6l12 12"></path>' +
+                '</svg>' +
+              '</button>' +
             '</div>';
           sidebar.insertBefore(top, sidebar.firstChild);
 
@@ -687,11 +800,42 @@
             var isDark = document.body.classList.toggle('gb-dark');
             localStorage.setItem('gb-theme', isDark ? 'dark' : 'light');
           });
-        }
 
-        var searchEl = sidebar.querySelector(':scope > .search');
-        if (searchEl) {
-          top.appendChild(searchEl);
+          var wrap = top.querySelector('.gb-filter-wrap');
+          var input = top.querySelector('.gb-filter-input');
+          var clearBtn = top.querySelector('.gb-filter-clear');
+
+          input.addEventListener('input', function () {
+            wrap.classList.toggle('has-value', input.value.length > 0);
+            applySidebarFilter(input.value);
+          });
+
+          input.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+              if (input.value) {
+                input.value = '';
+                wrap.classList.remove('has-value');
+                applySidebarFilter('');
+              } else {
+                input.blur();
+              }
+            }
+          });
+
+          clearBtn.addEventListener('click', function () {
+            input.value = '';
+            wrap.classList.remove('has-value');
+            applySidebarFilter('');
+            input.focus();
+          });
+
+          document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+              e.preventDefault();
+              input.focus();
+              input.select();
+            }
+          });
         }
       }
 
@@ -744,9 +888,13 @@
               btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
-                var isOpen = li.classList.toggle('gb-open');
-                if (isOpen) openFolders.add(key);
-                else openFolders.delete(key);
+                if (nav.classList.contains('gb-filtering')) {
+                  li.classList.toggle('gb-filter-open');
+                } else {
+                  var isOpen = li.classList.toggle('gb-open');
+                  if (isOpen) openFolders.add(key);
+                  else openFolders.delete(key);
+                }
               });
               row.appendChild(btn);
             }
@@ -885,14 +1033,6 @@
           '/.*/SUMMARY.md': '/SUMMARY.md'
         },
         auto2top: true,
-        search: {
-          maxAge: 86400000,
-          paths: 'auto',
-          placeholder: 'Find pages...',
-          noData: 'No matching pages found',
-          depth: 4,
-          hideOtherSidebarContent: false
-        },
         copyCode: {
           buttonText: 'Copy',
           errorText: 'Error',
@@ -976,6 +1116,9 @@
             hook.doneEach(function () {
               ensureSidebarHeader();
               var activeLi = enhanceSidebarTree();
+              if (currentFilterQuery) {
+                applySidebarFilter(currentFilterQuery);
+              }
               renderBreadcrumbsAndPagination(activeLi);
 
               // Style GitBook info hint blockquotes
@@ -993,7 +1136,6 @@
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/docsify.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/search.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/zoom-image.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@2.1.1/dist/docsify-copy-code.min.js"></script>
 
