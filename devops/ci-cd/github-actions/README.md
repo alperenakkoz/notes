@@ -37,13 +37,11 @@
 
 [https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
 
-{% raw %}
 ```yaml
 env:
   MY_ENV_VAR: ${{ <expression> }}
   personal_access_token: ${{ secrets.token }}
 ```
-{% endraw %}
 
 [https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-a-matrix-strategy-with-a-reusable-workflow](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-a-matrix-strategy-with-a-reusable-workflow)
 

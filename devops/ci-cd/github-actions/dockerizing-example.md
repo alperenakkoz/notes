@@ -7,7 +7,6 @@ Now we need to write a yaml file to automatize it.
 
 [https://github.com/alperenakkoz/Library-Website/blob/master/.github/workflows/dockerize.yaml](https://github.com/alperenakkoz/Library-Website/blob/master/.github/workflows/dockerize.yaml)
 
-{% raw %}
 ```yaml
 name: Dockerize and Test with Kubernetes
 
@@ -100,4 +99,3 @@ jobs:
           docker push alperenakkoz/library-website-db:latest
           docker push alperenakkoz/library-website-server:latest  
 ```
-{% endraw %}

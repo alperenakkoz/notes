@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/themes/vue.css" />
+  <style>
+    :root {
+      --gb-bg: #ffffff;
+      --gb-sidebar-bg: #fafafa;
+      --gb-border: #e5e7eb;
+      --gb-text: #1f2937;
+      --gb-heading: #111827;
+      --gb-muted: #6b7280;
+      --gb-nav-text: #4b5563;
+      --gb-nav-hover-bg: #f1f2f5;
+      --gb-nav-active-bg: #ebebef;
+      --gb-nav-active-text: #111827;
+      --gb-accent: #2563eb;
+      --gb-code-bg: #f6f8fa;
+      --gb-code-border: #e5e7eb;
+      --gb-quote-border: #d1d5db;
+      --gb-hint-bg: #eff6ff;
+      --gb-hint-border: #3b82f6;
+      --sidebar-width: 288px;
+    }
+
+    body.gb-dark {
+      --gb-bg: #111418;
+      --gb-sidebar-bg: #161a20;
+      --gb-border: #262c36;
+      --gb-text: #d1d5db;
+      --gb-heading: #f3f4f6;
+      --gb-muted: #9ca3af;
+      --gb-nav-text: #9ca3af;
+      --gb-nav-hover-bg: #1f252e;
+      --gb-nav-active-bg: #262d38;
+      --gb-nav-active-text: #ffffff;
+      --gb-accent: #60a5fa;
+      --gb-code-bg: #1a1f27;
+      --gb-code-border: #2b323e;
+      --gb-quote-border: #374151;
+      --gb-hint-bg: rgba(59, 130, 246, 0.12);
+      --gb-hint-border: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--gb-bg);
+      color: var(--gb-text);
+      font-size: 15.5px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Sidebar Layout (GitBook Style) ===== */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--gb-sidebar-bg);
+      border-right: 1px solid var(--gb-border);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .gb-sidebar-top {
+      flex-shrink: 0;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--gb-border);
+      background-color: var(--gb-sidebar-bg);
+    }
+
+    .gb-sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .gb-sidebar-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gb-heading);
+      letter-spacing: 0.01em;
+      text-decoration: none;
+    }
+
+    .gb-theme-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--gb-muted);
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .gb-theme-btn:hover {
+      background: var(--gb-nav-hover-bg);
+      color: var(--gb-heading);
+    }
+
+    /* Search Input */
+    .sidebar .search {
+      margin: 0;
+      padding: 0;
+      border: none !important;
+      position: relative;
+    }
+
+    .sidebar .search .input-wrap {
+      display: flex;
+      align-items: center;
+      position: relative;
+      background: var(--gb-bg);
+      border: 1px solid var(--gb-border);
+      border-radius: 8px;
+      padding: 0 10px 0 32px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .sidebar .search .input-wrap::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      opacity: 0.55;
+      background-repeat: no-repeat;
+      background-size: contain;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath stroke-linecap='round' d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+    }
+
+    .sidebar .search .input-wrap:focus-within {
+      border-color: var(--gb-accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .sidebar .search input {
+      width: 100%;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      color: var(--gb-heading);
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 7px 0;
+    }
+
+    .sidebar .search input::placeholder {
+      color: var(--gb-muted);
+    }
+
+    .sidebar .search .clear-button {
+      cursor: pointer;
+      color: var(--gb-muted);
+    }
+
+    .sidebar .search .results-panel {
+      max-height: 55vh;
+      overflow-y: auto;
+      margin-top: 8px;
+      border-top: 1px solid var(--gb-border);
+      padding-top: 6px;
+    }
+
+    .sidebar .search .matching-post {
+      border-bottom: 1px solid var(--gb-border);
+      padding: 8px 6px;
+      border-radius: 6px;
+    }
+
+    .sidebar .search .matching-post:hover {
+      background: var(--gb-nav-hover-bg);
+    }
+
+    .sidebar .search .matching-post h2 {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--gb-heading);
+      margin: 0 0 3px;
+    }
+
+    .sidebar .search .matching-post p {
+      font-size: 12.5px;
+      color: var(--gb-muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .sidebar > h1.app-name {
+      display: none;
+    }
+
+    /* Scrollable Tree Area */
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 10px 32px;
+      margin: 0;
+    }
+
+    .sidebar-nav::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.45);
+      border-radius: 3px;
+    }
+
+    .sidebar-nav > h1 {
+      display: none;
+    }
+
+    .sidebar-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .sidebar-nav ul ul {
+      padding-left: 14px;
+      margin-left: 7px;
+      border-left: 1px solid transparent;
+    }
+
+    .sidebar-nav li {
+      margin: 1px 0;
+    }
+
+    .sidebar-nav li.gb-folder > ul {
+      display: none;
+    }
+
+    .sidebar-nav li.gb-folder.gb-open > ul {
+      display: block;
+    }
+
+    .gb-nav-row {
+      display: flex;
+      align-items: center;
+      border-radius: 6px;
+      padding: 2px 6px 2px 10px;
+      min-height: 31px;
+      transition: background-color 0.12s ease;
+      cursor: pointer;
+    }
+
+    .gb-nav-row:hover {
+      background-color: var(--gb-nav-hover-bg);
+    }
+
+    .gb-nav-row.gb-active {
+      background-color: var(--gb-nav-active-bg);
+    }
+
+    .sidebar-nav .gb-nav-row a {
+      display: inline-block;
+      color: var(--gb-nav-text) !important;
+      font-size: 13.5px;
+      font-weight: 400 !important;
+      line-height: 1.4;
+      padding: 4px 2px;
+      text-decoration: none !important;
+      border-bottom: none !important;
+      word-break: break-word;
+    }
+
+    .sidebar-nav .gb-nav-row.gb-active a {
+      color: var(--gb-nav-active-text) !important;
+      font-weight: 600 !important;
+    }
+
+    .gb-toggle {
+      background: none;
+      border: none;
+      padding: 4px 5px;
+      margin-left: 2px;
+      cursor: pointer;
+      color: var(--gb-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      flex-shrink: 0;
+      transition: color 0.15s, background-color 0.15s;
+    }
+
+    .gb-toggle:hover {
+      color: var(--gb-heading);
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    .gb-toggle svg {
+      width: 9px;
+      height: 9px;
+      transition: transform 0.15s ease;
+    }
+
+    li.gb-folder.gb-open > .gb-nav-row > .gb-toggle svg {
+      transform: rotate(90deg);
+    }
+
+    /* Sidebar toggle button */
+    .sidebar-toggle {
+      background-color: transparent !important;
+      width: auto;
+      padding: 12px 14px;
+    }
+
+    .sidebar-toggle span {
+      background-color: var(--gb-muted);
+    }
+
+    /* ===== Main Content Canvas (GitBook Style) ===== */
+    .content {
+      left: var(--sidebar-width);
+      padding-top: 20px;
+      background-color: var(--gb-bg);
+    }
+
+    .markdown-section {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 48px 80px;
+    }
+
+    /* Breadcrumbs */
+    .gb-breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--gb-muted);
+      margin-bottom: 12px;
+    }
+
+    .gb-breadcrumbs a {
+      color: var(--gb-muted) !important;
+      text-decoration: none !important;
+      font-weight: 500;
+    }
+
+    .gb-breadcrumbs a:hover {
+      color: var(--gb-accent) !important;
+    }
+
+    .gb-breadcrumbs .gb-sep {
+      opacity: 0.5;
+      font-size: 12px;
+    }
+
+    .gb-breadcrumbs .gb-crumb-current {
+      color: var(--gb-heading);
+      font-weight: 500;
+    }
+
+    /* Typography */
+    .markdown-section h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: var(--gb-heading);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin: 0 0 12px;
+      border: none;
+    }
+
+    .markdown-section h1 a.anchor span,
+    .markdown-section h2 a.anchor span,
+    .markdown-section h3 a.anchor span,
+    .markdown-section h4 a.anchor span {
+      color: var(--gb-heading);
+    }
+
+    .gb-page-desc {
+      font-size: 1.05rem;
+      color: var(--gb-muted);
+      margin: -4px 0 26px !important;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .markdown-section h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--gb-heading);
+      letter-spacing: -0.015em;
+      margin: 2.2rem 0 0.85rem;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .markdown-section h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--gb-heading);
+      margin: 1.75rem 0 0.65rem;
+    }
+
+    .markdown-section h4 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--gb-heading);
+      margin: 1.45rem 0 0.55rem;
+    }
+
+    .markdown-section p,
+    .markdown-section ul,
+    .markdown-section ol {
+      color: var(--gb-text);
+      line-height: 1.72;
+    }
+
+    .markdown-section a {
+      color: var(--gb-accent);
+      text-decoration: underline;
+      text-decoration-color: rgba(37, 99, 235, 0.35);
+      text-underline-offset: 3px;
+      font-weight: 400;
+    }
+
+    .markdown-section a:hover {
+      text-decoration-color: var(--gb-accent);
+    }
+
+    .markdown-section a[target="_blank"]::after {
+      content: ' ↗';
+      font-size: 0.78em;
+      opacity: 0.75;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    .markdown-section hr {
+      border: none;
+      border-top: 1px solid var(--gb-border);
+      margin: 2rem 0;
+    }
+
+    /* Blockquotes & Hints */
+    .markdown-section blockquote {
+      border-left: 3px solid var(--gb-quote-border);
+      background: transparent;
+      color: var(--gb-muted);
+      margin: 1.1rem 0;
+      padding: 2px 0 2px 18px;
+    }
+
+    .markdown-section blockquote p {
+      color: var(--gb-muted);
+      font-weight: 400;
+      margin: 0.35rem 0;
+    }
+
+    .markdown-section blockquote.gb-hint-info {
+      background-color: var(--gb-hint-bg);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      border-left: 4px solid var(--gb-hint-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--gb-text);
+    }
+
+    .markdown-section blockquote.gb-hint-info p {
+      color: var(--gb-text);
+      margin: 0;
+    }
+
+    /* Code & Syntax Highlighting */
+    .markdown-section code {
+      font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
+      background-color: var(--gb-code-bg);
+      color: var(--gb-heading);
+      border: 1px solid var(--gb-code-border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.86em;
+      margin: 0 1px;
+    }
+
+    .markdown-section pre {
+      background-color: var(--gb-code-bg) !important;
+      border: 1px solid var(--gb-code-border);
+      border-radius: 8px;
+      padding: 14px 18px !important;
+      margin: 1.1rem 0 !important;
+      overflow-x: auto;
+    }
+
+    .markdown-section pre > code {
+      font-family: 'JetBrains Mono', Consolas, Monaco, monospace !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      color: var(--gb-text) !important;
+      font-size: 13.5px !important;
+      line-height: 1.6 !important;
+    }
+
+    .docsify-copy-code-button {
+      background: var(--gb-bg) !important;
+      color: var(--gb-muted) !important;
+      border: 1px solid var(--gb-border) !important;
+      border-radius: 6px !important;
+      font-size: 12px !important;
+      padding: 4px 10px !important;
+      top: 8px !important;
+      right: 8px !important;
+    }
+
+    /* Figures & Images */
+    .markdown-section figure {
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+
+    .markdown-section img {
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--gb-border);
+    }
+
+    /* Tables */
+    .markdown-section table {
+      display: table;
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+    }
+
+    .markdown-section th,
+    .markdown-section td {
+      border: 1px solid var(--gb-border);
+      padding: 9px 13px;
+    }
+
+    .markdown-section tr:nth-child(2n) {
+      background-color: var(--gb-sidebar-bg);
+    }
+
+    /* GitBook Prev / Next Footer Cards */
+    .gb-pagination {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 3.5rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--gb-border);
+    }
+
+    .gb-page-card {
+      display: flex;
+      flex-direction: column;
+      padding: 14px 18px;
+      border: 1px solid var(--gb-border);
+      border-radius: 8px;
+      text-decoration: none !important;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .gb-page-card:hover {
+      border-color: var(--gb-accent);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+    }
+
+    .gb-page-card.gb-next {
+      text-align: right;
+      grid-column: 2;
+    }
+
+    .gb-card-label {
+      font-size: 12px;
+      color: var(--gb-muted);
+      margin-bottom: 3px;
+    }
+
+    .gb-card-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--gb-heading);
+    }
+
+    @media (max-width: 768px) {
+      .content {
+        left: 0;
+      }
+      .markdown-section {
+        padding: 20px 20px 64px;
+      }
+      .gb-pagination {
+        grid-template-columns: 1fr;
+      }
+      .gb-page-card.gb-next {
+        grid-column: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">Loading notes...</div>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('gb-theme') === 'dark') {
+        document.body.classList.add('gb-dark');
+      }
+
+      var currentDescription = '';
+      var openFolders = new Set(['/']);
+
+      function resolvePath(baseFile, relPath, leadingSlash) {
+        var parts = (baseFile || '').replace(/^\/+/, '').split('/');
+        parts.pop();
+        var segs = relPath.split('/');
+        for (var i = 0; i < segs.length; i++) {
+          var s = segs[i];
+          if (!s || s === '.') continue;
+          if (s === '..') {
+            parts.pop();
+          } else {
+            parts.push(s);
+          }
+        }
+        var joined = parts.join('/');
+        return leadingSlash ? '/' + joined : joined;
+      }
+
+      function encodeAssetUrl(p) {
+        return p.split('/').map(function (seg) {
+          try {
+            return encodeURIComponent(decodeURIComponent(seg));
+          } catch (e) {
+            return encodeURIComponent(seg);
+          }
+        }).join('/');
+      }
+
+      function normRoute(href) {
+        if (!href) return '/';
+        var p = href.replace(/^#/, '').split('?')[0].split('#')[0];
+        try { p = decodeURIComponent(p); } catch (e) {}
+        p = p.replace(/\/README(\.md)?$/i, '/').replace(/^README(\.md)?$/i, '/').replace(/\.md$/i, '');
+        if (!p.startsWith('/')) p = '/' + p;
+        if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+        return p.toLowerCase();
+      }
+
+      function ensureSidebarHeader() {
+        var sidebar = document.querySelector('.sidebar');
+        if (!sidebar) return;
+        var top = sidebar.querySelector('.gb-sidebar-top');
+        if (!top) {
+          top = document.createElement('div');
+          top.className = 'gb-sidebar-top';
+          top.innerHTML =
+            '<div class="gb-sidebar-header">' +
+              '<a href="#/" class="gb-sidebar-title">Pages</a>' +
+              '<button type="button" class="gb-theme-btn" title="Toggle dark/light theme" aria-label="Toggle theme">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                  '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>' +
+                '</svg>' +
+              '</button>' +
+            '</div>';
+          sidebar.insertBefore(top, sidebar.firstChild);
+
+          top.querySelector('.gb-theme-btn').addEventListener('click', function () {
+            var isDark = document.body.classList.toggle('gb-dark');
+            localStorage.setItem('gb-theme', isDark ? 'dark' : 'light');
+          });
+        }
+
+        var searchEl = sidebar.querySelector(':scope > .search');
+        if (searchEl) {
+          top.appendChild(searchEl);
+        }
+      }
+
+      function enhanceSidebarTree() {
+        var nav = document.querySelector('.sidebar-nav');
+        if (!nav) return;
+
+        var items = nav.querySelectorAll('li');
+        items.forEach(function (li) {
+          var childUl = null;
+          var link = null;
+          var pWrap = null;
+
+          for (var i = 0; i < li.children.length; i++) {
+            var ch = li.children[i];
+            if (ch.tagName === 'UL') childUl = ch;
+            if (ch.tagName === 'A') link = ch;
+            if (ch.tagName === 'P') {
+              pWrap = ch;
+              var innerA = ch.querySelector('a');
+              if (innerA) link = innerA;
+            }
+            if (ch.classList && ch.classList.contains('gb-nav-row')) {
+              link = ch.querySelector('a');
+            }
+          }
+
+          if (!link) return;
+          var key = normRoute(link.getAttribute('href'));
+          li.dataset.routeKey = key;
+
+          if (!li.querySelector(':scope > .gb-nav-row')) {
+            var row = document.createElement('div');
+            row.className = 'gb-nav-row';
+            row.appendChild(link);
+            if (pWrap && pWrap.parentNode === li) {
+              li.removeChild(pWrap);
+            }
+
+            if (childUl) {
+              li.classList.add('gb-folder');
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'gb-toggle';
+              btn.setAttribute('aria-label', 'Toggle section');
+              btn.innerHTML =
+                '<svg viewBox="0 0 10 10" fill="currentColor">' +
+                  '<path d="M2.5 1.5 L7.5 5 L2.5 8.5 Z"></path>' +
+                '</svg>';
+              btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var isOpen = li.classList.toggle('gb-open');
+                if (isOpen) openFolders.add(key);
+                else openFolders.delete(key);
+              });
+              row.appendChild(btn);
+            }
+
+            row.addEventListener('click', function (e) {
+              if (e.target.tagName !== 'A') {
+                link.click();
+              }
+              if (childUl) {
+                openFolders.add(key);
+                li.classList.add('gb-open');
+              }
+            });
+
+            li.insertBefore(row, childUl || li.firstChild);
+          }
+        });
+
+        // Apply active state & auto-expand ancestor folders
+        var currentKey = normRoute(window.location.hash || '#/');
+        var activeLi = null;
+
+        nav.querySelectorAll('.gb-nav-row').forEach(function (r) {
+          r.classList.remove('gb-active');
+        });
+
+        items.forEach(function (li) {
+          if (li.dataset.routeKey === currentKey) {
+            activeLi = li;
+          }
+        });
+
+        if (activeLi) {
+          var activeRow = activeLi.querySelector(':scope > .gb-nav-row');
+          if (activeRow) activeRow.classList.add('gb-active');
+          var cursor = activeLi;
+          while (cursor && cursor !== nav) {
+            if (cursor.tagName === 'LI' && cursor.classList.contains('gb-folder')) {
+              openFolders.add(cursor.dataset.routeKey);
+            }
+            cursor = cursor.parentElement;
+          }
+        }
+
+        items.forEach(function (li) {
+          if (li.classList.contains('gb-folder')) {
+            if (openFolders.has(li.dataset.routeKey)) {
+              li.classList.add('gb-open');
+            } else {
+              li.classList.remove('gb-open');
+            }
+          }
+        });
+
+        return activeLi;
+      }
+
+      function renderBreadcrumbsAndPagination(activeLi) {
+        var section = document.querySelector('.markdown-section');
+        if (!section) return;
+
+        var oldCrumbs = section.querySelector('.gb-breadcrumbs');
+        if (oldCrumbs) oldCrumbs.remove();
+        var oldPag = section.querySelector('.gb-pagination');
+        if (oldPag) oldPag.remove();
+
+        // Breadcrumbs
+        if (activeLi && activeLi.dataset.routeKey !== '/') {
+          var trail = [];
+          var cur = activeLi;
+          var nav = document.querySelector('.sidebar-nav');
+          while (cur && cur !== nav) {
+            if (cur.tagName === 'LI') {
+              var a = cur.querySelector(':scope > .gb-nav-row > a');
+              if (a) trail.unshift({ title: a.textContent.trim(), href: a.getAttribute('href') });
+            }
+            cur = cur.parentElement;
+          }
+          if (trail.length > 1) {
+            var bc = document.createElement('nav');
+            bc.className = 'gb-breadcrumbs';
+            bc.innerHTML = trail.map(function (item, idx) {
+              if (idx === trail.length - 1) {
+                return '<span class="gb-crumb-current">' + item.title + '</span>';
+              }
+              return '<a href="' + item.href + '">' + item.title + '</a><span class="gb-sep">/</span>';
+            }).join('');
+            section.insertBefore(bc, section.firstChild);
+          }
+        }
+
+        // Prev / Next Pagination Cards
+        var allLinks = Array.prototype.slice.call(
+          document.querySelectorAll('.sidebar-nav .gb-nav-row > a')
+        );
+        var currentKey = normRoute(window.location.hash || '#/');
+        var idx = -1;
+        for (var i = 0; i < allLinks.length; i++) {
+          if (normRoute(allLinks[i].getAttribute('href')) === currentKey) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx !== -1) {
+          var prev = idx > 0 ? allLinks[idx - 1] : null;
+          var next = idx < allLinks.length - 1 ? allLinks[idx + 1] : null;
+          if (prev || next) {
+            var pag = document.createElement('div');
+            pag.className = 'gb-pagination';
+            var html = '';
+            if (prev) {
+              html +=
+                '<a class="gb-page-card gb-prev" href="' + prev.getAttribute('href') + '">' +
+                  '<span class="gb-card-label">← Previous</span>' +
+                  '<span class="gb-card-title">' + prev.textContent.trim() + '</span>' +
+                '</a>';
+            }
+            if (next) {
+              html +=
+                '<a class="gb-page-card gb-next" href="' + next.getAttribute('href') + '">' +
+                  '<span class="gb-card-label">Next →</span>' +
+                  '<span class="gb-card-title">' + next.textContent.trim() + '</span>' +
+                '</a>';
+            }
+            pag.innerHTML = html;
+            section.appendChild(pag);
+          }
+        }
+      }
+
+      window.$docsify = {
+        name: 'Pages',
+        homepage: 'README.md',
+        loadSidebar: 'SUMMARY.md',
+        alias: {
+          '/.*/SUMMARY.md': '/SUMMARY.md'
+        },
+        auto2top: true,
+        search: {
+          maxAge: 86400000,
+          paths: 'auto',
+          placeholder: 'Find pages...',
+          noData: 'No matching pages found',
+          depth: 4,
+          hideOtherSidebarContent: false
+        },
+        copyCode: {
+          buttonText: 'Copy',
+          errorText: 'Error',
+          successText: 'Copied'
+        },
+        markdown: {
+          renderer: {
+            link: function (href, title, text) {
+              if (typeof href === 'string' && !/^(https?:|mailto:|tel:|#|\/)/i.test(href)) {
+                href = /^README\.md$/i.test(href) ? '/' : '/' + href;
+              }
+              return this.origin.link.apply(this, [href, title, text]);
+            }
+          }
+        },
+        plugins: [
+          function (hook, vm) {
+            hook.beforeEach(function (markdown) {
+              currentDescription = '';
+              var baseFile = (vm.route && vm.route.file) || 'README.md';
+
+              // 1. Parse and strip YAML front matter (e.g. description: ...)
+              var fmMatch = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n*/);
+              if (fmMatch) {
+                var descMatch = fmMatch[1].match(/^description:\s*(.+)$/m);
+                if (descMatch) {
+                  currentDescription = descMatch[1].trim().replace(/^['"]|['"]$/g, '');
+                }
+                markdown = markdown.slice(fmMatch[0].length);
+              }
+
+              // 2. Rewrite relative HTML <img src="..."> paths against current markdown file
+              markdown = markdown.replace(/(<img\b[^>]*?\bsrc=")([^"]+)(")/gi, function (full, pre, src, post) {
+                if (/^(https?:|data:|\/)/i.test(src)) return full;
+                var resolved = resolvePath(baseFile, src, false);
+                return pre + encodeAssetUrl(resolved) + post;
+              });
+
+              // 3. Outside fenced code blocks: fix GitBook trailing '\' linebreaks & relative .md links
+              var lines = markdown.split(/\r?\n/);
+              var inFence = false;
+              for (var i = 0; i < lines.length; i++) {
+                var line = lines[i];
+                if (/^\s*(?:[-*+]\s+)?```/.test(line)) {
+                  // Handle single-line or opening/closing fence
+                  inFence = !inFence;
+                  continue;
+                }
+                if (!inFence) {
+                  // Relative Markdown links [label](relative/path.md "optional title")
+                  line = line.replace(/(\[[^\]]*\]\()([^)#\s"]+)(#[^)\s"]*)?(\s+"[^"]*")?(\))/g, function (m, p1, target, hash, titleAttr, p5) {
+                    if (/^(https?:|mailto:|\/)/i.test(target)) return m;
+                    var resolvedLink = resolvePath(baseFile, target, true);
+                    return p1 + resolvedLink + (hash || '') + (titleAttr || '') + p5;
+                  });
+                  // GitBook hard linebreak backslash at end of line
+                  if (/\\$/.test(line)) {
+                    line = line.replace(/\\$/, '  ');
+                  }
+                  lines[i] = line;
+                }
+              }
+
+              return lines.join('\n');
+            });
+
+            hook.afterEach(function (html, next) {
+              if (currentDescription) {
+                var safeDesc = currentDescription
+                  .replace(/&/g, '&amp;')
+                  .replace(/</g, '&lt;')
+                  .replace(/>/g, '&gt;');
+                if (/^https?:\/\/\S+$/i.test(currentDescription)) {
+                  safeDesc = '<a href="' + safeDesc + '" target="_blank" rel="noopener">' + safeDesc + '</a>';
+                }
+                html = html.replace(/<\/h1>/i, '</h1><p class="gb-page-desc">' + safeDesc + '</p>');
+              }
+              next(html);
+            });
+
+            hook.doneEach(function () {
+              ensureSidebarHeader();
+              var activeLi = enhanceSidebarTree();
+              renderBreadcrumbsAndPagination(activeLi);
+
+              // Style GitBook info hint blockquotes
+              document.querySelectorAll('.markdown-section blockquote').forEach(function (bq) {
+                var firstStrong = bq.querySelector('p:first-child > strong:first-child');
+                if (firstStrong && /^info:$/i.test(firstStrong.textContent.trim())) {
+                  bq.classList.add('gb-hint-info');
+                }
+              });
+            });
+          }
+        ]
+      };
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/docsify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/search.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/zoom-image.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@2.1.1/dist/docsify-copy-code.min.js"></script>
+
+  <!-- PrismJS syntax highlighting for all languages used across notes -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-yaml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-sql.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-plsql.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-hcl.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-csharp.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-cshtml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-docker.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-groovy.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-git.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-toml.min.js"></script>
+</body>
+</html>

@@ -170,7 +170,6 @@ FROM DISK = 'C:\Users\alper\OneDrive\Desktop\Library-Website\backup\Library.bak'
 
 8- I tested it in local with minikube now it's time to put in Actions.
 
-{% raw %}
 ```yaml
 name: Dockerize and Test with Kubernetes
 
@@ -263,4 +262,3 @@ jobs:
           docker push alperenakkoz/library-website-db:latest
           docker push alperenakkoz/library-website-server:latest
 ```
-{% endraw %}
