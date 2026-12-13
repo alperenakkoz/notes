@@ -1,42 +1,63 @@
 # Migrations
 
-You need to connect your models to your database. You can do this with migrations.
+**EF Core Migrations** keep your database schema in sync with your C# data models as they evolve, without losing existing data.
 
+## Common Commands
 
+### Create a Migration
 
-[https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/?tabs=dotnet-core-cli](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/?tabs=dotnet-core-cli)
-
-Commands;
-
-[https://learn.microsoft.com/en-us/ef/core/cli/dotnet](https://learn.microsoft.com/en-us/ef/core/cli/dotnet)
-
-[https://learn.microsoft.com/en-us/ef/core/cli/powershell](https://learn.microsoft.com/en-us/ef/core/cli/powershell)
-
-To create migration file
-
-```
-Add-Migration NameOfMigration //For Visual Studio
-dotnet ef migrations add InitialCreate // .NET Core CLI
+```powershell
+# Visual Studio (Package Manager Console)
+Add-Migration InitialCreate
 ```
 
-To update the database with latest migration:
-
-```
-Update-Database //For Visual Studio
-dotnet ef database update // .NET Core CLI
+```bash
+# .NET CLI
+dotnet ef migrations add InitialCreate
 ```
 
-To remove migration
+### Apply Migrations to the Database
 
+```powershell
+# Visual Studio (Package Manager Console)
+Update-Database
 ```
-//to remove the latest unapplied
-Remove-Migration //For Visual Studio
-dotnet ef migrations remove // .NET Core CLI
 
-//to remove any changes
-Update-Database MigrationName //it will be revert back to this (it's applied to DB)
+```bash
+# .NET CLI
+dotnet ef database update
+```
+
+### Remove the Latest Unapplied Migration
+
+```powershell
+# Visual Studio (Package Manager Console)
 Remove-Migration
+```
 
-dotnet ef database update MigrationName
+```bash
+# .NET CLI
 dotnet ef migrations remove
 ```
+
+### Revert an Applied Migration and Remove It
+
+First roll the database back to a previous migration, then remove the unwanted migration file:
+
+```powershell
+# Visual Studio (Package Manager Console)
+Update-Database PreviousMigrationName
+Remove-Migration
+```
+
+```bash
+# .NET CLI
+dotnet ef database update PreviousMigrationName
+dotnet ef migrations remove
+```
+
+## Sources
+
+- [Migrations Overview (Microsoft Learn)](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/?tabs=dotnet-core-cli)
+- [EF Core .NET CLI Reference (Microsoft Learn)](https://learn.microsoft.com/en-us/ef/core/cli/dotnet)
+- [EF Core Package Manager Console Reference (Microsoft Learn)](https://learn.microsoft.com/en-us/ef/core/cli/powershell)

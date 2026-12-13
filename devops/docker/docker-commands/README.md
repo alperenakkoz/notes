@@ -5,48 +5,46 @@ description: General ones
 # Docker Commands
 
 ```bash
-docker -d #start docker
+# Start the Docker daemon directly (or use: sudo systemctl start docker)
+dockerd
 ```
 
-[https://docs.docker.com/reference/cli/docker/init/](https://docs.docker.com/reference/cli/docker/init/)
+## [`docker init`](https://docs.docker.com/reference/cli/docker/init/)
 
-Requires:Docker Desktop [4.27](https://docs.docker.com/desktop/release-notes/#4270) and later
+Requires Docker Desktop [4.27](https://docs.docker.com/desktop/release-notes/#4270) or later. Initializes a project with the files needed to run it in a container:
 
-Initialize a project with the files necessary to run the project in a container.
+- `.dockerignore`
+- `Dockerfile`
+- `compose.yaml`
+- `README.Docker.md`
 
-* .dockerignore
-* Dockerfile
-* compose.yaml
-* README.Docker.md
+## [`docker inspect`](https://docs.docker.com/reference/cli/docker/inspect/)
 
-[https://docs.docker.com/reference/cli/docker/inspect/](https://docs.docker.com/reference/cli/docker/inspect/)
+Returns detailed low-level metadata on Docker objects (containers, images, volumes, networks) as a JSON array.
 
-Docker inspect provides detailed information on constructs controlled by Docker. By default, `docker inspect` will render results in a JSON array.
-
-[https://docs.docker.com/reference/cli/docker/login/](https://docs.docker.com/reference/cli/docker/login/)
+## [`docker login`](https://docs.docker.com/reference/cli/docker/login/) & `docker logout`
 
 ```bash
-docker logout localhost:8080 
-#If no server is specified, the default is defined by the daemon
+docker login
+docker logout localhost:8080 # Defaults to the daemon's default registry if omitted
 ```
 
-[https://docs.docker.com/reference/cli/docker/trust/](https://docs.docker.com/reference/cli/docker/trust/)
+## [`docker trust`](https://docs.docker.com/reference/cli/docker/trust/)
 
-**Docker Trust** is a feature that enables **image signing and verification** to ensure that images used in Docker environments are **authentic** and **secure**. This feature is a part of **Docker Content Trust (DCT)**, which allows users to verify the integrity and authenticity of images by ensuring they come from trusted sources.
+**Docker Trust** (part of **Docker Content Trust (DCT)**) enables **image signing and verification** to ensure images come from trusted sources and have not been tampered with.
 
-[https://docs.docker.com/reference/cli/docker/scout/](https://docs.docker.com/reference/cli/docker/scout/)
+## [`docker scout`](https://docs.docker.com/reference/cli/docker/scout/)
 
-**Docker Scout** is a tool introduced by Docker that provides **insights and visibility into container images** to help developers and teams identify security vulnerabilities, optimize images, and analyze their contents. It’s designed to be part of the modern Docker toolkit, focusing on improving the quality and security of Docker images and containers throughout their lifecycle.
+**Docker Scout** analyzes container images to surface security vulnerabilities, supply-chain metadata, and image optimization recommendations.
 
-[https://docs.docker.com/build/concepts/overview/](https://docs.docker.com/build/concepts/overview/)
+## [`docker buildx`](https://docs.docker.com/build/concepts/overview/)
 
-buildx is the new version\
-[https://docs.docker.com/build/builders/#difference-between-docker-build-and-docker-buildx-build](https://docs.docker.com/build/builders/#difference-between-docker-build-and-docker-buildx-build)
+`buildx` is the modern BuildKit-based build CLI (see [Difference between `docker build` and `docker buildx build`](https://docs.docker.com/build/builders/#difference-between-docker-build-and-docker-buildx-build)).
 
 ```bash
-#output to specific place
+# Export build output to a local directory
 docker buildx build -o type=local,dest=. .
-#tagging the image
+
+# Build and tag an image
 docker buildx build -t myimage:v1 .
-#this much probably enough for you
 ```

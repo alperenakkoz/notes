@@ -1,11 +1,10 @@
-# Dockerizing example
+# Dockerizing Example
 
-[my-dockerize-and-k8s-experience-with-mssql-and-.net.md](../../my-dockerize-and-k8s-experience-with-mssql-and-.net.md "mention")\
-In there i explanied the process that needed to write the dockerfiles and compose file.\
-\
-Now we need to write a yaml file to automatize it.
+See [My Docker and Kubernetes Experience with MSSQL and .NET](../../my-dockerize-and-k8s-experience-with-mssql-and-.net.md) for the `Dockerfile` and Docker Compose setup behind this workflow.
 
-[https://github.com/alperenakkoz/Library-Website/blob/master/.github/workflows/dockerize.yaml](https://github.com/alperenakkoz/Library-Website/blob/master/.github/workflows/dockerize.yaml)
+This GitHub Actions workflow automates building, testing (with Docker Compose and Minikube), and pushing the container images to Docker Hub:
+
+Source: [Library-Website — `.github/workflows/dockerize.yaml`](https://github.com/alperenakkoz/Library-Website/blob/master/.github/workflows/dockerize.yaml)
 
 ```yaml
 name: Dockerize and Test with Kubernetes
@@ -18,7 +17,7 @@ jobs:
     name: Build, Test, and Deploy using Docker & Kubernetes
     env:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_PASSWORD }}
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,7 +30,7 @@ jobs:
         id: minikube
         uses: medyagh/setup-minikube@latest
 
-      - name: To Load images into Minikube #minikube image load could also be used but it's slow
+      - name: Load images into Minikube # minikube image load works too, but it's slower
         run: |
           eval $(minikube docker-env)
 
@@ -71,11 +70,11 @@ jobs:
         run: |
           echo "Waiting for SQL Server deployment..."
           kubectl wait --for=condition=available --timeout=300s deployment/mssql-deployment
-          
+
           echo "Waiting for App deployment..."
           kubectl wait --for=condition=available --timeout=300s deployment/library-app-deployment
 
-      #port-forward creates some output than can hinder other commands > /dev/null 2>&1
+      # port-forward writes output that can interfere with other commands (can redirect with > /dev/null 2>&1)
       - name: Test Kubernetes deployment
         run: |
           kubectl port-forward service/library-app-service 8080:80 &
@@ -97,5 +96,5 @@ jobs:
       - name: Push images to Docker Hub
         run: |
           docker push alperenakkoz/library-website-db:latest
-          docker push alperenakkoz/library-website-server:latest  
+          docker push alperenakkoz/library-website-server:latest
 ```

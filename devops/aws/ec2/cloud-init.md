@@ -1,10 +1,9 @@
 # Cloud-Init
 
-Cloud-Init is the industry standart multi-distribution method for cross-platform **cloud instance initialization** (the process of preparing an instance with configuration data for the OS and runtime environment).&#x20;
+[**cloud-init**](https://cloudinit.readthedocs.io/en/latest/) is the industry-standard, multi-distribution tool for **cloud instance initialization** (configuring the OS and runtime environment on boot).
 
-Cloud instances are initialized from a disk image and instance data:
+Cloud instances are initialized from a disk image combined with instance data:
 
-* Meta-data
-* **User-data :** is a script that you want to run when an instance first boots up. Most linux distros supports it in AWS.
-* Vendor-data
-
+- **Meta-data**: Instance attributes provided by the cloud platform (instance ID, IP, AZ, SSH keys).
+- **User-data**: Custom script or `#cloud-config` directives executed when an instance first boots (supported by most Linux distributions on AWS).
+- **Vendor-data**: Distribution or cloud-provider default configuration directives.

@@ -1,42 +1,26 @@
-# Storage Services
+# AWS Storage Services
 
-#### **1. File Storage** File storage refers to a system that stores and manages data in a hierarchical file structure (directories and files). It's commonly used for applications that require a file system interface and shared access to files.
+## 1. File Storage
 
-**AWS Services for File Storage:**
+Stores and manages data in a hierarchical structure of directories and files, supporting shared concurrent access over standard file protocols (NFS/SMB).
 
-**a) Amazon EFS (Elastic File System)**
+* **Amazon EFS (Elastic File System)**: Serverless, elastic NFS file storage for Linux workloads.
+* **Amazon FSx**: Fully managed third-party file systems (Windows File Server, Lustre, NetApp ONTAP, OpenZFS).
 
-**b) Amazon FSx**
+---
 
-***
+## 2. Block Storage
 
-#### **2. Block Storage** Block storage is data storage in fixed-size blocks. Each block can be independently addressed and is typically used for low-latency, high-performance applications such as databases and virtual machines.
+Stores data in fixed-size blocks that can be independently addressed—ideal for low-latency, high-performance workloads.
 
-**Use Cases:**
+* **Use Cases**: Relational/NoSQL databases, EC2 boot and data volumes, latency-sensitive transactional apps.
+* **AWS Service**: **Amazon EBS (Elastic Block Store)** (and ephemeral **EC2 Instance Store**).
 
-* Databases (SQL/NoSQL)
-* Virtual machine disks
-* Applications requiring low-latency data access
+---
 
-**AWS Services for Block Storage:**
+## 3. Object Storage
 
-**a) Amazon EBS (Elastic Block Store)**
+Stores data as objects (data + metadata + unique key) in a flat namespace with virtually unlimited scalability.
 
-***
-
-#### **3. Object Storage** Object storage stores data as objects, which include the data itself, metadata, and a unique identifier. It is highly scalable and designed for large amounts of unstructured data. Objects are stored in a flat namespace (without folders or file hierarchy).
-
-**Use Cases:**
-
-* Media storage (images, videos, backups)
-* Data archiving
-* Big data and analytics storage
-* Website hosting (static assets)
-
-**AWS Services for Object Storage:**
-
-**a) Amazon S3 (Simple Storage Service)**
-
-**b) Amazon S3 Glacier**
-
-***
+* **Use Cases**: Media assets, backups, data lakes/analytics, archival, static website hosting.
+* **AWS Service**: **Amazon S3 (Simple Storage Service)** (including **S3 Glacier** archival storage classes).

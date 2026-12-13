@@ -1,21 +1,28 @@
 # MVC Pattern
 
-MVC stands for Model, View, Controller.\
-\
-Controller handles HTML requests. Based on these requests it will use models to retrieve data from the database. After that it will call the necessary view.
+**MVC** stands for **Model–View–Controller**, a design pattern that separates an application into three main components.
 
-[How to create Controller](https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/adding-controller?view=aspnetcore-9.0&tabs=visual-studio)
+## Controller
 
-Views are the pages you see in the browser. It's `cshtml` type. It's a combination of C# and HTML. It good's to know that you don't need copy paste HTML. For the page you use the layout. It's inside a folder that has same name as the controller and view's name come from the action name (controller function).
-
-[How to add view](https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/adding-view?view=aspnetcore-9.0&tabs=visual-studio)
+A **Controller** handles incoming HTTP requests, uses models to retrieve or update data in the database, and returns the appropriate view or response.
 
 ```csharp
-return View()
-return View("name")
+return View();
+return View("ViewName");
 ```
 
-Lastly there is the model. Models are the representation of a table.&#x20;
+- [Add a controller to an ASP.NET Core MVC app (Microsoft Learn)](https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/adding-controller?view=aspnetcore-9.0&tabs=visual-studio)
 
-[How to add Model](https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/adding-model?view=aspnetcore-9.0&tabs=visual-studio)
+## View
 
+**Views** are the UI pages rendered in the browser. They use `.cshtml` files (a combination of C# Razor syntax and HTML). Shared page markup is placed in a [Layout](layout-for-views.md) so you do not have to copy-paste HTML across pages.
+
+By convention, a view lives in a folder named after its controller (`Views/<ControllerName>/`) and is named after the controller action (`<ActionName>.cshtml`).
+
+- [Add a view to an ASP.NET Core MVC app (Microsoft Learn)](https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/adding-view?view=aspnetcore-9.0&tabs=visual-studio)
+
+## Model
+
+**Models** represent the application's data and business logic—often mapping directly to tables in a database.
+
+- [Add a model to an ASP.NET Core MVC app (Microsoft Learn)](https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/adding-model?view=aspnetcore-9.0&tabs=visual-studio)

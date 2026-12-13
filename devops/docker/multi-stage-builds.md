@@ -1,6 +1,10 @@
-# Multi-stage builds
+# Multi-Stage Builds
 
-With multi-stage builds, you use multiple `FROM` statements in your Dockerfile. Each `FROM` instruction can use a different base, and each of them begins a new stage of the build. You can selectively copy artifacts from one stage to another, leaving behind everything you don't want in the final image.
+With multi-stage builds, you use multiple `FROM` statements in a single Dockerfile. Each `FROM` starts a new build stage (optionally with a different base image), and you can selectively copy only the required build artifacts into the final image—keeping it small and free of build-time dependencies.
+
+Source: [Docker Docs — Multi-stage builds](https://docs.docker.com/build/building/multi-stage/)
+
+## Shared Base Stage
 
 ```docker
 # syntax=docker/dockerfile:1
@@ -16,6 +20,8 @@ FROM builder AS build2
 COPY source2.cpp source.cpp
 RUN g++ -o /binary source.cpp
 ```
+
+## Minimal Final Image (`FROM scratch`)
 
 ```docker
 # syntax=docker/dockerfile:1

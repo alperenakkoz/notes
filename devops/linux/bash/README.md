@@ -1,117 +1,122 @@
 # Bash
 
-Bash (short for "Bourne Again Shell") is a command-line shell and scripting language commonly used in Unix-based operating systems like Linux and macOS. It allows users to interact with the system by typing commands to perform tasks like file manipulation, running programs, or automating processes.&#x20;
+**Bash** (*Bourne Again Shell*) is a command-line shell and scripting language used on Unix-like operating systems such as Linux and macOS for file manipulation, running programs, and automating tasks.
 
-Shell **should** only be used for small utilities or simple wrapper scripts. If it's too complex use Python.
+> **Info:** Use shell scripts for small utilities and simple wrappers. For complex logic, prefer a general-purpose language like Python.
 
-#### She-bang **( #!)** <a href="#id-88e6" id="id-88e6"></a>
+## Shebang (`#!`)
 
-At the head of a script tells your system that this file is a set of commands to be fed to the command interpreter indicated.
+Placed on the first line of a script, the shebang tells the system which interpreter should execute the file.
 
 ```bash
 #!/bin/bash
-#!/usr/bin/env python
+#!/usr/bin/env python3
 ```
 
-#### Running <a href="#id-92c3" id="id-92c3"></a>
+## Running Scripts
 
 ```bash
 bash scriptname.sh
 sh scriptname.sh
 
-chmod 777 scriptname.sh
+# Make executable and run directly
+chmod +x scriptname.sh
 ./scriptname.sh
 
+# Execute in the current shell environment
 source scriptname.sh
 . scriptname.sh
 ```
 
-#### Bash Options <a href="#f20c" id="f20c"></a>
+## Bash Options
 
-Options are settings that change shell and/or script behavior.\
-[The set Command in Linux | Baeldung on Linux](https://www.baeldung.com/linux/set-command)
+Options control shell and script execution behavior.
+
+[The set Command in Linux — Baeldung on Linux](https://www.baeldung.com/linux/set-command)
 
 ```bash
-#activate. this two is equivalent.
+# Enable an option (equivalent forms)
 set -o errexit
 set -e
 
-#deactivate. this two is equivalent.
+# Disable an option (equivalent forms)
 set +o errexit
 set +e
 
-# -e When a query returns a non-zero status, the -e flag stops the script
-# -C flag ensures that we cannot overwrite an existing file with the same name
-# -x parameter when debugging our scripts to determine the output of individual commands
-# -u ensure that Bash does not overlook the non-existent variables in our script
+# Common flags:
+# -e : Exit immediately if a command returns a non-zero status
+# -C : Prevent overwriting existing files with output redirection (noclobber)
+# -x : Print each command before executing it (debugging)
+# -u : Treat unset variables as an error
 ```
 
-#### Exit Codes <a href="#afa6" id="afa6"></a>
+## Exit Codes
 
-Only 0 means success. 0–255 range.\
-[How to use exit code to read from terminal, from script and with logical operators — GeeksforGeeks](https://www.geeksforgeeks.org/how-to-use-exit-code-to-read-from-terminal-from-script-and-with-logical-operators/)
+Exit codes range from `0` to `255`; only `0` indicates success.
+
+[How to use exit codes in Linux — GeeksforGeeks](https://www.geeksforgeeks.org/how-to-use-exit-code-to-read-from-terminal-from-script-and-with-logical-operators/)
 
 ```bash
 echo "It will print 0"
-# it gives the exit code of previous command
-$?
+# Print the exit code of the previous command
+echo $?
 ```
 
-#### Quotes <a href="#dded" id="dded"></a>
+## Quotes
 
-Totally 3 types; Single, double and back quotes.
+Bash has three quoting styles: double quotes, single quotes, and backticks (legacy command substitution; prefer `$(...)`).
 
 ```bash
 name="Hello"
-echo 'This is $name'
-# This is Hello
 
-name="Hello"
-echo 'This is $name'
-# This is $name
+# Double quotes expand variables
+echo "This is $name"
+# Output: This is Hello
 
+# Single quotes preserve literal text
+echo 'This is $name'
+# Output: This is $name
+
+# Command substitution: $(...) is preferred over backticks
+echo "$(pwd)"
 echo `pwd`
-# back quotes runs the command. the result will be your current directory
 ```
 
-### Variables <a href="#db90" id="db90"></a>
+## Variables
 
-Essentially, Bash variables are character strings, but, depending on context, Bash permits arithmetic operations and comparisons on variables.
+Bash variables are stored as character strings, though Bash supports arithmetic operations and numeric comparisons depending on context.
 
 ```bash
-# Assignment
+# Assignment (no spaces around =)
 var=5
 var2="1 2 3"
 
-# Referencing a variable
-echo $var $var2
+# Referencing variables
+echo "$var" "$var2"
 ```
 
-#### **Arrays** <a href="#af41" id="af41"></a>
+### Arrays
 
 ```bash
-#declare array
+# Declare an array
 my_array=( 0 one two 3 four )
 declare -a new_array
 
-#access array
+# Assign by index
 my_array[5]=5
 
-# all elements
-echo "${my_array[@]}" #0 one two 3 four 5
-#all elements as single string
-echo "${my_array[*]}" #0 one two 3 four 5 
+# All elements as separate words
+echo "${my_array[@]}"   # 0 one two 3 four 5
 
-# number of elements
-echo ${#my_array[@]} # 6
-echo ${#my_array[*]} # 6
+# All elements as a single string
+echo "${my_array[*]}"   # 0 one two 3 four 5
 
-# array@ : index : length
-echo ${my_array[@]:3:10} # 3 four 5
+# Number of elements
+echo "${#my_array[@]}"  # 6
+echo "${#my_array[*]}"  # 6
+
+# Slice: ${array[@]:offset:length}
+echo "${my_array[@]:3:10}"  # 3 four 5
 ```
 
-[https://linuxize.com/post/bash-read/](https://linuxize.com/post/bash-read/)
-
-
-
-<br>
+[Bash `read` Builtin Command — Linuxize](https://linuxize.com/post/bash-read/)

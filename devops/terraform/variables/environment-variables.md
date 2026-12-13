@@ -1,30 +1,30 @@
-# Environment variables
+# Environment Variables
 
-### TF\_LOG <a href="#tf_log" id="tf_log"></a>
+## `TF_LOG`
 
-Enables detailed logs to appear on stderr which is useful for debugging. For example:
+Enables detailed logging to `stderr` for debugging (`TRACE`, `DEBUG`, `INFO`, `WARN`, or `ERROR`):
 
+```bash
+export TF_LOG=TRACE
 ```
-export TF_LOG=trace
-```
 
-To disable, either unset it, or set it to `off`. For example:
+To disable logging, unset the variable or set it to `off`:
 
-```
+```bash
 export TF_LOG=off
 ```
 
-For more on debugging Terraform, check out the section on [Debugging](https://developer.hashicorp.com/terraform/internals/debugging).
+Reference: [HashiCorp Developer — Debugging Terraform](https://developer.hashicorp.com/terraform/internals/debugging)
 
-### TF\_VAR\_name <a href="#tf_var_name" id="tf_var_name"></a>
+## `TF_VAR_<name>`
 
-Environment variables can be used to set variables. The environment variables must be in the format `TF_VAR_name` and this will be checked last for a value. For example:
+Sets input variables via environment variables using the `TF_VAR_` prefix. Environment variables take precedence over `.tf` default values, but are overridden by `.tfvars` files and CLI `-var` flags.
 
-```
+```bash
 export TF_VAR_region=us-west-1
 export TF_VAR_ami=ami-049d8641
 export TF_VAR_alist='[1,2,3]'
 export TF_VAR_amap='{ foo = "bar", baz = "qux" }'
 ```
 
-For more on how to use `TF_VAR_name` in context, refer to [Environment variables](https://developer.hashicorp.com/terraform/language/parameterize#environment-variables).
+Reference: [HashiCorp Developer — Environment Variables](https://developer.hashicorp.com/terraform/language/parameterize#environment-variables)

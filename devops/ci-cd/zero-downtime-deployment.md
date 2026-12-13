@@ -1,13 +1,15 @@
 # Zero-Downtime Deployment
 
-* **Blue Green Deployment :** Once the new release is complete, the load balancer switches all production traffic to the green version, while the blue version is kept as a backup.
-* **Canary Deployment**: You start by releasing a software update to a small group of users to test it and receive feedback. The update is rolled out to the rest of the users once the change is accepted.
-* **Rolling Deployment**: A rolling deployment is a strategy that gradually replaces older versions of an application with newer versions by completely replacing the infrastructure on which it runs. There is no environment isolation between the old and new application versions in a rolling deployment. This allows rolling deployments to be completed faster but also increases risks and complicates the rollback process if a deployment fails.
-* **Shadow Deployment**: A shadow deployment is a technique that involves releasing a new version of an application (version B) alongside the existing version (version A), but without impacting production traffic. Instead, incoming requests to version A are **forked** and sent to version B for testing and evaluation. This technique is fairly complex to setup and needs special requirements, especially with egress traffic.
-* **A/B deployment**: It involves dividing users into two groups: Group A, which receives the existing version (control group), and Group B, which receives the new version (experimental group).
+Deployment strategies designed to release new application versions without interrupting live users:
 
-**Recreate**: shutdown for a while
+* **Blue-Green Deployment**: Runs two identical environments—**blue** (current production) and **green** (new release). Once the green environment is verified, the load balancer switches all production traffic to green while blue remains on standby for instant rollback.
+* **Canary Deployment**: Routes a small percentage of live traffic to the new release first to validate stability and gather metrics, then gradually shifts the remaining traffic once verified.
+* **Rolling Deployment**: Incrementally replaces instances of the old version with the new version in batches. Because both versions run side-by-side without full environment isolation, it uses less extra infrastructure than blue-green, though rollbacks are slower and require backward compatibility.
+* **Shadow Deployment**: Runs the new version (B) alongside production (A) and **mirrors (forks)** incoming live requests to B without returning B's responses to users. Useful for realistic load/behavior testing, though complex to set up (especially preventing duplicate side effects on external/egress traffic).
+* **A/B Testing Deployment**: Splits users into groups—Group A receives the control version and Group B receives the experimental version—to measure business or UX metrics before committing to a change.
 
-#### Of course every choice has its ups and downs. Some has high cost, some are complex other has bad rollback times etc. <a href="#d88c" id="d88c"></a>
+## Non-Zero-Downtime Alternative
 
-<br>
+* **Recreate**: Shuts down the existing version completely before starting the new version, resulting in brief downtime. Simple and cheap, often suitable for dev/staging or stateful apps that cannot run two versions simultaneously.
+
+> **Info:** Every strategy has trade-offs across infrastructure cost, operational complexity, blast radius, and rollback speed.

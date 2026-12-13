@@ -1,85 +1,52 @@
-# AWS ECS
+# Amazon ECS (Elastic Container Service)
 
-#### **AWS ECS (Elastic Container Service)**
+**Amazon ECS** is a fully managed container orchestration service for deploying, managing, and scaling containerized applications on **Amazon EC2**, **AWS Fargate**, or on-premises (**ECS Anywhere**).
 
-ECS EC2 is a container orchestration service to run containers across a multiple EC2 machines managed in a cluster.
+## Core Concepts
 
-* **Task**: Launches containers defined in Task Definition. Tasks do not remain running once workload is complete.
-* **Service** : Ensures tasks remain eg. web app.
-* **Container Agent**: Binary on each EC2 instance which monitors, start and stops tasks.
-* **ECS Controller / Scheduler** : Responsible for scheduling the deployment and placement of your containers, replace unhealthy containers. You can create your own schedulers or use third-party schedulers.
-* **ECS Anywhere :** ECS Anywhere extends the capabilities of ECS to on-premises environments, enabling you to run containers on your own hardware or in third-party cloud environments.
-* **Task Definition:** In ECS, a task definition is a blueprint for running containers. It defines the container image to use, CPU and memory requirements, networking configurations, and more. A JSON file that defines the configuration (up to 10) containers you want to run.
-*   **ECS Execution Role** is the role used to prepare or manage the container.
+* **Task**: A running instantiation of a Task Definition (one or more containers). Standalone tasks stop once their workload completes.
+* **Service**: Maintains a desired number of long-running tasks (e.g., web apps), integrates with load balancers, and replaces unhealthy tasks automatically.
+* **ECS Container Agent**: Runs on each EC2 container instance to register the host with the cluster and start/stop tasks.
+* **ECS Scheduler**: Places tasks onto cluster capacity and replaces unhealthy containers.
+* **Task Definition**: A JSON blueprint defining up to 10 containers, including images, CPU/memory, networking, logging, and IAM roles.
+* **ECS Task Execution Role**: IAM role assumed by the ECS agent/Fargate infrastructure to pull private **ECR** images, fetch secrets from **Secrets Manager** / **SSM Parameter Store**, and push logs to **CloudWatch Logs**.
+* **ECS Task Role**: IAM role assumed by the **application code running inside the container** (e.g., accessing S3, DynamoDB, SSM Messages for ECS Exec, or AWS X-Ray).
+* **Capacity Providers**: Manage infrastructure scaling for cluster tasks (e.g., linking an EC2 Auto Scaling Group to an ECS cluster, or using `FARGATE` and `FARGATE_SPOT`).
 
-    Common permissions;
+---
 
-    * Access to Secrets Manager or SSM Parameter Store
-    * Access to download private image from ECR
-    * Full access to Cloudwatch Logs
-* **ECS Task Role**: Task Role is the role that is used by the **running** compute of the container.\
-  Common Permissions;
-  * Access to SSM Messages for ECS Exec
-  * Cloudwatch Logs Full access so container can log
-  * XRay Daemon Write Access so Xray can be used for tracability.
-* **Capacity Providers**: manage the **scaling of infrastructure** for tasks in your clusters.&#x20;
-  * **Each cluster can have one or more capacity providers and optional capacity provider strategy.**
-  * You actually creating an ASG and associate that with your custom capacity provider. You then attach the custom capacity provider to ECS EC2
-  * Cluster or Service/Task level
+## AWS Fargate
 
-***
+**AWS Fargate** is a serverless compute engine for ECS (and EKS)—AWS manages the underlying servers so you never provision, patch, or scale EC2 instances.
 
-#### Fargate
+* Billed per second (1-minute minimum) based on vCPU and memory allocated to the task.
+* Requires **`awsvpc`** network mode, giving each task its own Elastic Network Interface (ENI) and private IP in your VPC.
+* Load balancers must use **IP target type** (`ip`) for Fargate tasks.
+* Supports two built-in capacity providers: **`FARGATE`** and **`FARGATE_SPOT`**.
 
-ECS Fargate is serverless orchestration container service. AWS manages the underlying server, so you don't have to scale or upgrade the EC2 server.
+> **Info:** Security Groups and IAM Task Roles can be assigned directly to both ECS EC2 (with `awsvpc`) and Fargate tasks/services.
 
-* You can create empty ECS cluster and then launch Tasks as Fargate.
-* You **no longer have to provision, configure and scale cluster** of EC2 instances to run containers.
-* You're charged for at least a minute then by the second
-* You pay based on duration and consumption
-* Fargate must use **awslogs** networking mode, and will have an ENI in the VPC per task group.
-* When using ELB to point to Fargate, **you have to use IP addresses** since Fargate tasks do not have a hostname.
-* In your Fargate Task Definition, you define the memory and vCPU. You will then add your containers and allocate the memory and vCPU required for each.
-* When you run the task, you can choose what VPC and subnet it will run in
-* Apply a **Security Group** to a Task
-* Apply an **IAM role** to the Task
-* Fargate has two predefined capacity providers FARGATE and FATEGATE SPOT or you can create your own custom capacity provider. Cluster or Service/Task level
+---
 
-> **Info:** You can apply SG and IAM roles for both ECS and Fargate Tasks and Services
-
-***
-
-#### **ECS Task Lifecycle**
+## ECS Task Lifecycle
 
 <figure><img src="../../../.gitbook/assets/image.png" alt=""><figcaption></figcaption></figure>
 
-***
+---
 
-#### **Task Definition JSON File**
+## Task Definition JSON
 
-* Family : a way of group similar task definitions ( it's how versioning works)
-* Execution Role : the role used to prepare or manage the container
-* Task Role : the role that is used by the running compute of container.
-* Network Mode
-  * Host : most basic mode, connect directly to the host machine
-  * Bridge : isolate between containers but they can still commute with each other
-  * AWSVPC : creates an ENI in your VPC with a private IP address
-    * **Fargate can only use AWSVPC mode**
-  * None : disable networking
-* CPU and Memory
-* Requires compatibilities : EC2, FARGATE, EXTERNAL
-* **Container definition**: Defines the connection of containers to be provisioned on the compute.
-  * Name: name of container
-  * Image: a URI to container image
-  * Essential: There always has to be one essential container, if this container fails all containers fail.
-  * Health Check: Performs a healthcheck
-  * Port Mappings: map the guest to host ports
-    * Bridge mode: Container (guest) port maps to hosts different port.
-    * Host Mode: Directly maps to same host's port. The guest and host will be the same. No need to define hostPort.
-    * AWSVPC: Gives the container its own network interface (ENI) with a direct public IP. The guest and host port will be the same. No need to define hostPort.
-  * Log configuration : Write Logs to AWS CloudWatch
-  * Environment: Env vars you want to set for your container
-  * Secrets: secrets pulled from Secret Manager or SSM parameter store
+Key fields in a Task Definition:
+
+* **`family`**: Groups revisions (versions) of a task definition.
+* **`executionRoleArn` / `taskRoleArn`**: Infrastructure role vs. application runtime role.
+* **`networkMode`**:
+  * `awsvpc`: Dedicated ENI and private IP per task (optional public IP in public subnets). **Required for Fargate.** Host and container ports match.
+  * `bridge`: Docker default bridge network on EC2; maps container ports to host ports.
+  * `host`: Containers share the EC2 host network directly.
+  * `none`: Disables external networking.
+* **`requiresCompatibilities`**: `EC2`, `FARGATE`, or `EXTERNAL`.
+* **`containerDefinitions`**: Container `name`, `image`, `essential` (at least one required; if an essential container exits, the entire task stops), `healthCheck`, `portMappings`, `environment`, `secrets`, and `logConfiguration`.
 
 ```json
 {
@@ -88,23 +55,19 @@ ECS Fargate is serverless orchestration container service. AWS manages the under
   "networkMode": "awsvpc",
   "cpu": "512",
   "memory": "1024",
-  
   "executionRoleArn": "arn:aws:iam::123456789012:role/ecsTaskExecutionRole",
   "taskRoleArn": "arn:aws:iam::123456789012:role/ecsAppTaskRole",
-
   "containerDefinitions": [
     {
       "name": "my-app-container",
       "image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/my-app:latest",
       "essential": true,
-
       "portMappings": [
         {
           "containerPort": 8080,
           "protocol": "tcp"
         }
       ],
-
       "healthCheck": {
         "command": [
           "CMD-SHELL",
@@ -115,12 +78,10 @@ ECS Fargate is serverless orchestration container service. AWS manages the under
         "retries": 3,
         "startPeriod": 15
       },
-
       "environment": [
         { "name": "ENVIRONMENT", "value": "production" },
         { "name": "LOG_LEVEL", "value": "info" }
       ],
-
       "secrets": [
         {
           "name": "DB_PASSWORD",
@@ -131,7 +92,6 @@ ECS Fargate is serverless orchestration container service. AWS manages the under
           "valueFrom": "arn:aws:secretsmanager:us-east-1:123456789012:secret:myApiKeySecret-abc123"
         }
       ],
-
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {
@@ -143,175 +103,96 @@ ECS Fargate is serverless orchestration container service. AWS manages the under
     }
   ]
 }
-
 ```
 
-***
+---
 
-#### **ECS Exec**
+## ECS Exec
 
-Allows you to directly interact with containers without needing to first interact with the host contrainer OS, open inbound ports or manage SSH keys.
+**ECS Exec** lets you run interactive commands directly inside running containers (both **EC2** and **Fargate**) via AWS Systems Manager without opening inbound ports or managing SSH keys.
 
-> **Info:** Both works in Fargate and ECS EC2 containers
-
-* ECS Exec commands run as root
-* ECS Exec commands cannot be executed via Management Console. You must use a terminal
-* ECS Exec session has an idle timeout 20 minutes
-* **ECS Exec must be turned on at the launch of a task.**
-* In your task definition to avoid Zombie SSM Agent children, set initProcessEnabled for Linux
+* Must be enabled when the task/service is launched (`--enable-execute-command`).
+* Commands run via the AWS CLI (not the Management Console) with a 20-minute idle timeout.
+* Set `initProcessEnabled: true` in Linux parameters to prevent zombie SSM agent child processes.
 
 **Prerequisites:**
+* AWS CLI and **Session Manager Plugin** installed locally.
+* Task Role permissions: `ssmmessages:CreateControlChannel`, `ssmmessages:CreateDataChannel`, `ssmmessages:OpenControlChannel`, `ssmmessages:OpenDataChannel`.
 
-* AWS CLI installed
-* Session Manager Plugin installed
-* The task role must have **permissions**
-  * ssmmessages:CreateControlChannel
-  * ssmmessages:CreateDataChannel
-  * ssmmessages:OpenControlChannel
-  * ssmmessages:OpenDataChannel
-* You must meet version requirements for ECS and Fargate
+---
 
-***
+## Log Configuration
 
-#### Log Configuration
+* **`awslogs`** (default): Sends container logs to **Amazon CloudWatch Logs** (configure `mode: non-blocking` to avoid blocking container output on log backpressure).
+* **AWS FireLens**: Runs a **Fluent Bit** or **Fluentd** sidecar container to route logs to CloudWatch, OpenSearch, S3, Datadog, Splunk, etc., while avoiding backpressure.
+* **EC2 supported drivers**: `awslogs`, `awsfirelens`, `fluentd`, `gelf`, `json-file`, `journald`, `syslog`, `splunk`.
+* **Fargate supported drivers**: `awslogs`, `awsfirelens`, `splunk`.
 
-When configuring your containers in your Task Definition you can set a log driver. A log driver tells where the container should log. Default one is **awslogs,** it will log to Cloudwatch Logs.
+---
 
-Awslogs by default is blocking and you may want to configure it for nonblock or use AWS FireLens.
+## ECS Service Connect
 
-**AWS FireLens** works with either fluent bit or fluentd. That run as a sidecar container in the same ECS task. FireLens is used to avoid backpressure.
+**ECS Service Connect** provides built-in service discovery and service-mesh-style communication between ECS services using an Envoy proxy sidecar (simplifying **AWS Cloud Map** and load balancer configuration).
 
-There are other third-party log drivers you can use:
+* **Features**: Friendly DNS discovery names (e.g., `wordpress.local`), TLS encryption in transit, automatic retries, health checks, and CloudWatch/ECS console telemetry.
+* **Setup**: Define `serviceConnectDefaults` (creates a [Cloud Map Namespace](https://docs.aws.amazon.com/cloud-map/latest/dg/working-with-namespaces.html)) on the cluster, then configure the service with the namespace, discovery name, and `portName` (matching the named port in `portMappings`).
 
-ECS EC2 log support;
+---
 
-* awslogs
-* fluentd
-* gelf
-* json-file
-* journald
-* logentries
-* syslog
-* splunk
-* awsfirelens
+## ECS-Optimized AMIs & Bottlerocket
 
-Fargate log;
+### ECS-Optimized AMI
 
-* awslogs
-* splunk
-* awsfirelens
+Preconfigured with Docker, the ECS Container Agent, and container-tuned OS settings (GPU variants are also available via Launch Templates).
 
-***
+To register an Amazon Linux ECS-optimized EC2 instance to a cluster via User Data:
 
-#### ECS Service Connect
+```bash
+#!/bin/bash
+echo "ECS_CLUSTER=my-cluster-name" >> /etc/ecs/ecs.config
+```
 
-Makes it easy to setup a service mesh for service-to-service communication. Service Connect is an evolution of App Mesh, abstracting a lot of the configuration between App Mesh, Cloud Map and ELB.
+### Bottlerocket AMI
 
-Service Connect will deploy a sidecar proxy container eg. Envoy
+**Bottlerocket** is an open-source, Linux-based OS purpose-built by AWS for running containers.
 
-You can use the **service discovery name** to easily talk to other services. eg. Instead of giving IP you can reference it like wordpress.local etc.
+* Minimal attack surface: no package manager, no SSH server by default, and workloads run strictly as containers.
+* Atomic, single-step OS updates with automatic rollback on failure.
 
-Features:
-
-* Service Discovery
-* Consistent approach to handle service-to-service communications
-* Encrypts data in transit between service using TLS
-* Telemetry data in the ECS Console and CloudWatch
-* Traffic health checks
-* Automatic Retries
-* Rolling Deployments
-
-When you create your cluster you'll define a ServiceConnectDefaults. This creates a [**CloudMap Namespace**](https://docs.aws.amazon.com/cloud-map/latest/dg/working-with-namespaces.html)**.** When you create your service you configure it for Service Connect providing the **namespace, its discover name** and **port name** (actually the container name goes there)
-
-***
-
-#### **ECS Optimized AMI**
-
-ECS Optimized AMIs are preconfigured with the requirements and recommendations to run your container workloads.
-
-> **Info:** When you launch EC2 instance via ECS EC2 management console it will automatically use an optimized AMI **by default**
-
-**Features:**
-
-* Comes with Docker installed
-* Comes with ECS Container Agent installed
-* OS-level optimized for containers
-* There is a variant of ECS optimized with GPUs
-
-To change the AMI (if you needed for GPU variant) would be adjusted in the launch template.
-
-***
-
-#### **ECS Optimized Bottlerocket AMI**
-
-BottleRocket is a Linux-based open-source operation system that is purpose-built by AWS for running containers on Virtual Machines or bare metal hosts.
-
-* Doesn't include a package manager
-* Software can only be run as containers
-* Updates are both applied and can be rolled back in a single step, which reduces the likehood of update errors.
-
-Doesn't support the following:
-
-* ECS Anywhere
-* Service Connect
-* Amazon EFS in encrypted mode and awsvpc network mode
-
-***
-
-#### Registering ECS EC2 Instances to Cluster
-
-To add an ECS EC2 instance to a cluster you have to set this using **userdata**
+Registering a Bottlerocket instance to a cluster via TOML User Data:
 
 ```toml
-## userdata.toml
 [settings.ecs]
 cluster = "my-cluster-name"
 ```
 
-***
+---
 
-#### **ECS Anywhere**
+## ECS Anywhere
 
-Allows you to register external VMs residing from your on-premise network to your ECS Cluster.
+**ECS Anywhere** lets you register external/on-premises VMs or bare-metal servers to an ECS cluster using the `EXTERNAL` launch type (billed per managed instance-hour).
 
-* Costs per hour for each managed ECS Anywhere on-premises instance.
-* You can register an external instance to a single cluster.
-* External instances require an IAM role that allows them to communicate with AWS APIs.[ IAM anywhere role](https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html)
-* ECS Exec is supported on external instances
-* awsvpc network isn't supported
-* Service Load Balancing isn't supported
-* Service Discovery  isn't supported
-* ECS Capacity Providers  aren't supported
-* Uses the launch type EXTERNAL
-* SELinux isn't supported
-* EFS volumes aren't supported
-* You can run on Windows but you need a Windows License
+* Uses **AWS Systems Manager (SSM)** hybrid activations and an IAM role to authenticate with AWS APIs.
+* **Supported**: ECS Exec, Linux and Windows hosts (BYOL for Windows).
+* **Not supported**: `awsvpc` network mode, ECS Service Load Balancing, Service Discovery, ECS Capacity Providers, Amazon EFS volumes, and SELinux.
 
-To install you need to:
-
-* Create SSM activation pair
-* Download the install script to your machine
-* run the install script
+Installation steps:
 
 ```bash
-# Create a Systems Manager activation pair
+# 1. Create a Systems Manager hybrid activation
 aws ssm create-activation --iam-role ecsAnywhereRole | tee ssm-activation.json
 
-# Download Install Script
+# 2. Download the ECS Anywhere install script
 curl --proto "https" -o "/tmp/ecs-anywhere-install.sh" \
   "https://amazon-ecs-agent.s3.amazonaws.com/ecs-anywhere-install-latest.sh"
 
-# Run the Install Script
+# 3. Run the installer
 sudo bash /tmp/ecs-anywhere-install.sh \
   --region $REGION \
   --cluster $CLUSTER_NAME \
   --activation-id $ACTIVATION_ID \
   --activation-code $ACTIVATION_CODE
 
-```
-
-The install scripts runs and starts the ECS service which you can manage via systemctl
-
-```bash
+# Manage the ECS service via systemd
 sudo systemctl start ecs.service
 ```

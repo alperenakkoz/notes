@@ -1,32 +1,26 @@
-# Compute storage
+# Compute Storage
 
-
-
-| **Feature**                           | **Amazon EBS (Elastic Block Store)**                                       | **Instance Store (Ephemeral Storage)**                                  |
-| ------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **Persistence**                       | Persistent across stop/reboot; optionally persists after termination       | Non-persistent; data lost on stop, termination, or host failure         |
-| **Data Durability**                   | High (designed for 99.999% durability)                                     | None; storage is physically tied to the host                            |
-| **Lifecycle Bound to Instance**       | No – volumes can outlive the instance                                      | Yes – tied to the lifetime of the instance                              |
-| **Attach/Detach Support**             | Can detach and reattach to other instances in the same AZ                  | Not detachable                                                          |
-| **Snapshots (Backups)**               | Supported – snapshots stored in S3                                         | Not supported                                                           |
-| **Boot Volume Support**               | Common for root volume                                                     | Rare; only certain instance types (e.g., older generations) support it  |
-| **Volume Size Flexibility**           | Configurable (1 GiB to 16 TiB)                                             | Fixed – size and number are determined by instance type                 |
-| **Performance Characteristics**       | Varies by volume type (`gp3`, `io2`, etc.); consistent IOPS and throughput | Very high throughput and low latency (local NVMe/SATA)                  |
-| **Provisioned IOPS Support**          | Yes – with `io1`, `io2` volume types                                       | No                                                                      |
-| **Latency**                           | Higher – network-attached block storage                                    | Lower – local to the physical host                                      |
-| **Throughput**                        | Configurable and scalable with volume type                                 | High – limited only by physical disk                                    |
-| **Encryption Support**                | Fully supported with AWS KMS (at rest + in-transit)                        | Not supported by AWS – must use OS/file-level encryption                |
-| **Multi-Volume Support**              | Yes – multiple EBS volumes can be attached per instance                    | Limited – fixed number based on instance type                           |
-| **Availability**                      | Available on nearly all instance types                                     | Available only on select instance types (e.g., `i3`, `d2`, `z1d`, etc.) |
-| **Pricing Model**                     | Charged separately (per GB, provisioned IOPS, throughput)                  | Included in instance price (no separate billing)                        |
-| **Cost Efficiency**                   | Better for long-term storage and flexibility                               | Better for high-speed temporary storage needs                           |
-| **Attachable Across Instances**       | Yes – can move volumes across instances (in same AZ)                       | No – tied to a single host and instance                                 |
-| **AZ Bound**                          | Yes – must be in same Availability Zone as instance                        | Yes – tied to the host in one AZ                                        |
-| **Usable After Instance Termination** | Yes – if `DeleteOnTermination` flag is set to false                        | No – data deleted immediately                                           |
-| **Scaling/Resizing**                  | Can resize volume, change type, modify IOPS                                | Cannot resize or reconfigure                                            |
-| **Root Device Name**                  | Typically `/dev/xvda` or `/dev/sda1`                                       | Similar, but depends on instance                                        |
-| **Block Device Mapping Support**      | Fully configurable                                                         | Limited to instance defaults                                            |
-| **Use in AMIs**                       | Snapshots used in AMI creation (root + attached volumes)                   | Cannot be included in AMIs                                              |
-| **Migration Support**                 | Volumes can be migrated, copied across AZs or Regions (via snapshots)      | Cannot migrate; host-specific                                           |
-| **Backup Integration**                | Integrates with AWS Backup and third-party tools                           | Not supported                                                           |
-| **Best Use Cases**                    | Databases, file systems, boot volumes, persistent workloads                | Caching, temporary data, scratch space, fast ephemeral compute          |
+| Feature | Amazon EBS (Elastic Block Store) | Instance Store (Ephemeral Storage) |
+| --- | --- | --- |
+| **Persistence** | Persists across stop/reboot; optionally persists after termination | Non-persistent; data lost on stop, hibernation, termination, or host failure |
+| **Data Durability** | High (99.8%–99.9% for `gp3`/`gp2`; 99.999% for `io2`) | None; physically tied to the underlying host |
+| **Lifecycle Bound to Instance** | No — volumes can outlive the instance | Yes — tied to the instance's lifecycle |
+| **Attach / Detach** | Can detach and reattach to another instance in the same AZ | Not detachable |
+| **Snapshots (Backups)** | Supported (stored in Amazon S3) | Not supported |
+| **Boot Volume Support** | Standard choice for root volumes | Supported only on select instance types |
+| **Volume Size** | Configurable: 1 GiB–16 TiB (`gp3`, `gp2`, `io1`, `st1`, `sc1`); up to 64 TiB (`io2` Block Express) | Fixed size and count per instance type |
+| **Performance** | Configurable IOPS and throughput based on volume type | Very high throughput and ultra-low latency (local NVMe/SSD/HDD) |
+| **Provisioned IOPS** | Yes (`io1`, `io2`, `gp3`) | No |
+| **Latency** | Higher (network-attached block storage) | Lower (physically attached to host) |
+| **Encryption** | AWS KMS encryption at rest and in transit | Nitro NVMe volumes are automatically encrypted at rest with ephemeral hardware keys; older non-NVMe requires OS-level encryption |
+| **Multi-Volume Support** | Yes — multiple volumes per instance | Fixed number based on instance type |
+| **Availability** | Available on nearly all instance types | Only on select instance types (e.g., `i3`, `i4i`, `d2`, `c5d`, `m5d`) |
+| **Pricing** | Billed separately (per GB-month, provisioned IOPS, throughput) | Included in the instance price |
+| **AZ Bound** | Yes — must be in the same AZ as the instance | Yes — physically bound to the host in one AZ |
+| **Survives Termination** | Yes, if `DeleteOnTermination` is set to `false` | No — data is wiped immediately |
+| **Scaling / Resizing** | Elastic Volumes: resize, change type, or modify IOPS online | Cannot resize or reconfigure |
+| **Root Device Name** | Typically `/dev/xvda`, `/dev/sda1`, or `/dev/nvme0n1` | Varies by instance type |
+| **Use in AMIs** | EBS snapshots used for EBS-backed AMIs | Used for instance store-backed AMIs (bundled in S3; uncommon) |
+| **Migration** | Copy across AZs or Regions via snapshots | Cannot migrate; host-specific |
+| **Backup Integration** | Integrates with AWS Backup and third-party tools | Not supported |
+| **Best Use Cases** | Databases, boot volumes, persistent file systems | Caches, buffers, scratch space, temporary high-IOPS workloads |

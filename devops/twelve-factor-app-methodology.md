@@ -1,8 +1,20 @@
-# Twelve-Factor App methodology
+# Twelve-Factor App Methodology
 
-[https://en.wikipedia.org/wiki/Twelve-Factor\_App\_methodology](https://en.wikipedia.org/wiki/Twelve-Factor_App_methodology)
+Source: [Wikipedia — Twelve-Factor App methodology](https://en.wikipedia.org/wiki/Twelve-Factor_App_methodology) | [12factor.net](https://12factor.net/)
 
-\
-The Twelve-Factor App methodology is a methodology for building software-as-a-service applications. These best practices are designed to enable applications to be built with portability and resilience when deployed to the web.
+The **Twelve-Factor App methodology** is a set of best practices for building software-as-a-service (SaaS) applications that are portable, scalable, and resilient when deployed to the web.
 
-<table><thead><tr><th width="54">#</th><th width="176">Factor</th><th>Description</th></tr></thead><tbody><tr><td>I</td><td>Codebase</td><td>There should be exactly one codebase for a deployed service with the codebase being used for many deployments.</td></tr><tr><td>II</td><td>Dependencies</td><td>All dependencies should be declared, with no implicit reliance on system tools or libraries.</td></tr><tr><td>III</td><td>Config</td><td>Configuration that varies between deployments should be stored in the environment.</td></tr><tr><td>IV</td><td>Backing services</td><td>All backing services are treated as attached resources and attached and detached by the execution environment.</td></tr><tr><td>V</td><td>Build, release, run</td><td>The delivery pipeline should strictly consist of build, release, run.</td></tr><tr><td>VI</td><td>Processes</td><td>Applications should be deployed as one or more stateless processes with persisted data stored on a backing service.</td></tr><tr><td>VII</td><td>Port binding</td><td>Self-contained services should make themselves available to other services by specified ports.</td></tr><tr><td>VIII</td><td>Concurrency</td><td>Concurrency is advocated by scaling individual processes.</td></tr><tr><td>IX</td><td>Disposability</td><td>Fast startup and shutdown are advocated for a more robust and resilient system.</td></tr><tr><td>X</td><td>Dev/Prod parity</td><td>All environments should be as similar as possible.</td></tr><tr><td>XI</td><td>Logs</td><td>Applications should produce logs as event streams and leave the execution environment to aggregate.</td></tr><tr><td>XII</td><td>Admin Processes</td><td>Any needed admin tasks should be kept in source control and packaged with the application.</td></tr></tbody></table>
+| # | Factor | Description |
+| --- | --- | --- |
+| I | **Codebase** | One codebase tracked in version control, deployed across many environments. |
+| II | **Dependencies** | Explicitly declare and isolate all dependencies, with no implicit reliance on system-wide packages or tools. |
+| III | **Config** | Store configuration that varies between deployments in environment variables. |
+| IV | **Backing services** | Treat backing services (databases, queues, caches) as attached resources that can be swapped without code changes. |
+| V | **Build, release, run** | Strictly separate the build, release, and run stages of the delivery pipeline. |
+| VI | **Processes** | Execute the app as one or more stateless processes; store persistent data in a stateful backing service. |
+| VII | **Port binding** | Export services via port binding so the app is completely self-contained. |
+| VIII | **Concurrency** | Scale out via the process model by running multiple independent processes. |
+| IX | **Disposability** | Maximize robustness with fast startup and graceful shutdown. |
+| X | **Dev/prod parity** | Keep development, staging, and production environments as similar as possible. |
+| XI | **Logs** | Treat logs as event streams written to `stdout`/`stderr`, leaving aggregation to the execution environment. |
+| XII | **Admin processes** | Run admin or management tasks (such as database migrations) as one-off processes in an identical environment, kept in source control with the app. |

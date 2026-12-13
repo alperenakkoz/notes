@@ -1,28 +1,31 @@
-# Root user and others
+# Root User and Others
 
-* Root user uses e-mail and password to login.
-* Cannot be deleted
-* Cannot be limited except for SCP (service control policies)
-* Never use root access keys and enable MFA
+## AWS Account Root User
 
-The tasks you need root account;
+- Signs in with the account's email address and password.
+- Cannot be deleted.
+- Cannot be restricted by IAM policies—only by **Service Control Policies (SCPs)** in member accounts of an AWS Organization.
+- **Best practice**: Never create root access keys, always enable **MFA**, and lock away root credentials for emergency/root-only tasks.
 
-* Changing your account settings
-* Restore IAM user permission like restore admin rights for user
-* Activate IAM access to cost management and billing console
-* Close your account
-* Change or cancel AWS Support Plan
-* Enable MFA Delete on S3 bucket
-* Edit or delete s3 bucket policy that includes an invalid VPC
-* To create organizations
+## [Tasks That Require the Root User](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-tasks.html)
 
-| **Feature**                       | **AWS Account**                                                                                                               | **AWS Account User (IAM User)**                                                                                                        | **AWS Account Root User**                                                                 |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| **Definition**                    | The overall AWS account that you create when signing up for AWS.                                                              | A user created within an AWS account with specific permissions.                                                                        | The original user created during AWS account setup.                                       |
-| **Permissions**                   | Contains all resources and services in AWS, but no specific permissions. It is the container for users, roles, and resources. | Permissions are defined by IAM policies. Users can be granted specific permissions (e.g., read-only, full access) based on their role. | Has **unrestricted access** to all AWS services, resources, and account settings.         |
-| **Access Level**                  | N/A (Not a user, just the account itself).                                                                                    | Varies based on IAM policies attached to the user (e.g., can have limited or full access to services).                                 | **Full access** to all AWS services and account settings, including billing and security. |
-| **Creation**                      | Created when you sign up for AWS.                                                                                             | Created by an administrator within the AWS account using IAM.                                                                          | Created automatically when you create the AWS account.                                    |
-| **Usage**                         | AWS Account is used to manage all AWS resources and billing.                                                                  | IAM Users are used for managing individual access to AWS resources.                                                                    | The root user is primarily used for account-level management and critical tasks.          |
-| **Can Modify Account Settings**   | No, permissions are controlled by IAM users or the root user.                                                                 | No, unless granted specific permissions by an IAM policy.                                                                              | Yes, can modify billing, security settings, and other account-wide configurations.        |
-| **Access to Billing Information** | No direct access. Root user and IAM users with specific billing permissions can access this.                                  | No, unless granted permissions for billing access via IAM policies.                                                                    | Yes, has full access to billing, payment methods, and account closure.                    |
-| **Can Close AWS Account**         | No, only the root user can close the account.                                                                                 | No, IAM users cannot close the AWS account.                                                                                            | Yes, the root user can close the AWS account.                                             |
+- Modifying account settings (account name, email address, root password)
+- Restoring IAM user permissions (e.g., recovering admin access)
+- Activating IAM access to the Billing and Cost Management console
+- Closing the AWS account
+- Changing or canceling an AWS Support plan
+- Enabling **MFA Delete** on an S3 bucket
+- Editing or deleting an S3 bucket policy that includes an invalid VPC ID or VPC endpoint ID
+- Creating a CloudFront key pair or configuring an organization management account
+
+## Comparison
+
+| Feature | AWS Account | IAM User | AWS Account Root User |
+| --- | --- | --- | --- |
+| **Definition** | Top-level container created when signing up for AWS | Identity created within an account with specific permissions | Initial super-user created automatically with the account |
+| **Permissions** | Container for resources and identities (no permissions itself) | Defined by attached IAM policies | **Unrestricted access** to all services, resources, and settings |
+| **Creation** | Created at AWS sign-up | Created by an administrator in IAM | Created automatically with the account |
+| **Usage** | Billing boundary and resource isolation | Day-to-day resource access (when federation isn't used) | Account-level administration and root-only tasks |
+| **Modify Account Settings** | Controlled by IAM/root identities | Only if explicitly permitted by IAM policy | Yes |
+| **Billing Access** | Managed via root or delegated IAM permissions | Only if IAM billing access is enabled and granted | Full access |
+| **Close AWS Account** | No | No | Yes |

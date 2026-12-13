@@ -1,35 +1,36 @@
 # Clustered and Non-Clustered Index
 
-[https://www.geeksforgeeks.org/sql/difference-between-clustered-and-non-clustered-index/](https://www.geeksforgeeks.org/sql/difference-between-clustered-and-non-clustered-index/)
+## Clustered Index
 
-#### **Clustered Index**
+A **clustered index** determines the physical storage order of the rows in a table. Because rows can only be physically sorted in one order, a table can have **only one** clustered index.
 
-A clustered index determines the physical order of the data in the table. When created on a column, it sorts the rows according to that index.\
-There can be **only one** clustered index per table. By default, it is created on the **primary key**, which is why we often see IDs in order.\
-In cases like composite keys, it can involve multiple columns, but it's still considered a **single** clustered index.
+By default, creating a `PRIMARY KEY` creates a clustered index on that column (in SQL Server). A clustered index can span multiple columns (a composite key), which still counts as a single clustered index.
 
-To be suitable for a clustered index, the column(s) should:
+Good candidate columns for a clustered index should:
 
-1. Contain **sequential or ordered data**.
-2. Have **unique values** (or be made unique, e.g., with an internal identifier if needed).
+1. Contain **sequential or ordered data** (to avoid page splits).
+2. Have **unique values** (otherwise the engine adds a hidden uniquifier).
 
-***
+## Non-Clustered Index
 
-#### **Non-Clustered Index**
+A **non-clustered index** does **not** change the physical order of table rows. It is stored as a separate B-tree structure containing the **indexed column values** along with a **row locator** (pointer to the clustered index key or heap row ID).
 
-A non-clustered index does **not** affect the physical order of data.\
-It is a separate structure from the table itself. The index stores a **copy of the indexed columns** along with a **pointer** to the actual data rows.\
 A table can have **multiple** non-clustered indexes.
 
 ```sql
-CREATE NONCLUSTERED INDEX IX_ProductVendor_VendorID ON 
-Purchasing.ProductVendor (BusinessEntityID);
+CREATE NONCLUSTERED INDEX IX_ProductVendor_VendorID
+ON Purchasing.ProductVendor (BusinessEntityID);
 ```
 
-| Criteria     | Clustered Index                       | Non-Clustered Index                                                      |
-| ------------ | ------------------------------------- | ------------------------------------------------------------------------ |
-| **Speed**    | **sorting and range queries**         | specific (exact match) searches                                          |
-| Memory Usage | Less                                  | More                                                                     |
-| **Pointer**  | **Pointers** point to the data blocks | It holds both the **indexed value** and a **pointer to the actual row**. |
+## Comparison
 
-<br>
+| Criteria | Clustered Index | Non-Clustered Index |
+| --- | --- | --- |
+| **Per Table** | At most 1 | Multiple |
+| **Best For** | Sorting and range queries | Exact lookups and selective queries |
+| **Storage Overhead** | Lower (leaf nodes are the table data pages) | Higher (separate index structure) |
+| **Leaf Node Contents** | The actual table data rows | Indexed key values + pointer (clustered key or RID) to the data row |
+
+## Source
+
+- [Difference between Clustered and Non-Clustered Index (GeeksforGeeks)](https://www.geeksforgeeks.org/sql/difference-between-clustered-and-non-clustered-index/)

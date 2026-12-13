@@ -1,19 +1,23 @@
-# Connecting EC2 instances
+# Connecting to EC2 Instances
 
-[https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect.html)
+See [Connect to your EC2 instance](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect.html).
 
-<table><thead><tr><th width="170">Connection option</th><th width="121">Instance OS</th><th width="176">Inbound traffic rule</th><th width="88">IAM permissions</th><th width="134">Instance role</th><th width="181">Software on instance</th><th width="246">Software on connecting system</th><th>Key pair</th></tr></thead><tbody><tr><td>SSH client(Port 22)</td><td>Linux</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td>EC2 Instance Connect (short lived SSH keys)</td><td>Linux</td><td>Yes</td><td>Yes</td><td>No</td><td>Yes ¹</td><td>No</td><td>No</td></tr><tr><td>PuTTY</td><td>Linux</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td>RDP client</td><td>Windows</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>Yes</td><td>Yes ²</td></tr><tr><td>Fleet Manager</td><td>Windows</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes ¹</td><td>No</td><td>Yes</td></tr><tr><td>Session Manager</td><td>Linux, Windows</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes ¹</td><td>No</td><td>No</td></tr><tr><td>EC2 Instance Connect Endpoint</td><td>Linux, Windows</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>No ³</td></tr></tbody></table>
+| Connection Option | Instance OS | Inbound Rule Required | IAM Permissions | Instance Role | Software on Instance | Client Software | Key Pair |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **SSH client (Port 22)** | Linux | Yes | No | No | No | Yes | Yes |
+| **EC2 Instance Connect** *(short-lived SSH keys)* | Linux | Yes | Yes | No | Yes¹ | No | No |
+| **PuTTY** | Linux | Yes | No | No | No | Yes | Yes |
+| **RDP client (Port 3389)** | Windows | Yes | No | No | No | Yes | Yes² |
+| **Systems Manager Fleet Manager** | Windows | No | Yes | Yes | Yes¹ | No | Yes |
+| **Systems Manager Session Manager** | Linux, Windows | No | Yes | Yes | Yes¹ | No | No |
+| **EC2 Instance Connect Endpoint** | Linux, Windows | Yes | Yes | No | No | No | No³ |
 
-¹ The required software is only pre-installed on certain AMIs. You can manually install the required software as needed on supported operating systems.
+1. Required agent/software is pre-installed on certain AMIs (e.g., Amazon Linux, Ubuntu) and can be installed manually on other supported OSes.
+2. Key pair is only required to decrypt the randomly generated local `Administrator` password.
+3. A key pair is required if connecting via SSH through the endpoint.
 
-² The key pair is only required if you are using the randomly generated password for the local Administrator user account.
+## [EC2 Serial Console](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-serial-console.html)
 
-³ A key pair is required if you use the SSH connection method.
+Provides direct access to an EC2 instance's serial port to troubleshoot boot, kernel, and network configuration issues—even when the instance has **no network connectivity**.
 
-***
-
-[https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-serial-console.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-serial-console.html)
-
-With the EC2 serial console, you have access to your Amazon EC2 instance's serial port, which you can use to troubleshoot boot, network configuration, and other issues. The serial console does not require your instance to have any networking capabilities. With the serial console, you can enter commands to an instance as if your keyboard and monitor are directly attached to the instance's serial port. **The serial console session lasts during instance reboot and stop.** During reboot, you can view all of the boot messages from the start.
-
-<br>
+> **Info:** A serial console session persists across instance **reboots and stops**, letting you view full boot messages from the beginning.

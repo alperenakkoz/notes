@@ -1,33 +1,35 @@
 # Loops
 
-You can use **continue** and **break** in them.
+Use `continue` to skip to the next iteration and `break` to exit a loop early.
 
-#### For loop <a href="#d40d" id="d40d"></a>
+## `for` Loop
 
 ```bash
-for (( i=0; i < ${#arr[*]}; i++)); do
-  ....
+# C-style for loop
+for (( i=0; i < ${#arr[*]}; i++ )); do
+  # commands
 done
 
-for arg in [list]; do
-  ....
+# Iterate over a list of items
+for arg in item1 item2 item3; do
+  # commands
 done
 ```
 
-#### While loop <a href="#id-455e" id="id-455e"></a>
+## `while` Loop
 
 ```bash
-# runs until false
+# Runs while the condition is true (stops when false)
 while [ condition ]; do
-  ....
+  # commands
 done
 ```
 
-#### Until loop <a href="#d55a" id="d55a"></a>
+## `until` Loop
 
 ```bash
-# opposite of while loop. runs UNTIL true
-until [ true-condition ] ; do
-  ....
+# Opposite of while: runs until the condition becomes true
+until [ condition ]; do
+  # commands
 done
 ```

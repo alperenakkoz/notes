@@ -4,11 +4,11 @@ description: Used w3Schools
 
 # Basics
 
-* **SELECT**: Used to retrieve data from a table.
-* **SELECT INTO**: [https://www.w3schools.com/sql/sql\_select\_into.asp](https://www.w3schools.com/sql/sql_select_into.asp)\
-  Used to insert data from existing tables into a **new table**.
+## SELECT & SELECT INTO
 
-[https://www.w3schools.com/sql/sql\_top.asp](https://www.w3schools.com/sql/sql_top.asp)
+- **`SELECT`** retrieves data from one or more tables.
+- **`SELECT INTO`** copies data from an existing table into a **new table** ([SQL SELECT INTO](https://www.w3schools.com/sql/sql_select_into.asp)).
+- To limit returned rows, use `TOP` (SQL Server), `LIMIT` (MySQL/PostgreSQL), or `FETCH FIRST` (ANSI SQL) ([SQL TOP / LIMIT](https://www.w3schools.com/sql/sql_top.asp)).
 
 ```sql
 SELECT column1, column2 FROM table_name;
@@ -19,141 +19,163 @@ SELECT DISTINCT column1, column2 FROM table_name;
 
 SELECT COUNT(DISTINCT column1) FROM table_name;
 
---cool tip from w3schools
+-- Copy table structure only (no rows)
 SELECT * INTO newtable
 FROM oldtable
 WHERE 1 = 0;
 ```
 
-* **WHERE**: Used to **filter** the query. Use **AND** and **OR** to combine conditions, and **NOT** for negation.
+## WHERE
+
+Filters rows based on conditions. Combine conditions with `AND`, `OR`, and `NOT`.
 
 ```sql
 SELECT column1, column2 FROM table_name WHERE condition;
 
--- = > < >= <= <> != BETWEEN LIKE IN
+-- Common operators: =, >, <, >=, <=, <>, !=, BETWEEN, LIKE, IN
 
 SELECT * FROM table_name WHERE Note <> 18;
 
 SELECT * FROM table_name WHERE Note BETWEEN 40 AND 60;
 
---https://www.w3schools.com/sql/sql_like.asp
---https://www.w3schools.com/sql/sql_wildcards.asp
-
-SELECT * FROM table_name WHERE column1 IN ('Paris','London');
-
+SELECT * FROM table_name WHERE column1 IN ('Paris', 'London');
 ```
 
-* **ORDER BY**: Used to **sort** the results. The default behavior is **ascending order (ASC)**.
+- [SQL LIKE Operator (W3Schools)](https://www.w3schools.com/sql/sql_like.asp)
+- [SQL Wildcards (W3Schools)](https://www.w3schools.com/sql/sql_wildcards.asp)
+
+## ORDER BY
+
+Sorts the result set. Ascending (`ASC`) is the default.
 
 ```sql
-SELECT column1, column2 FROM table_name ORDER BY column1, column2 ASC|DESC;
+SELECT column1, column2
+FROM table_name
+ORDER BY column1 ASC, column2 DESC;
 ```
 
-* INSERT INTO: For adding data to the table.
+## INSERT INTO
+
+Adds new rows to a table.
 
 ```sql
 INSERT INTO table_name (column1, column2) VALUES (value1, value2);
 
 INSERT INTO table_name VALUES (value1, value2);
 
-INSERT INTO table_name VALUES (value1, value2), (value3, value4), (value5, value6);
+INSERT INTO table_name VALUES
+    (value1, value2),
+    (value3, value4),
+    (value5, value6);
 ```
 
-* [NULL](https://www.w3schools.com/sql/sql_null_values.asp)
-* [https://www.w3schools.com/sql/sql\_isnull.asp](https://www.w3schools.com/sql/sql_isnull.asp)&#x20;
+## NULL Handling
+
+`NULL` represents a missing or unknown value and must be tested with `IS NULL` / `IS NOT NULL` rather than `=`.
 
 ```sql
 SELECT column_names FROM table_name WHERE column_name IS NULL;
 
 SELECT column_names FROM table_name WHERE column_name IS NOT NULL;
 
-SELECT ISNULL(column1, 0) FROM TABLE1;
-SELECT COALESCE(column1, 0) FROM TABLE1;
+SELECT ISNULL(column1, 0) FROM table_name;    -- SQL Server
+SELECT COALESCE(column1, 0) FROM table_name;  -- ANSI SQL standard
 ```
 
-* **UPDATE**: Used to **modify** existing records. If the **WHERE** clause is missing, it will update **all rows** in the table.
+- [SQL NULL Values (W3Schools)](https://www.w3schools.com/sql/sql_null_values.asp)
+- [SQL NULL Functions (W3Schools)](https://www.w3schools.com/sql/sql_isnull.asp)
+
+## UPDATE & DELETE
+
+- **`UPDATE`** modifies existing rows.
+- **`DELETE`** removes existing rows.
+
+> **Info:** Omitting the `WHERE` clause in `UPDATE` or `DELETE` affects **every row** in the table.
 
 ```sql
-UPDATE table_name SET column1 = value1, column2 = value2 WHERE condition;
-```
+UPDATE table_name
+SET column1 = value1, column2 = value2
+WHERE condition;
 
-* **DELETE**: Used to **remove** records. If the **WHERE** clause is missing, it will delete **all data** in the table.
-
-```sql
 DELETE FROM table_name WHERE condition;
 ```
 
-* [https://www.w3schools.com/sql/sql\_aggregate\_functions.asp](https://www.w3schools.com/sql/sql_aggregate_functions.asp)
-* ALIAS&#x20;
+## Aliases
+
+Give a table or column a temporary name (`AS` is optional).
 
 ```sql
---AS not necessary
-SELECT column1 ID, column2 AS CustomerFROM Customers;
+SELECT column1 ID, column2 AS Customer
+FROM Customers;
 ```
 
-* JOIN
-  * **INNER JOIN** (the default): A ∩ B (intersection of A and B)
-  * **LEFT JOIN**: A ∪ (A ∩ B) — all records from A plus matching records from B
-  * **RIGHT JOIN**: B ∪ (A ∩ B) — all records from B plus matching records from A
-  * **FULL OUTER JOIN**: A ∪ B — all records from both A and B
+## JOIN
+
+Combines **columns** from two or more tables based on a related column:
+
+- **`INNER JOIN`** *(default)*: A ∩ B — only matching rows from both tables.
+- **`LEFT JOIN`**: all rows from the left table plus matching rows from the right table.
+- **`RIGHT JOIN`**: all rows from the right table plus matching rows from the left table.
+- **`FULL OUTER JOIN`**: A ∪ B — all rows from both tables.
 
 ```sql
-SELECT column_name(s)
+SELECT column_names
 FROM table1
-JOIN table2
-ON table1.column_name = table2.column_name;
+INNER JOIN table2
+    ON table1.column_name = table2.column_name;
 
---self join
-SELECT column_name(s)
-FROM table1 T1, table1 T2
-WHERE condition;
+-- Self join
+SELECT column_names
+FROM table1 T1
+INNER JOIN table1 T2
+    ON T1.column_name = T2.column_name;
 ```
 
-* **UNION** and **UNION ALL**: Used to **combine rows** from multiple queries. **JOIN** combines **columns** from different tables!
+## UNION & UNION ALL
+
+Combines **rows** from multiple `SELECT` statements with matching column counts and compatible data types.
 
 ```sql
-SELECT column_name(s) FROM table1
+-- Removes duplicate rows
+SELECT column_names FROM table1
 UNION
-SELECT column_name(s) FROM table2;
+SELECT column_names FROM table2;
 
---allow duplicates
-SELECT column_name(s) FROM table1
+-- Keeps duplicate rows
+SELECT column_names FROM table1
 UNION ALL
-SELECT column_name(s) FROM table2;
-
+SELECT column_names FROM table2;
 ```
 
-* **GROUP BY**: Usually used with aggregate functions like `COUNT()`, `MAX()`, `MIN()`, `SUM()`, and `AVG()`.
+## GROUP BY & HAVING
+
+- **`GROUP BY`** groups rows sharing values in specified columns, usually alongside [aggregate functions](https://www.w3schools.com/sql/sql_aggregate_functions.asp) (`COUNT()`, `MAX()`, `MIN()`, `SUM()`, `AVG()`).
+- **`HAVING`** filters grouped results, since aggregate functions cannot be used in `WHERE`.
 
 ```sql
-SELECT column_name(s)
+SELECT column_names
 FROM table_name
 WHERE condition
-GROUP BY column_name(s)
-ORDER BY column_name(s);
+GROUP BY column_names
+HAVING aggregate_condition
+ORDER BY column_names;
 ```
 
-* **HAVING**: Aggregate functions **cannot** be used in the `WHERE` clause, so we use `HAVING` instead.
+## CASE
 
-```sql
-SELECT column_name(s)
-FROM table_name
-WHERE condition
-GROUP BY column_name(s)
-HAVING condition
-ORDER BY column_name(s);
-```
-
-* EXISTS: Checks for the **existence** or **non-existence** of rows. [https://www.w3schools.com/sql/sql\_exists.asp](https://www.w3schools.com/sql/sql_exists.asp)
-* ANY and ALL: [https://www.w3schools.com/sql/sql\_any\_all.asp](https://www.w3schools.com/sql/sql_any_all.asp)
-* [https://www.w3schools.com/sql/sql\_dates.](https://www.w3schools.com/sql/sql_dates.asp)
-* CASE
+Evaluates conditions sequentially and returns the first matching result.
 
 ```sql
 CASE
     WHEN condition1 THEN result1
     WHEN condition2 THEN result2
     WHEN conditionN THEN resultN
-    ELSE result
-END;
+    ELSE default_result
+END
 ```
+
+## Additional Topics
+
+- **`EXISTS`** — Checks whether a subquery returns any rows ([SQL EXISTS](https://www.w3schools.com/sql/sql_exists.asp)).
+- **`ANY` and `ALL`** — Compare a value against a set of subquery values ([SQL ANY and ALL](https://www.w3schools.com/sql/sql_any_all.asp)).
+- **Dates** — [Working with Dates in SQL (W3Schools)](https://www.w3schools.com/sql/sql_dates.asp)

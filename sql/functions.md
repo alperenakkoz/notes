@@ -4,101 +4,103 @@ description: mssql
 
 # Functions
 
-[https://www.w3schools.com/sql/sql_ref_sqlserver.asp](https://www.w3schools.com/sql/sql_ref_sqlserver.asp)
+Common built-in SQL Server (T-SQL) functions.
 
-For strings;
+## String Functions
 
 ```sql
+-- CONCAT(string1, string2, ..., string_n)
 SELECT CONCAT('W3Schools', '.com');
-//CONCAT(string1, string2, ...., string_n)
 SELECT 'W3Schools' + '.com';
-SELECT CONCAT_WS('.', 'www', 'W3Schools', 'com'); --wtih seperator
+SELECT CONCAT_WS('.', 'www', 'W3Schools', 'com'); -- With separator
 
-SELECT LEN('W3Schools.com'); //string size without trailing whitespace
-SELECT DATALENGTH('W3Schools.com');
-```
+SELECT LEN('W3Schools.com');        -- Character count (excludes trailing spaces)
+SELECT DATALENGTH('W3Schools.com'); -- Byte size (includes trailing spaces)
 
-<pre class="language-sql"><code class="lang-sql">DECLARE @d DATETIME = '12/01/2018';
-SELECT FORMAT (@d, 'd', 'en-US') AS 'US English Result',
-               FORMAT (@d, 'd', 'no') AS 'Norwegian Result',
-               FORMAT (@d, 'd', 'zu') AS 'Zulu Result';
---format good for formatting date or numeric types
---FORMAT(value, format, culture)
-
-SELECT CAST(25.65 AS int);
-<strong>--CAST(expression AS datatype(length))
-</strong>SELECT CONVERT(int, 25.65);
---CONVERT(data_type(length), expression, style)
---Both cast and convert more advanced than FORMAT
-</code></pre>
-
-```sql
 SELECT LOWER('SQL Tutorial is FUN!');
 SELECT UPPER('SQL Tutorial is FUN!');
 
-SELECT REPLACE('SQL Tutorial', 'T', 'M'); --The search is case-insensitive.
-SELECT STUFF('SQL Tutorial', 1, 3, 'HTML'); --HTML Tutorial
---STUFF(string, start, length, new_string)
+SELECT REPLACE('SQL Tutorial', 'T', 'M'); -- Case-insensitive under default collation
 
+-- STUFF(string, start, length, new_string)
+SELECT STUFF('SQL Tutorial', 1, 3, 'HTML'); -- 'HTML Tutorial'
+
+-- SUBSTRING(string, start, length)
 SELECT SUBSTRING('SQL Tutorial', 1, 3) AS ExtractString;
---SUBSTRING(string, start, length)
 
-SELECT TRANSLATE('3*[2+1]/{8-4}', '[]{}', '()()'); // Results in 3*(2+1)/(8-4)
---TRANSLATE(string, characters, translations)
+-- TRANSLATE(string, characters, translations)
+SELECT TRANSLATE('3*[2+1]/{8-4}', '[]{}', '()()'); -- '3*(2+1)/(8-4)'
 
+-- TRIM([characters FROM] string)
 SELECT TRIM('     SQL Tutorial!     ') AS TrimmedString;
 SELECT TRIM('#! ' FROM '    #SQL Tutorial!    ') AS TrimmedString;
---The TRIM() function removes the space character OR other 
---specified characters from the start or end of a string.
---TRIM([characters FROM ]string)
 ```
 
-For numeric;
+## Formatting & Type Conversion
 
 ```sql
-SELECT Abs(-243.5) AS AbsNum;
-SELECT AVG(Price) AS AveragePrice FROM Products; --null ignored
-SELECT COUNT(ProductID) AS NumberOfProducts FROM Products;--null ignored
-SELECT SUM(Quantity) AS TotalItemsOrdered FROM OrderDetails;--null ignored
+-- FORMAT(value, format, culture) — useful for locale-aware date/number formatting
+DECLARE @d DATETIME = '2018-12-01';
+SELECT FORMAT(@d, 'd', 'en-US') AS 'US English Result',
+       FORMAT(@d, 'd', 'no')    AS 'Norwegian Result',
+       FORMAT(@d, 'd', 'zu')    AS 'Zulu Result';
+
+-- CAST(expression AS datatype(length))
+SELECT CAST(25.65 AS INT);
+
+-- CONVERT(data_type(length), expression, style)
+SELECT CONVERT(INT, 25.65);
+
+-- CAST and CONVERT perform type conversion and are faster than FORMAT
+```
+
+## Numeric & Aggregate Functions
+
+```sql
+SELECT ABS(-243.5) AS AbsNum;
+SELECT AVG(Price) AS AveragePrice FROM Products;           -- Ignores NULL
+SELECT COUNT(ProductID) AS NumberOfProducts FROM Products; -- Ignores NULL
+SELECT SUM(Quantity) AS TotalItemsOrdered FROM OrderDetails; -- Ignores NULL
 SELECT MAX(Price) AS LargestPrice FROM Products;
-SELECT MIN(Price) AS Price FROM Products;
-SELECT RAND();--random between 0 and 1
+SELECT MIN(Price) AS SmallestPrice FROM Products;
+SELECT RAND(); -- Pseudo-random float between 0 and 1
 
-SELECT CEILING(25.75) AS CeilValue; --26
-SELECT FLOOR(25.75) AS FloorValue; --25
-SELECT ROUND(25.75, 1) AS RoundValue; -- 25.80
---ROUND(number, decimals, operation)
-SELECT ROUND(235.415, -1) AS RoundValue; --240.000
+SELECT CEILING(25.75) AS CeilValue;   -- 26
+SELECT FLOOR(25.75) AS FloorValue;    -- 25
+-- ROUND(number, decimals, operation)
+SELECT ROUND(25.75, 1) AS RoundValue;   -- 25.80
+SELECT ROUND(235.415, -1) AS RoundValue; -- 240.000
 ```
 
-For date;
+## Date & Time Functions
 
 ```sql
-SELECT CURRENT_TIMESTAMP; --standart for sqls
-SELECT GETDATE();
---YYYY-MM-DD hh:mm:ss.mmm they are same
-SELECT SYSDATETIME --nanosecs 
+SELECT CURRENT_TIMESTAMP; -- ANSI SQL standard (same as GETDATE() in SQL Server)
+SELECT GETDATE();         -- YYYY-MM-DD hh:mm:ss.mmm (DATETIME)
+SELECT SYSDATETIME();     -- Higher precision (DATETIME2, up to 100 nanoseconds)
 
-SELECT DATEADD(year, 1, '2017/08/25') AS DateAdd;
---DATEADD(interval, number, date)
+-- DATEADD(interval, number, date)
+SELECT DATEADD(year, 1, '2017-08-25') AS DateAdd;
 
-SELECT DATEDIFF(year, '2017/08/25', '2011/08/25') AS DateDiff;
---DATEDIFF(interval, date1, date2)
+-- DATEDIFF(interval, startdate, enddate)
+SELECT DATEDIFF(year, '2017-08-25', '2011-08-25') AS DateDiff;
 
-SELECT DATEPART(year, '2017/08/25') AS DatePartInt; 
-SELECT DATENAME(year, '2017/08/25') AS DatePartString;
+SELECT DATEPART(year, '2017-08-25') AS DatePartInt;
+SELECT DATENAME(year, '2017-08-25') AS DatePartString;
 ```
 
-Advanced;
+## Null-Handling & Conditional Functions
 
 ```sql
 SELECT COALESCE(NULL, NULL, NULL, 'W3Schools.com', NULL, 'Example.com');
+
+-- ISNULL(expression, replacement_value)
 SELECT ISNULL(NULL, 'W3Schools.com');
---ISNULL(expression, value)
 
-SELECT IIF(500<1000, 'YES', 'NO');
---IIF(condition, value_if_true, value_if_false)
-
-
-
+-- IIF(condition, value_if_true, value_if_false)
+SELECT IIF(500 < 1000, 'YES', 'NO');
 ```
+
+## Source
+
+- [SQL Server Functions Reference (W3Schools)](https://www.w3schools.com/sql/sql_ref_sqlserver.asp)

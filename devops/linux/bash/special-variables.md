@@ -1,96 +1,91 @@
 # Special Variables
 
+## Local Variables
+
+Visible only within the function where they are declared.
+
 ```bash
-# Local variable. visible only within a code block or function
 func() {
-  local var=$1
-  echo $var
+  local var="$1"
+  echo "$var"
 }
-func Hello # Hello
+func Hello  # Hello
 ```
 
-**Environment variables:** Variables that affect the behavior of the shell and user interface.
+## Environment Variables
 
-Environment variables can be set:
+Variables that affect shell and process behavior. They can be set at different scopes:
 
-system-wide:
-
-* _/etc/environment_
-
-for current session:
-
-* _export MYVAR=value_
-
-for all sessions of a user
-
-* \~/.bashrc
-* \~/.bash\_profile
-
-during script execution:
+- **System-wide**: `/etc/environment`
+- **Current session**: `export MYVAR=value`
+- **All sessions for a user**: `~/.bashrc` or `~/.bash_profile`
+- **During script execution**:
 
 ```bash
 . ~/my_vars
-source ~/my_vars #use one. they are the same
-env #print all env variables
+source ~/my_vars  # Equivalent to .
+env               # Print all environment variables
 ```
 
-**Positional parameters:** Arguments passed to the script from the command line.
+## Positional Parameters
+
+Arguments passed to a script or function from the command line.
 
 ```bash
 # $0 is the script name
 echo "Script name: $0"
 
-# $1, $2, $3, ... ${11} ... are the arguments passed to the script. 
+# $1, $2, ..., ${10}, ${11} are the positional arguments
 echo "First argument (param 1): $1"
 echo "Second argument (param 2): $2"
 echo "Third argument (param 3): $3"
 
-# $# is the number of positional parameters passed
+# $# is the total number of positional parameters
 echo "Total number of arguments: $#"
 
-# $* represents all positional parameters as a single string
-echo "All arguments (as a single string): $*"
+# $* represents all positional parameters as a single string (when quoted)
+echo "All arguments (single string): $*"
 
-# $@ behaves similarly to $*, but it treats each argument as a separate word
-echo "All arguments (each as a separate string): $@"
+# $@ treats each positional parameter as a separate quoted word
+echo "All arguments (separate words): $@"
 
-# You can also loop through all arguments
-echo "Looping through all arguments:"
+# Iterate over all arguments safely
 for arg in "$@"; do
   echo "Argument: $arg"
 done
-
 ```
 
-**Builtin variables**: $PATH, $HOME, $IFS…
+## Built-in Variables
+
+Common built-in shell variables include `$PATH`, `$HOME`, `$IFS`, `$RANDOM`, `$SECONDS`, `$?`, `$!`, `$LINENO`, `$BASH_VERSION`, and `$PIPESTATUS`.
 
 ```bash
-# $PATH - List of directories where shell looks for executable files
+# $PATH — Colon-separated directories searched for executable commands
 echo "PATH: $PATH"
 
-# $IFS - Internal Field Separator (used by shell to split input into fields)
+# $IFS — Internal Field Separator (used for word splitting)
 echo "IFS: $IFS"
 
-# $RANDOM - Generates a random number between 0 and 32767
+# $RANDOM — Random integer between 0 and 32767
 echo "Random Number: $RANDOM"
 
-# $SECONDS - Number of seconds since the shell was started
+# $SECONDS — Seconds elapsed since the shell started
 echo "SECONDS: $SECONDS"
 
-# $? - Exit status of the last executed command (0 means success, non-zero means failure)
+# $? — Exit status of the last executed command (0 = success, non-zero = failure)
 ls non_existent_file
 echo "Exit status of last command: $?"
 
-# $! - Process ID of the last background job
+# $! — PID of the last background job
 sleep 10 &
-echo "Process ID of last background job: $!"
+echo "PID of last background job: $!"
 
-# $LINENO - The line number of the script where it is referenced
+# $LINENO — Current line number in the script
 echo "Line number: $LINENO"
 
-# $BASH_VERSION - The version of the bash shell
+# $BASH_VERSION — Version of the running Bash shell
 echo "Bash version: $BASH_VERSION"
 
-# $PIPESTATUS - An array containing the exit status of each command in the pipeline
+# $PIPESTATUS — Array of exit statuses for each command in the last pipeline
 echo "PIPESTATUS: ${PIPESTATUS[@]}"
 ```

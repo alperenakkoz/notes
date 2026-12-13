@@ -1,11 +1,17 @@
-# Websocket
+# WebSocket APIs
 
-* It supports **full‑duplex communication**: once a WebSocket connection is established, both client and server can send messages independently.
-* It is **stateful** in the sense of the connection: the connection remains open over time (until closed or some timeout), and the server can send messages at arbitrary times.
-* WebSocket APIs in API Gateway allow you to **route incoming messages based on message context**. You define _routes_, and messages are associated with route keys.
-* There are **predefined routes** you get by default (or must define):
-  1. `$connect` – what happens when a new client connects
-  2. `$disconnect` – when client disconnects
-  3. `$default` – if a message does not match any other custom route, or you want a catch‑all route
+**Amazon API Gateway WebSocket APIs** enable stateful, real-time, bidirectional communication between clients and backend services (e.g., chat apps, multiplayer games, live dashboards).
 
-These features enable real‑time interactive applications (chat, game updates, live dashboards, etc.).
+## Key Characteristics
+
+* **Full-Duplex Communication**: Once connected, both client and server can push messages independently at any time.
+* **Stateful Connections**: Connections remain open until closed or timed out; API Gateway assigns each client a unique `connectionId` so backends can push messages back via the `@connections` API.
+* **Route-Based Messaging**: Incoming JSON messages are routed to backend integrations (such as AWS Lambda or HTTP endpoints) based on a route selection expression (e.g., `$request.body.action`).
+
+## Predefined Routes
+
+1. **`$connect`**: Invoked when a new client initiates a WebSocket connection (ideal for authentication and storing `connectionId`).
+2. **`$disconnect`**: Invoked when a client or server closes the connection (ideal for cleanup).
+3. **`$default`**: Catch-all route for messages that do not match any custom route key.
+
+Source: [Working with WebSocket APIs in API Gateway](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api.html)

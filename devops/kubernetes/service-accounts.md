@@ -1,34 +1,27 @@
 # Service Accounts
 
-#### [Service Accounts | Kubernetes](https://kubernetes.io/docs/concepts/security/service-accounts/) <a href="#a686" id="a686"></a>
+Source: [Kubernetes Docs — Service Accounts](https://kubernetes.io/docs/concepts/security/service-accounts/) | [Configure Service Accounts for Pods](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/)
 
-It provides a **distinct identity** in a Kubernetes cluster. Application Pods, system components, and entities inside and outside the cluster can use a specific ServiceAccount’s credentials to identify as that ServiceAccount. This identity is useful in various situations, including authenticating to the API server or implementing identity-based security policies.
+A **ServiceAccount** provides a **distinct identity** in a Kubernetes cluster for Pods, system components, or external workloads authenticating to the API server or identity-based security policies.
 
-Service accounts exist as ServiceAccount objects in the API server. Service accounts have the following properties:
+Key properties:
+- **Namespaced**: Bound to a specific [namespace](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces); every namespace automatically gets a [`default` ServiceAccount](https://kubernetes.io/docs/concepts/security/service-accounts/#default-service-accounts).
+- **Lightweight** and **portable**.
+- Name must be a valid [DNS subdomain name](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-subdomain-names).
 
-* **Namespaced:** Each service account is bound to a Kubernetes [namespace](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces). Every namespace gets a [`default`](https://kubernetes.io/docs/concepts/security/service-accounts/#default-service-accounts)[ ServiceAccount](https://kubernetes.io/docs/concepts/security/service-accounts/#default-service-accounts) upon creation.
-* **Lightweight**
-* **Portable**
+## Common Use Cases
 
-### Use cases for Kubernetes service accounts <a href="#id-67c0" id="id-67c0"></a>
+- Pods communicating with the Kubernetes API server.
+- Pods authenticating to external services (e.g., cloud IAM workload identity).
+- [Authenticating to a private image registry using an `imagePullSecret`](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#add-imagepullsecrets-to-a-service-account).
+- External systems (such as CI/CD pipelines) authenticating to the cluster.
+- Third-party security tools grouping Pods by ServiceAccount identity.
 
-As a general guideline, you can use service accounts to provide identities in the following scenarios:
+## Workflow
 
-* Your Pods need to communicate with the Kubernetes API server.
-* Your Pods need to communicate with an external service.
-* [Authenticating to a private image registry using an ](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#add-imagepullsecrets-to-a-service-account)[`imagePullSecret`](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#add-imagepullsecrets-to-a-service-account).
-* An external service needs to communicate with the Kubernetes API server. For example, authenticating to the cluster as part of a CI/CD pipeline.
-* You use third-party security software in your cluster that relies on the ServiceAccount identity of different Pods to group those Pods into different contexts.
-
-### How to use service accounts <a href="#id-97da" id="id-97da"></a>
-
-To use a Kubernetes service account, you do the following:
-
-1. Create a ServiceAccount object using a Kubernetes client like `kubectl` or a manifest that defines the object.
-2. Grant permissions to the ServiceAccount object using an authorization mechanism such as [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/).
-3. Assign the ServiceAccount object to Pods during Pod creation.
-
-[Configure Service Accounts for Pods | Kubernetes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/)
+1. Create a `ServiceAccount` object via `kubectl` or a YAML manifest.
+2. Grant permissions to it using [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/).
+3. Assign it to Pods via `spec.serviceAccountName`.
 
 ```yaml
 apiVersion: v1
@@ -44,16 +37,16 @@ metadata:
 spec:
   serviceAccountName: build-robot
   automountServiceAccountToken: false
-  ...
+  containers:
+    - name: app
+      image: nginx
 ```
 
-The name of a ServiceAccount object must be a valid [DNS subdomain name](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-subdomain-names).
+> **Info:** By default, a ServiceAccount token is mounted at `/var/run/secrets/kubernetes.io/serviceaccount/token`. Set `automountServiceAccountToken: false` on the ServiceAccount or Pod to disable automatic mounting when API access isn't needed.
 
-By default the token is mounted to `/var/run/secrets/kubernetes.io/serviceaccount/token` path, but you can eliminate this by setting `automountServiceAccountToken` to `false`.
+## Checking Permissions
 
 ```bash
-# https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/
+# See: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/
 kubectl auth can-i create pods --all-namespaces
 ```
-
-<br>

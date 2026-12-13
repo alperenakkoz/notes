@@ -1,13 +1,11 @@
 # Source and Destination Checks
 
-The EC2 Source and Destination Check (when enabled), restricts an instance to only send and receive traffic where it is the source or destination. Default is enabled.
+By default, every EC2 instance performs **source/destination checks**, ensuring it can only send or receive traffic where it is the actual source or destination.
 
-Disabling it useful in cases where you need an EC2 instance to pass through though it like utilizing the instance for NAT.
+> **Info:** You must **disable** source/destination checks on instances that route or forward traffic for other instances—such as **NAT instances**, **routers**, or **virtual firewalls**.
 
 ```bash
-aws ec2 modify-instance-attribute 
---instance-id i-1234567890abcdef0 
---no-source-dest-check
+aws ec2 modify-instance-attribute \
+  --instance-id i-1234567890abcdef0 \
+  --no-source-dest-check
 ```
-
-> You must disable source/destination checks if the instance runs services such as network address translation, routing, or firewalls.

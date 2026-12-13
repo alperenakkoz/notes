@@ -1,36 +1,29 @@
 # Terraform
 
-Terraform is designed to work with **immutable** infrastructure which (generally) doesn’t change after provisioning and conveniently doesn’t require any of that.
+**Terraform** is an Infrastructure as Code (IaC) tool by HashiCorp designed to provision and manage **immutable** infrastructure using **HashiCorp Configuration Language (HCL)**.
 
-Terraform uses **Hashicorp Configuration Language (HCL).**
+* **Declarative**: Define *what* end state you want; Terraform determines how to achieve it.
+* **Idempotent**: Running the same configuration repeatedly converges to the same infrastructure state.
+* **Infrastructure provisioning**: Unlike Ansible (primarily a configuration management tool), Terraform focuses on provisioning and orchestrating infrastructure across cloud and on-prem providers.
+* **Licensing**: Source-available under BSL 1.1 (**OpenTofu** is the community-maintained open-source fork).
 
-* **Automate and manage infrastructure**
-* **Open source**
-* **Declarative** = define **what** end results you want
-* Main difference from Ansible is that Ansible is mainly configuration tool. Terraform mainly infrastructure provisioning tool and more advenced in orchestration.
-* **idempotency**
+## Core Concepts
 
-### Core Concepts <a href="#id-262d" id="id-262d"></a>
+Terraform Core compares two inputs: your **configuration files** (desired state) and the **Terraform state** (known provisioned state).
 
-Core takes 2 inputs; TF-Config and Terraform state.
+### Configuration Files
 
-#### Configuration files <a href="#id-911d" id="id-911d"></a>
+Written in **HCL**, configuration files (`.tf`) describe the **desired state** of your infrastructure across one or more files and directories.
 
-It is a complete document written in the **HCL language** that tells Terraform how to manage a given collection of infrastructure. A configuration can consist of multiple files and directories. It represents the **desired state** of resources and does not represent the actual **provisioned resources**.
+### Terraform State
 
-#### Terraform state <a href="#id-327a" id="id-327a"></a>
+[Terraform state](https://www.terraform.io/language/state) is a structured record mapping your configuration to real-world provisioned resources so Terraform knows **what to create, update, or destroy**.
 
-Think of [Terraform state](https://www.terraform.io/language/state) as a special database where the tool stores what it knows about your provisioned resources. State allows Terraform to know **when and where to make changes described in configuration files.**
+State can be stored locally (`terraform.tfstate`) or in a remote backend. Remote backends support **state locking**, preventing concurrent runs from corrupting shared state.
 
-Terraform state can be stored locally and in remote storage. When Terraform runs, it locks the remote state so it can’t be modified by other users while the infrastructure is being provisioned; this prevents state errors that can occur when two or more engineers modify the same resources at the same time.
+### Providers
 
-#### Providers <a href="#id-0eca" id="id-0eca"></a>
-
-**Each handle the interactions with specific platform** like AWS or Azure. A provider allows you to address resources specific to them.
-
-It is important to note that even mature providers don’t have some resources offered by their corresponding native services.
-
-[https://developer.hashicorp.com/terraform/language/expressions/version-constraints#version-constraint-syntax](https://developer.hashicorp.com/terraform/language/expressions/version-constraints#version-constraint-syntax)
+[Providers](https://developer.hashicorp.com/terraform/language/expressions/version-constraints#version-constraint-syntax) are plugins that interact with target platforms (such as AWS, Azure, GCP, or Kubernetes) and expose their resource types.
 
 ```hcl
 terraform {
@@ -43,27 +36,24 @@ terraform {
 }
 
 provider "aws" {
-  region  = "us-east-1"
+  region = "us-east-1"
 }
 
 provider "aws" {
-  region  = "eu-west-3"
-  alias   = "second"
+  region = "eu-west-3"
+  alias  = "second"
 }
 
-#to access
 resource "aws_s3_bucket" "west_bucket" {
   provider = aws.second
-  bucket   = "nameee"
+  bucket   = "my-west-bucket"
 }
-
 ```
 
-#### Data sources and outputs <a href="#f761" id="f761"></a>
+### Data Sources and Outputs
 
-Terraform [data sources](https://www.terraform.io/language/data-sources) encompass various queries that Terraform can execute to get the necessary information from outside of Terraform itself, another configuration or some function.
-
-So, how a data source gets some data from another Terraform state? That state needs to have defined [outputs](https://www.terraform.io/language/values/outputs). Outputs are also used in modules.
+* [Data sources](https://www.terraform.io/language/data-sources) query existing external resources or another Terraform state without managing their lifecycle.
+* [Outputs](https://www.terraform.io/language/values/outputs) expose values from a configuration or module (for CLI inspection via `terraform output` or consumption by other configurations).
 
 ```hcl
 output "<LABEL>" {
@@ -83,93 +73,86 @@ output "<LABEL>" {
 ```hcl
 data "aws_ami" "example" {
   most_recent = true
-  owners = ["self"]
+  owners      = ["self"]
+
   tags = {
     Name   = "app-server"
     Tested = "true"
   }
 }
-
 ```
 
-```
+```bash
 terraform output
 ```
 
-#### Modules <a href="#id-9762" id="id-9762"></a>
+### Modules
 
-Terraform [modules](https://www.terraform.io/language/modules) are basically classes. They can make your code reusable in multiple configurations. Need to provision EKS clusters for Application A and Application B? Use [the official module](https://registry.terraform.io/modules/terraform-aws-modules/eks/aws/latest)!
+[Modules](https://www.terraform.io/language/modules) are reusable containers of Terraform resources—similar to classes or libraries—that accept input variables and expose outputs. Official and community modules are hosted on the [Terraform Registry](https://registry.terraform.io/) (for example, the [AWS EKS module](https://registry.terraform.io/modules/terraform-aws-modules/eks/aws/latest)).
 
-A module usually needs you to provide the necessary variables. It then uses its own configuration with predefined providers and resources to quickly provision the specified infrastructure piece, while also providing useful outputs.
+### Variables and Locals
 
-Modules are, again, [plentiful](https://registry.terraform.io/) and are developed by a massive worldwide community.
+* [Variables](https://www.terraform.io/language/values/variables) act like **function parameters**, letting you customize a module or configuration without modifying its source code.
+* [Locals](https://www.terraform.io/language/values/locals) act like **internal local variables** for computing intermediate or reusable expressions.
 
-#### Variables and locals <a href="#id-5851" id="id-5851"></a>
+### Functions
 
-You can think Terraform [variables](https://www.terraform.io/language/values/variables) as _function arguments_. They let you customize aspects of Terraform modules without altering the module’s own source code. This allows you to share modules across different Terraform configurations, making your module composable and reusable.
+HCL includes a built-in library of [functions](https://www.terraform.io/language/functions) for transforming strings, collections, dates, encodings, and other values.
 
-[Locals](https://www.terraform.io/language/values/locals) are simply transformed values used by a module or configuration. You can think of them as temporary local variables of a function needed for it to work properly.
+### Workspaces
 
-#### Functions <a href="#fe65" id="fe65"></a>
+Each configuration has a backend where state is stored. Persistent state belongs to a [workspace](https://www.terraform.io/language/state/workspaces) (starting with `default`). Backends supporting multiple named workspaces allow deploying separate state instances from the same configuration.
 
-HCL, as most other languages, provides a standard library of [functions](https://www.terraform.io/language/functions) you can use to make mutations to variables and any other data you need to pass around.
+Wrapper tools such as [Terragrunt](https://github.com/gruntwork-io/terragrunt) or [Terraspace](https://github.com/boltops-tools/terraspace) can also help manage multi-environment layouts.
 
-#### Workspaces <a href="#e4e0" id="e4e0"></a>
-
-Each Terraform configuration has an associated backend that defines how operations are executed and where persistent data such as the Terraform state are stored.
-
-The persistent data stored in the backend belongs to a [workspace](https://www.terraform.io/language/state/workspaces). Initially the backend has only one workspace, called “default”, and thus there is only one Terraform state associated with that configuration. Certain backends support multiple named workspaces, allowing multiple states to be associated with a single configuration. The configuration still has only one backend, but multiple distinct instances of that configuration to be deployed without configuring a new backend or changing authentication credentials.
-
-You can also use an additional tool like [Terraspace](https://github.com/boltops-tools/terraspace) or [Terragrunt](https://github.com/gruntwork-io/terragrunt).
-
-
-
-### Conditional Expressions <a href="#id-1603" id="id-1603"></a>
+## Conditional Expressions
 
 ```hcl
 condition ? true_val : false_val
 ```
 
-The two result values may be of any type, but they must both be of the _same_ type so that Terraform can determine what type the whole conditional expression will return without knowing the condition value.
+Both result values should resolve to the same type (Terraform attempts automatic type conversion when possible).
 
-If the two result expressions don’t produce the same type then Terraform will attempt to find a type that they can both convert to, and make those conversions automatically if so.
+## Resource Attribute References
 
-#### [Backend block configuration overview | Terraform | HashiCorp Developer](https://developer.hashicorp.com/terraform/language/backend) <a href="#adf0" id="adf0"></a>
-
-#### [terraform state mv command reference | Terraform | HashiCorp Developer](https://developer.hashicorp.com/terraform/cli/commands/state/mv) <a href="#c9aa" id="c9aa"></a>
-
-```bash
-terraform state mv `
-  -state="../base/terraform.tfstate" `
-  -state-out="./terraform.tfstate" `
-  aws_key_pair.name_of_it `
-  aws_key_pair.name_of_it
+```hcl
+<resource_type>.<resource_name>.<attribute>
+example = "a ${<resource_type>.<resource_name>.<attribute>}"
 ```
 
-#### [Backend Type: s3 | Terraform | HashiCorp Developer](https://developer.hashicorp.com/terraform/language/backend/s3) <a href="#e984" id="e984"></a>
+## Backends, State & Debugging Snippets
+
+### S3 Remote Backend
+
+Reference: [Backend Overview](https://developer.hashicorp.com/terraform/language/backend) | [Backend Type: `s3`](https://developer.hashicorp.com/terraform/language/backend/s3)
 
 ```hcl
 terraform {
   backend "s3" {
-    key = "terraform.tfstate"
-    region = "us-east-1"
     bucket = "remote-state"
-
+    key    = "terraform.tfstate"
+    region = "us-east-1"
   }
 }
 ```
 
-#### [Import existing infrastructure resources | Terraform | HashiCorp Developer](https://developer.hashicorp.com/terraform/cli/import) <a href="#id-42c8" id="id-42c8"></a>
+### Moving State (`terraform state mv`)
 
-#### [Enable logs to debug Terraform | Terraform | HashiCorp Developer](https://developer.hashicorp.com/terraform/internals/debugging) <a href="#id-3c48" id="id-3c48"></a>
+Reference: [`terraform state mv`](https://developer.hashicorp.com/terraform/cli/commands/state/mv)
 
 ```bash
-TF_LOG=TRACE
+terraform state mv \
+  -state="../base/terraform.tfstate" \
+  -state-out="./terraform.tfstate" \
+  aws_key_pair.name_of_it \
+  aws_key_pair.name_of_it
 ```
 
+### Importing & Debugging
 
+* [Import existing infrastructure resources](https://developer.hashicorp.com/terraform/cli/import)
+* [Enable logs to debug Terraform](https://developer.hashicorp.com/terraform/internals/debugging)
 
-```
-<resource_type>.<resource_name>.<attribute>
-example = "a ${<resource_type>.<resource_name>.<attribute>}"
+```bash
+export TF_LOG=TRACE
 ```

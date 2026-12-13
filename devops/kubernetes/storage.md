@@ -1,27 +1,26 @@
 # Storage
 
-* file
-* block
-* object storage services from cloud providers (such as Amazon S3)
-* storage devices in the local data center, or data services like databases
+Source: [Kubernetes Docs — Storage](https://kubernetes.io/docs/concepts/storage/)
 
-### Volumes <a href="#id-1ef2" id="id-1ef2"></a>
+Common storage types used with Kubernetes:
+- File storage
+- Block storage
+- Cloud object storage (e.g., Amazon S3)
+- Local data-center storage devices or external databases
 
-**Data persistence, Shared storage.**
+## Volumes
 
-Kubernetes _volumes_ provide a way for containers in a [pods](https://kubernetes.io/docs/concepts/workloads/pods/) to access and share data via the filesystem. There are different kinds of volume that you can use for different purposes, such as:
+**Data persistence and shared storage** for containers in a [Pod](https://kubernetes.io/docs/concepts/workloads/pods/).
 
-* populating a configuration file based on a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) or a [Secret](https://kubernetes.io/docs/concepts/configuration/secret/)
-* providing some temporary scratch space for a pod
-* sharing a filesystem between two different containers in the same pod
-* sharing a filesystem between two different pods (even if those Pods run on different nodes)
-* durably storing data so that it stays available even if the Pod restarts or is replaced
-* passing configuration information to an app running in a container, based on details of the Pod the container is in (for example: telling a [sidecar container](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) what namespace the Pod is running in)
-* providing read-only access to data in a different container image
+Common uses:
+- Populating config files from a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) or [Secret](https://kubernetes.io/docs/concepts/configuration/secret/)
+- Temporary scratch space (`emptyDir`)
+- Sharing a filesystem between containers in the same Pod or across Pods on different nodes
+- Persisting data across Pod restarts or replacements
+- Passing Pod metadata to containers (e.g., Downward API for [sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/))
+- Mounting read-only data from another container image
 
-Data sharing can be between different local processes within a container, or between different containers, or between Pods.
-
-To use a volume, specify the volumes to provide for the Pod in `.spec.volumes` and declare where to mount those volumes into containers in `.spec.containers[*].volumeMounts`.
+Declare volumes in `.spec.volumes` and mount them in `.spec.containers[*].volumeMounts`:
 
 ```yaml
 apiVersion: v1
@@ -33,11 +32,9 @@ spec:
     - name: test
       image: busybox:1.28
       command: ['sh', '-c', 'echo "The app is running!" && tail -f /dev/null']
-      #mounted here
       volumeMounts:
         - name: config-vol
           mountPath: /etc/config
-#here are the volumes
   volumes:
     - name: config-vol
       configMap:
@@ -47,23 +44,14 @@ spec:
             path: log_level.conf
 ```
 
-### Persistent Volumes <a href="#id-71e9" id="id-71e9"></a>
+## Persistent Volumes (PV & PVC)
 
-Familiarity with [volumes](https://kubernetes.io/docs/concepts/storage/volumes/), [StorageClasses](https://kubernetes.io/docs/concepts/storage/storage-classes/) and [VolumeAttributesClasses](https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/) is suggested.
+Related docs: [Volumes](https://kubernetes.io/docs/concepts/storage/volumes/) | [StorageClasses](https://kubernetes.io/docs/concepts/storage/storage-classes/) | [VolumeAttributesClasses](https://kubernetes.io/docs/concepts/storage/volume-attributes-classes/) | [Persistent Volume Walkthrough](https://kubernetes.io/docs/tasks/configure-pod-container/configure-persistent-volume-storage/)
 
-A _**PersistentVolume**_ (PV) is a piece of storage in the cluster that has been provisioned by an administrator or dynamically provisioned using [Storage Classes](https://kubernetes.io/docs/concepts/storage/storage-classes/). It is a resource in the cluster just like a node is a cluster resource. PVs are volume plugins like Volumes, but have a lifecycle independent of any individual Pod that uses the PV. This API object captures the details of the implementation of the storage, be that NFS, iSCSI, or a cloud-provider-specific storage system.
+- **`PersistentVolume` (PV)**: A cluster-level storage resource provisioned statically by an administrator or dynamically via a `StorageClass`. Has a lifecycle independent of any individual Pod. Name must be a valid [DNS subdomain name](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-subdomain-names).
+- **`PersistentVolumeClaim` (PVC)**: A user's **request for storage** (just as Pods consume node CPU/memory, PVCs consume PV storage). Requests a specific size and [AccessModes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes) (`ReadWriteOnce`, `ReadOnlyMany`, `ReadWriteMany`, `ReadWriteOncePod`).
 
-> PVs are not portable between Kubernetes clusters.
-
-A _**PersistentVolumeClaim**_ (PVC) is a **request for storage by a user**. It is similar to a Pod. _Pods consume node resources and PVCs consume PV resources_. Pods can request specific levels of resources (CPU and Memory). Claims can request **specific size and access modes** (e.g., they can be mounted ReadWriteOnce, ReadOnlyMany, ReadWriteMany, or ReadWriteOncePod, see [AccessModes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)).
-
-> PVC, describe the storage required by the application. They are portable and can be moved together with an application. Kubernetes identifies the storage available in the defined PV, and if it matches the requirements in the PVC, binds the PVC to that storage.
-
-Cluster administrators need to be able to offer a variety of PersistentVolumes that differ in more ways than size and access modes, without exposing users to the details of how those volumes are implemented. For these needs, there is the _StorageClass_ resource.
-
-See the [detailed walkthrough with working examples](https://kubernetes.io/docs/tasks/configure-pod-container/configure-persistent-volume-storage/).
-
-Each PV contains a spec and status, which is the specification and status of the volume. The name of a PersistentVolume object must be a valid [DNS subdomain name](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-subdomain-names).
+> **Info:** PVs are cluster-specific and **not portable** between clusters. PVCs describe application storage requirements and **are portable** across clusters.
 
 ```yaml
 apiVersion: v1
@@ -76,7 +64,7 @@ spec:
   volumeMode: Filesystem
   accessModes:
     - ReadWriteOnce
-  persistentVolumeReclaimPolicy: Recycle
+  persistentVolumeReclaimPolicy: Retain
   storageClassName: slow
   mountOptions:
     - hard
@@ -86,15 +74,9 @@ spec:
     server: 172.17.0.2
 ```
 
-#### Storage Classes <a href="#id-34d9" id="id-34d9"></a>
+### StorageClasses
 
-A StorageClass provides a way for administrators to describe the _classes_ of storage they offer. Different classes might map to quality-of-service levels, or to backup policies, or to arbitrary policies determined by the cluster administrators. Kubernetes itself is unopinionated about what classes represent.
-
-The Kubernetes concept of a storage class is similar to “profiles” in some other storage system designs.
-
-Each StorageClass contains the fields `provisioner`, `parameters`, and `reclaimPolicy`, which are used when a PersistentVolume belonging to the class needs to be dynamically provisioned to satisfy a PersistentVolumeClaim (PVC).
-
-As an administrator, you can specify a default StorageClass that applies to any PVCs that don’t request a specific class. For more details, see the [PersistentVolumeClaim concept](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims).
+A **`StorageClass`** defines storage "profiles" (performance tiers, backup policies, provisioners) without exposing underlying implementation details to users. Key fields: `provisioner`, `parameters`, and `reclaimPolicy`. Administrators can mark a default `StorageClass` for PVCs that don't specify one.
 
 ```yaml
 apiVersion: storage.k8s.io/v1
@@ -104,27 +86,27 @@ metadata:
   annotations:
     storageclass.kubernetes.io/is-default-class: "false"
 provisioner: csi-driver.example-vendor.example
-reclaimPolicy: Retain # default value is Delete
+reclaimPolicy: Retain # Default is Delete
 allowVolumeExpansion: true
 mountOptions:
-  - discard # this might enable UNMAP / TRIM at the block storage layer
+  - discard # May enable UNMAP / TRIM at the block storage layer
 volumeBindingMode: WaitForFirstConsumer
 parameters:
-  guaranteedReadWriteLatency: "true" # provider-specific
+  guaranteedReadWriteLatency: "true" # Provider-specific
 ```
 
-**Life cycle of PV**
+### PV Lifecycle & Reclaim Policies
 
-* **Provisioning**
-* **Binding** — the PV is bound and assigned to PVC.
-* **Using** — the container consumes a PV, via the PVC.
-* **Releasing** — the container releases the PV, removing the PVC.
-* **Reclaiming** — Kubernetes reclaims the storage resources previously used by the PV.
+Lifecycle stages:
+1. **Provisioning** (static or dynamic)
+2. **Binding** — PV is bound to a matching PVC
+3. **Using** — Pod mounts the PVC
+4. **Releasing** — PVC is deleted, releasing the PV
+5. **Reclaiming** — Storage is handled according to `reclaimPolicy`:
+   - **`Retain`**: Keeps data for manual reclamation.
+   - **`Delete`** *(default for dynamically provisioned PVs)*: Deletes both the PV object and the backing cloud/external storage asset.
 
-**Reclaiming**
-
-* **Retain** : manual reclamation of the resource
-* **Delete :** deletion removes both the PersistentVolume object from Kubernetes, as well as the associated storage asset in the external infrastructure. DEFAULT
+### Mounting a PVC in a Pod
 
 ```yaml
 apiVersion: v1
@@ -149,15 +131,12 @@ spec:
           name: task-pv-storage
 ```
 
-#### [Dynamic Volume Provisioning | Kubernetes](https://kubernetes.io/docs/concepts/storage/dynamic-provisioning/) <a href="#id-275f" id="id-275f"></a>
+### [Dynamic Volume Provisioning](https://kubernetes.io/docs/concepts/storage/dynamic-provisioning/)
 
-Dynamic volume provisioning allows storage volumes to be created on-demand. The dynamic provisioning feature eliminates the need for cluster administrators to pre-provision storage. Instead, it automatically provisions storage when users create [`PersistentVolumeClaim`](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)[ objects](https://kubernetes.io/docs/concepts/storage/persistent-volumes/).
+Automatically provisions backing storage on demand whenever a user creates a [`PersistentVolumeClaim` object](https://kubernetes.io/docs/concepts/storage/persistent-volumes/), eliminating manual pre-provisioning.
 
-#### When defining a PV, the Kubernetes documentation recommends the following best practices: <a href="#ed88" id="ed88"></a>
+### Best Practices
 
-* Always include a PVC in pod configuration
-* Never include a PV in the configuration (because this violates portability)
-* Always create a default storage class
-* Give users the option to select a StorageClass in their PVC
-
-<br>
+- Always reference a **PVC** (never a PV directly) in Pod configurations to preserve portability.
+- Define a **default `StorageClass`** in the cluster.
+- Allow users to choose a `StorageClass` in their PVCs when different tiers are needed.

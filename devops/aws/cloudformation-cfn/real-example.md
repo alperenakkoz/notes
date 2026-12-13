@@ -1,4 +1,8 @@
-# Real example
+# Real CloudFormation Example
+
+This example provisions a complete web application stack for **Gitea** on AWS: a VPC with public and private subnets across two AZs, an Internet Gateway and NAT Gateway, an Application Load Balancer, an Auto Scaling Group running Docker Compose, an Amazon EFS file system, an Amazon RDS MySQL instance, and an Amazon CloudWatch Dashboard.
+
+> **Info:** This is a lab/study template. For production use, never hardcode database passwords, avoid `0.0.0.0/0` ingress on SSH/RDS/EFS security groups, and replace `AdministratorAccess` with least-privilege IAM policies.
 
 ```yaml
 AWSTemplateFormatVersion: "2010-09-09"
@@ -79,11 +83,11 @@ Resources:
     Properties:
       Domain: vpc
 
-  # NAT Gateway
+  # NAT Gateway (must reside in a public subnet)
   NatGateway:
     Type: AWS::EC2::NatGateway
     Properties:
-      SubnetId: !Ref PrivSubnet1
+      SubnetId: !Ref PubSubnet1
       AllocationId: !GetAtt EIP.AllocationId
 
   # Private Route Table

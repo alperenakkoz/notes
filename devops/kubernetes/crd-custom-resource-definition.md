@@ -1,28 +1,29 @@
-# CRD (custom resource definition)
+# CRD (Custom Resource Definition)
 
-In the Kubernetes API a resource is an endpoint that stores a collection of API objects of a certain kind. For example, the built-in pods resource contains a collection of Pod objects.
+Source: [Kubernetes Docs — Custom Resources](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/)
 
-A _custom resource_ is an object that extends the Kubernetes API or allows you to introduce your own API into a project or a cluster.
+In the Kubernetes API, a **resource** is an endpoint that stores a collection of API objects of a certain kind (for example, the built-in `pods` resource stores `Pod` objects).
 
-A _custom resource definition_ (CRD) defines your own object kinds and lets the API Server handle the entire lifecycle. Deploying a CRD into the cluster causes the Kubernetes API server to begin serving the specified custom resource.
+- A **Custom Resource (CR)** extends the Kubernetes API so you can define your own API objects in a cluster.
+- A **Custom Resource Definition (CRD)** registers new object kinds so the Kubernetes API server creates a RESTful endpoint and handles their storage and lifecycle automatically.
+- CRDs can be scoped to either `Cluster` or `Namespaced`. Deleting a namespace also deletes all namespaced custom objects inside it.
 
-When you create a new custom resource definition (CRD), the Kubernetes API Server reacts by creating a new RESTful resource path, that can be accessed by an entire cluster or a single project (namespace). As with existing built-in objects, deleting a project deletes all custom objects in that project.
+## CRD Manifest
 
 ```yaml
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
-  # name must match the spec fields below, and be in the form: <plural>.<group>
+  # Name must match the spec fields below: <plural>.<group>
   name: crontabs.stable.example.com
 spec:
-  # group name to use for REST API: /apis/<group>/<version>
+  # Group name for REST API: /apis/<group>/<version>
   group: stable.example.com
-  # list of versions supported by this CustomResourceDefinition
   versions:
     - name: v1
-      # Each version can be enabled/disabled by Served flag.
+      # Enable or disable this version via the served flag
       served: true
-      # One and only one version must be marked as the storage version.
+      # Exactly one version must be marked as the storage version
       storage: true
       schema:
         openAPIV3Schema:
@@ -37,19 +38,21 @@ spec:
                   type: string
                 replicas:
                   type: integer
-  # either Namespaced or Cluster
+  # Either Namespaced or Cluster
   scope: Namespaced
   names:
-    # plural name to be used in the URL: /apis/<group>/<version>/<plural>
+    # Plural name used in the URL: /apis/<group>/<version>/<plural>
     plural: crontabs
-    # singular name to be used as an alias on the CLI and for display
+    # Singular name used as an alias on the CLI and for display
     singular: crontab
-    # kind is normally the CamelCased singular type. Your resource manifests use this.
+    # CamelCased singular type used in manifests
     kind: CronTab
-    # shortNames allow shorter string to match your resource on the CLI
+    # Short alias for kubectl
     shortNames:
-    - ct
+      - ct
 ```
+
+## Custom Resource Instance
 
 ```yaml
 apiVersion: "stable.example.com/v1"
@@ -60,5 +63,3 @@ spec:
   cronSpec: "* * * * */5"
   image: my-awesome-cron-image
 ```
-
-[<br>](https://medium.com/tag/kubernetes?source=post_page-----3e5062cae9f3---------------------------------------)

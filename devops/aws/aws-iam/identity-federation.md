@@ -1,19 +1,15 @@
 # Identity Federation
 
-[https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html)
+**Identity Federation** lets users managed in an external identity provider (e.g., corporate Active Directory or Google) authenticate and obtain temporary AWS credentials without creating IAM users. See [Identity Providers and Federation](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html).
 
-Allows users to exist on a different platform. Example; accessing AWS with your Facebook account.
+AWS supports two main types of identity federation:
 
-AWS supports two types of identity federation:
+## 1. Enterprise Identity Federation
 
-1- Enterprise Identity&#x20;
+- **SAML 2.0** (e.g., Microsoft Active Directory / AD FS, Okta)
+- **Custom Identity Broker** (authenticates users against an internal directory and calls AWS STS)
 
-* SAML (Microsoft AD)
-* Custom Federation Broker
+## 2. Web Identity Federation
 
-2- Web Identity Federation
-
-* Amazon
-* Facebook
-* Google
-* OpenID Connect (OICD) 2.0 : on top of OAuth 2.0
+- **OpenID Connect (OIDC) 1.0** (built on top of OAuth 2.0)
+- Public providers such as **Login with Amazon**, **Facebook**, and **Google** (typically integrated via **Amazon Cognito**)

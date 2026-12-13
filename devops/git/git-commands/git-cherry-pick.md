@@ -1,46 +1,47 @@
-# Git cherry pick
+# `git cherry-pick`
 
-`git cherry-pick` allows you to apply a specific commit from one branch to another without merging the entire branch.
+`git cherry-pick` applies one or more specific commits from another branch onto your current branch without merging the entire branch.
 
-1.  **Identify the Commit:**\
-    Use `git log` to find the commit hash you want to cherry-pick from another branch.
+## Steps
 
-    ```bash
-    git log feature-branch
-    ```
-2.  **Checkout the Target Branch (e.g., `main`):**\
-    Switch to the branch where you want to apply the commit.
+1. **Find the commit hash** on the source branch:
 
-    ```bash
-    git checkout main
-    ```
-3.  **Cherry-Pick the Commit:**\
-    Apply the specific commit from the other branch.
+   ```bash
+   git log feature-branch
+   ```
 
-    ```bash
-    git cherry-pick <commit-hash>
-    ```
-4.  **Resolve Conflicts (if any):**\
-    If conflicts occur, resolve them manually, then:
+2. **Switch to the target branch** (e.g., `main`):
 
-    ```bash
-    git add <resolved-files>
-    git cherry-pick --continue
-    ```
-5.  **Push Changes:**\
-    Push the changes to the remote repository.
+   ```bash
+   git checkout main
+   ```
 
-    ```bash
-    git push origin main
-    ```
+3. **Apply the commit**:
 
-#### **Cherry-Pick a Range of Commits:**
+   ```bash
+   git cherry-pick <commit-hash>
+   ```
+
+4. **Resolve conflicts** (if any), then continue:
+
+   ```bash
+   git add <resolved-files>
+   git cherry-pick --continue
+   ```
+
+5. **Push the updated branch**:
+
+   ```bash
+   git push origin main
+   ```
+
+## Cherry-Picking a Range of Commits
 
 ```bash
 git cherry-pick <start-commit>^..<end-commit>
 ```
 
-#### **When to Use:**
+## When to Use
 
-* To apply **specific commits** from one branch to another without merging.
-* To **port bug fixes** or **small changes** across branches.
+* Applying **specific commits** from one branch to another without a full merge.
+* Backporting **bug fixes** or small hotfixes across release branches.

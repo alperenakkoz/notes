@@ -1,13 +1,11 @@
-# Commands
+# Terraform Commands
 
-#### [Terraform CLI overview | Terraform | HashiCorp Developer](https://developer.hashicorp.com/terraform/cli/commands) <a href="#fd50" id="fd50"></a>
+Reference: [HashiCorp Developer — Terraform CLI Overview](https://developer.hashicorp.com/terraform/cli/commands)
 
-```yaml
+## CLI Reference
+
+```text
 Usage: terraform [global options] <subcommand> [args]
-
-The available commands for execution are listed below.
-The primary workflow commands are given first, followed by
-less common or more advanced commands.
 
 Main commands:
   init          Prepare your working directory for other commands
@@ -32,25 +30,27 @@ All other commands:
   refresh       Update the state to match remote systems
   show          Show the current state or a saved plan
   state         Advanced state management
-  taint         Mark a resource instance as not fully functional
+  taint         Mark a resource instance as not fully functional (deprecated)
   untaint       Remove the 'tainted' state from a resource instance
   version       Show the current Terraform version
   workspace     Workspace management
 
-Global options (use these before the subcommand, if any):
-  -chdir=DIR    Switch to a different working directory before executing the
-                given subcommand.
-  -help         Show this help output, or the help for a specified subcommand.
-  -version      An alias for the "version" subcommand.
+Global options (use before the subcommand):
+  -chdir=DIR    Switch to a different working directory before executing the subcommand
+  -help         Show help output
+  -version      Alias for the "version" subcommand
 ```
 
-refresh → plan → apply
+## Typical Execution Flow
 
-```hcl
-#taint deprecated. use apply -replace
+`refresh` → `plan` → `apply`
+
+## Useful Commands
+
+```bash
+# Replace a specific resource (replaces deprecated `terraform taint`)
 terraform apply -replace="aws_instance.example[0]"
-```
 
-```hcl
-terraform import aws_instance.nameOfIt id-of-the-resource
+# Import an existing cloud resource into Terraform state
+terraform import aws_instance.example i-0123456789abcdef0
 ```

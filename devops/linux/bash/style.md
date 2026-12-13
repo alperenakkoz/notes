@@ -1,58 +1,55 @@
 # Style
 
-All error messages should go to `STDERR`.\
-Start each file with a description of its contents.\
-Functions;
+Concise Bash scripting style guidelines (based on the [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html)).
 
-* Description of the function.
-* Globals: List of global variables used and modified.
-* Arguments: Arguments taken.
-* Outputs: Output to STDOUT or STDERR.
-* Returns: Returned values other than the default exit status of the last command run.
+## Comments & Documentation
 
-Use TODO comments for code that is temporary, a short-term solution, or good-enough but not perfect codes.
+- Send all error messages to `STDERR` (`>&2`).
+- Start each script with a brief description of its purpose.
+- Document functions with:
+  - Description of what the function does
+  - **Globals**: Global variables read or modified
+  - **Arguments**: Expected parameters
+  - **Outputs**: Output written to `STDOUT` or `STDERR`
+  - **Returns**: Non-default return/exit codes
+- Use `TODO` comments for temporary workarounds or code that needs improvement.
 
-Indent 2 spaces. No tabs.
+## Formatting
 
-If you have to write strings that are longer than 80 characters, this should be done with a here document or an embedded newline if possible.
+- Indent with **2 spaces**; do not use tabs.
+- For strings longer than 80 characters, prefer a here document or embedded newlines.
+- Split long pipelines across multiple lines:
 
 ```bash
-# if not fit in oneline
+# Split long pipelines across multiple lines
 command1 \
   | command2 \
   | command3 \
   | command4
 ```
 
-* Stay consistent with what you find for existing code.
-* Quote variables. prefer `"${var}"` over `"$var"`.
-* Don’t brace-delimit single character shell specials / positional parameters, unless strictly necessary or avoiding deep confusion.
+- Stay consistent with existing code in the repository.
 
-**Function Names:** Lower-case, with underscores to separate words (snake case). The keyword `function` is optional, but must be used consistently throughout a project.
+## Naming & Variables
 
-Variables names for loops should be similarly named for any variable you’re looping through.
+- Always quote variable expansions; prefer `"${var}"` over `"$var"`.
+- Avoid brace-delimiting single-character shell specials or positional parameters (`$1`, `$?`, `$@`) unless needed to prevent ambiguity.
+- **Function names**: Lowercase with underscores (`snake_case`). The `function` keyword is optional, but use it consistently.
+- **Loop variables**: Name them to match the collection being iterated over.
+- **Constants & environment variables**: `ALL_CAPS_WITH_UNDERSCORES`, declared at the top of the file.
+- **Source filenames**: Lowercase, with underscores to separate words if needed.
+- **Read-only variables**: Use `readonly` or `declare -r`.
+- **Local variables**: Declare function-specific variables with `local`, keeping declaration and command-substitution assignment on separate lines so exit codes aren't masked.
 
-**Constants and Environment Variable Names:** All caps, separated with underscores, declared at the top of the file.
+## Structure & Best Practices
 
-**Source Filenames:** Lowercase, with underscores to separate words if desired.
-
-**Read-only Variables:** Use `readonly` or `declare -r` to ensure they’re read only.
-
-Declare function-specific variables with `local`. Declaration and assignment should be on different lines.
-
-**Function Location:** Put all functions together in the file just below constants. Don’t hide executable code between functions.
-
-**main:** A function called `main` is required for scripts long enough to contain at least one other function.
+- **Function placement**: Group all functions together just below constants; avoid mixing executable code between functions.
+- **`main` function**: Required for scripts that contain at least one other function, invoked on the last line:
 
 ```bash
-#last line must be
 main "$@"
 ```
 
-Always check return values and give informative return values.
-
-`[` is a command and will wipe out `PIPESTATUS`
-
-Given the choice between invoking a shell builtin and invoking a separate process, choose the builtin. Choose default string substitution over sed.
-
-<br>
+- Always check return values and return informative exit codes.
+- Remember that `[` (and any subsequent command) resets `PIPESTATUS` — save it first if needed.
+- Prefer shell built-ins (such as parameter expansion for string substitution) over spawning external processes like `sed`.

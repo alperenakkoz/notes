@@ -1,9 +1,23 @@
 # DevOps
 
-**DevOps** is a set of practices, principles, and tools that brings together software development (Dev) and IT operations (Ops) to deliver applications and services at a faster pace. The main goal of DevOps is to shorten the development lifecycle and provide continuous delivery with high software quality. Traditionally, development teams would work in silos, writing code and passing it over to operations teams for deployment, often leading to delays, miscommunication, and inefficiencies. DevOps seeks to break down these silos by encouraging collaboration between developers, system administrators, and other stakeholders throughout the lifecycle of an application.
+**DevOps** is a set of practices, principles, and tools that brings together software development (Dev) and IT operations (Ops) to deliver applications and services faster, more reliably, and with higher quality.
 
-One key aspect of DevOps is **automation**. Through the use of automated testing, continuous integration (CI), and continuous delivery (CD), DevOps enables teams to rapidly push updates and features without compromising quality. Automation tools (like Jenkins, GitLab, or CircleCI) streamline the process, helping to reduce human error and increase the speed of delivery. DevOps also embraces **infrastructure as code (IaC)**, which allows teams to manage and provision infrastructure using machine-readable configuration files, rather than manual processes.
+## Core Pillars
 
-Another important principle in DevOps is **monitoring and feedback**. Continuous monitoring of systems in production allows teams to identify performance issues, bugs, or vulnerabilities early on. With real-time feedback, teams can quickly address problems and iteratively improve the application, enhancing user experience and minimizing downtime. In essence, DevOps fosters a culture of collaboration, continuous improvement, and agility, helping organizations deliver high-quality software more efficiently.
+- **Automation (CI/CD & IaC):** Automated testing, Continuous Integration (CI), and Continuous Delivery/Deployment (CD) let teams ship changes rapidly with fewer manual errors. **Infrastructure as Code (IaC)** provisions and manages infrastructure through version-controlled configuration files.
+- **Monitoring & Feedback:** Continuous observability in production helps teams catch performance issues, bugs, and security vulnerabilities early, enabling fast iteration and minimal downtime.
+- **Culture & Collaboration:** Beyond tools, DevOps is a cultural shift toward shared ownership, continuous improvement, and agility across development and operations teams.
 
-In practice, DevOps is often associated with various tools and practices like version control (e.g., Git), containerization (e.g., Docker), orchestration (e.g., Kubernetes), and cloud services (e.g., AWS, Azure) to support the efficient delivery of applications. Ultimately, DevOps isn't just a set of tools—it's a cultural shift that encourages a more responsive and adaptive approach to software development and deployment.
+## Common Tooling
+
+- **Version Control:** Git (GitHub, GitLab)
+- **CI/CD:** GitHub Actions, GitLab CI/CD, Jenkins
+- **Containers & Orchestration:** Docker, Kubernetes
+- **Infrastructure as Code:** Terraform, AWS CloudFormation
+- **Cloud Platforms:** AWS, Azure, GCP
+
+## Sections
+
+- [CI/CD](devops/ci-cd/README.md) · [Docker](devops/docker/README.md) · [Kubernetes](devops/kubernetes/README.md) · [Terraform](devops/terraform/README.md) · [Linux](devops/linux/README.md) · [Git](devops/git/README.md) · [AWS](devops/aws/README.md) · [Networking](devops/networking/README.md)
+- [.NET](.net/README.md) · [SQL](sql/README.md) · [PL/SQL](pl-sql/README.md) · [Design Patterns](design-patterns/README.md)
+

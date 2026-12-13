@@ -1,13 +1,13 @@
 # Design Patterns
 
-**Design patterns** are typical solutions to commonly occurring problems in software design. They are like pre-made blueprints that you can customize to solve a recurring design problem in your code.
+**Design patterns** are proven, reusable solutions to commonly occurring problems in software design—blueprints you can adapt to solve recurring structural or behavioral problems in your code.
 
-*   #### Creational patterns
+## Categories
 
-    These patterns provide various object creation mechanisms, which increase flexibility and reuse of existing code.
-*   #### Structural patterns
+- **[Creational Patterns](creational-design-patterns.md)** — Provide object creation mechanisms that increase flexibility and reuse of existing code.
+- **Structural Patterns** — Explain how to assemble objects and classes into larger structures while keeping them flexible and efficient.
+- **Behavioral Patterns** — Focus on algorithms and the assignment of responsibilities between objects.
 
-    These patterns explain how to assemble objects and classes into larger structures while keeping these structures flexible and efficient.
-*   #### Behavioral patterns
+## Source
 
-    These patterns are concerned with algorithms and the assignment of responsibilities between objects.
+- [Design Patterns (Refactoring.Guru)](https://refactoring.guru/design-patterns)

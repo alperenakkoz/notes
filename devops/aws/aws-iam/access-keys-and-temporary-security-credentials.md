@@ -1,20 +1,21 @@
 # Access Keys and Temporary Security Credentials
 
-> As a [best practice](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html), use temporary security credentials (such as IAM roles) instead of creating long-term credentials like access keys. Before creating access keys, review the [alternatives to long-term access keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds-programmatic-access.html#security-creds-alternatives-to-long-term-access-keys).
+> **Info:** As an [IAM best practice](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html), use temporary security credentials (such as IAM roles) instead of long-term access keys. Review the [alternatives to long-term access keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/security-creds-programmatic-access.html#security-creds-alternatives-to-long-term-access-keys) before creating them.
 
-You can use access keys to sign programmatic requests to the AWS CLI or AWS API (directly or using the AWS SDK). You're allowed 2 access keys per user.
+## Access Keys
 
-Access keys consist of two parts: an access key ID (for example, `AKIAIOSFODNN7EXAMPLE`) and a secret access key (for example, `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`). You must use both the access key ID and secret access key together to authenticate your requests.
+Access keys sign programmatic requests to the AWS CLI or AWS API (directly or via an AWS SDK). Each IAM user can have up to **2 active access keys**.
 
-***
+An access key has two parts used together to authenticate requests:
 
-[https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html)
+- **Access Key ID**: e.g., `AKIAIOSFODNN7EXAMPLE`
+- **Secret Access Key**: e.g., `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`
 
-You can use the AWS Security Token Service (AWS STS) to create and provide trusted users with temporary security credentials that can control access to your AWS resources. **Temporary security credentials work almost identically to long-term access key credentials**, with the following differences:
+## [Temporary Security Credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html)
 
-* Temporary security credentials are _**short-term**_, as the name implies. They can be configured to last for anywhere from a few minutes to several hours. After the credentials expire, AWS no longer recognizes them or allows any kind of access from API requests made with them.
-* Temporary security credentials are **not stored with the user but are generated dynamically** and provided to the user when requested. When (or even before) the temporary security credentials expire, the user can request new credentials, as long as the user requesting them still has permissions to do so.
+Issued by **AWS Security Token Service (AWS STS)**, temporary security credentials work almost identically to long-term access keys (plus a session token), with key differences:
 
-You can provide access to your AWS resources to users without having to define an AWS identity for them. Temporary credentials are the basis for [roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html) and [identity federation](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html).
+- **Short-term**: Configurable from minutes to several hours; once expired, AWS rejects all requests signed with them.
+- **Dynamically generated**: Not stored with the user; requested on demand and refreshed as long as the caller still has permission.
 
-<br>
+Temporary credentials are the foundation for [IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html) and [identity federation](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html), allowing access without creating permanent IAM users.

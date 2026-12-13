@@ -1,19 +1,19 @@
 # AWS Network Firewall
 
-It's a stateful, managed, network firewall and IDS/IPS for VPCs.
+A stateful, managed network firewall and **intrusion detection and prevention system (IDS/IPS)** for Amazon VPCs. See the [AWS Network Firewall Developer Guide](https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html).
 
-Filter outbound and inbound traffic at the perimeter of your VPC:
+Filters inbound and outbound traffic at the perimeter of your VPC across:
 
-* IGW traffic
-* NAT Gateway
-* VPN
-* Amazon Direct Connect
+- Internet Gateways (IGW)
+- NAT Gateways
+- AWS Site-to-Site VPN
+- AWS Direct Connect
 
-[Suricata](https://suricata.io/)
+Supports stateful rule groups using [Suricata](https://suricata.io/)-compatible IPS rules.
 
-Use-cases:
+## Common Use Cases
 
-* Pass traffic through only from known AWS service domains or IP address endpoints. eg S3
-* Use custome lists of known bad domains to limit the types of domain names that your apps can access
-* perform deep packet inspection
-* use stateful protocol detection to filter protocols like HTTPS or an indepedent port is used
+- Allow outbound traffic only to approved AWS service domains or IP endpoints (e.g., S3).
+- Block access to known malicious domains using custom or AWS-managed domain lists.
+- Perform **deep packet inspection (DPI)** on VPC traffic.
+- Use stateful protocol detection to filter protocols (such as HTTPS or SSH) regardless of which port is used.

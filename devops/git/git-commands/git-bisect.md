@@ -1,39 +1,36 @@
-# Git bisect
+# `git bisect`
 
-`git bisect` is a tool for **binary searching** your commit history to quickly find which commit introduced a bug. This is incredibly useful when dealing with regressions or issues in a large codebase.
+`git bisect` uses **binary search** across commit history to quickly pinpoint the exact commit that introduced a bug or regression.
 
-**How it works:**
+## How It Works
 
-1. You provide a "bad" commit (where the bug exists).
-2. You provide a "good" commit (where the bug does not exist).
-3. Git will check out commits in between and ask you to test each one to narrow down where the bug was introduced.
+1. Mark a known **bad** commit (where the bug exists).
+2. Mark a known **good** commit (where the bug did not exist).
+3. Git checks out the midpoint commit; you test it and mark it `good` or `bad` until Git isolates the first bad commit.
 
-**Steps:**
+## Usage
 
 ```bash
-# Start the bisect process
+# Start a bisect session
 git bisect start
 
-# Mark the current commit as "bad" (commit where the bug exists)
+# Mark the current commit as bad
 git bisect bad
 
 # Mark a known good commit
 git bisect good <commit-hash>
 
-# Git will checkout a commit between the good and bad commits for testing
-# You test the code, and then:
-# If the bug is present, you mark it as "bad"
-# If the bug is not present, you mark it as "good"
+# Test the checked-out commit, then mark it:
+git bisect good   # if the bug is absent
+git bisect bad    # if the bug is present
 
-# Repeat the process until Git finds the exact commit that introduced the bug
-
-# End the bisect process
+# Repeat until Git identifies the offending commit, then restore your original branch:
 git bisect reset
 ```
 
-**Example:**
+## Example
 
-Let's say commit `d4e5f6` is where the bug appeared, and `a1b2c3` is where it wasn’t present:
+If commit `d4e5f6` has the bug and `a1b2c3` did not:
 
 ```bash
 git bisect start
@@ -41,8 +38,8 @@ git bisect bad d4e5f6
 git bisect good a1b2c3
 ```
 
-Git will now check out commits between `a1b2c3` and `d4e5f6`, and you will continue marking them as `good` or `bad` until the problematic commit is found.
+> **Info:** You can also automate the search with `git bisect run <test-script>`, where exit code `0` means `good` and non-zero (except `125` for skip) means `bad`.
 
-#### When to use `git bisect`:
+## When to Use
 
-* When you want to **narrow down** the commit where a bug was introduced, especially when it's hard to pinpoint the exact cause.
+* Tracking down regressions across a large commit history when the root cause is not immediately obvious.

@@ -1,12 +1,12 @@
 # Creational Design Patterns
 
-### Factory Method (Virtual Constructor)
+## Factory Method (Virtual Constructor)
 
-**Factory Method** is a creational design pattern that provides an interface for creating objects in a superclass, but allows subclasses to alter the type of objects that will be created. It follows SOLID's S and O principles. It's easy to add new features but adds a little complexity.
+**Factory Method** provides an interface for creating objects in a superclass, while allowing subclasses to decide which concrete class to instantiate. It aligns with the **Single Responsibility** (S) and **Open/Closed** (O) principles of SOLID—making it easy to introduce new product types at the cost of some extra classes.
 
-#### Imagine This Scenario: A Pizza Shop
+### Analogy: A Pizza Shop
 
-Think of a pizza shop. They have different types of pizzas like cheese pizza, pepperoni pizza, veggie pizza, etc. Instead of having one person (say, the cashier) who decides **how** each pizza is made and then makes it from scratch, they have different _pizza chefs_ who are specialized in making each type of pizza.
+Instead of one cashier deciding *how* every pizza is made and preparing it from scratch, specialized pizza stores/chefs handle creating each type of pizza.
 
 ```csharp
 using System;
@@ -98,16 +98,14 @@ namespace FactoryMethodPizzaExample
         }
     }
 }
-
 ```
 
-### Abstract Factory
+## Abstract Factory
 
-**Abstract Factory** is a creational design pattern that lets you produce families of related objects without specifying their concrete classes. Factory of factories. It creates **families of related objects**\
-**without specifying their concrete classes.**
+**Abstract Factory** ("factory of factories") lets you produce **families of related objects** without specifying their concrete classes.
 
-* Factory Method → _“Give me **a pizza**”_
-* Abstract Factory → _“Give me **a whole pizza set** (pizza + dough + sauce) that all belong together”_
+- **Factory Method:** *"Give me **a pizza**."*
+- **Abstract Factory:** *"Give me **a whole pizza set** (pizza + sauce) whose items belong together."*
 
 ```csharp
 using System;
@@ -263,29 +261,26 @@ namespace PizzaExample
         }
     }
 }
-
 ```
 
-### Builder
+## Builder
 
-**Builder** is a creational design pattern that lets you construct complex objects step by step. The pattern allows you to produce different types and representations of an object using the same construction code.
+**Builder** lets you construct complex objects step by step, allowing you to produce different types and representations of an object using the same construction code. Instead of passing a long list of parameters to a constructor, you separate construction into readable steps.
 
-Instead of giving long parameters to constructor you divide the process.
+- [Builder Pattern in C# (Refactoring.Guru)](https://refactoring.guru/design-patterns/builder/csharp/example)
 
-[https://refactoring.guru/design-patterns/builder/csharp/example](https://refactoring.guru/design-patterns/builder/csharp/example)
+## Prototype
 
-### Prototype
+**Prototype** lets you copy existing objects without making your code dependent on their concrete classes.
 
-**Prototype** is a creational design pattern that lets you copy existing objects without making your code dependent on their classes.
+- [Prototype Pattern in C# (Refactoring.Guru)](https://refactoring.guru/design-patterns/prototype/csharp/example)
 
-[https://refactoring.guru/design-patterns/prototype/csharp/example](https://refactoring.guru/design-patterns/prototype/csharp/example)
+## Singleton
 
-### Singleton
-
-**Singleton** is a creational design pattern that lets you ensure that a class has only one instance, while providing a global access point to this instance.
+**Singleton** ensures that a class has only **one instance** while providing a global access point to that instance.
 
 ```csharp
-//not thread safe
+// Not thread-safe
 public class SimpleSingleton
 {
     private static SimpleSingleton _instance;
@@ -307,6 +302,7 @@ public class SimpleSingleton
 ```
 
 ```csharp
+// Thread-safe (using lock)
 public class ThreadSafeSingleton
 {
     private static ThreadSafeSingleton _instance;
@@ -329,5 +325,4 @@ public class ThreadSafeSingleton
         }
     }
 }
-
 ```

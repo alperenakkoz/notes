@@ -1,19 +1,19 @@
 # Docker Compose
 
-docker-compose.yml
+Docker Compose defines and runs multi-container Docker applications using a YAML file (`compose.yaml` or `docker-compose.yml`).
 
-[https://docs.docker.com/compose/](https://docs.docker.com/compose/)
+Source: [Docker Compose Documentation](https://docs.docker.com/compose/)
 
 ```yaml
 networks:
-  dockercompose-frontend: # Define the custom network
+  dockercompose-frontend: # Define a custom bridge network
     driver: bridge
 
 services:
   frontend:
     build:
-      dockerfile:  Dockerfile
-      context:  .
+      dockerfile: Dockerfile
+      context: .
     ports:
       - "8080:80" # Map host port 8080 to container port 80
     networks:
@@ -23,13 +23,13 @@ services:
     restart: always
     depends_on:
       mydb:
-        condition:  service_healthy
+        condition: service_healthy
         restart: true
 
   mydb:
     build:
-      dockerfile:  Dockerfile2
-      context:  .
+      dockerfile: Dockerfile2
+      context: .
     networks:
       - dockercompose-frontend
     restart: always
@@ -43,7 +43,7 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test:  mariadb-admin ping
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 15s
       retries: 5
@@ -51,5 +51,3 @@ services:
 volumes:
   mysql-data:
 ```
-
-<br>

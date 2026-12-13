@@ -1,8 +1,12 @@
-# Configure the Docker daemon
+# Configure the Docker Daemon
 
-Use flags or use **/etc/docker/daemon.json.** If you use both of them and they collide the Docker daemon won’t start and print an error message.
+Configure the Docker daemon (`dockerd`) using CLI flags or the `/etc/docker/daemon.json` configuration file.
 
-[https://docs.docker.com/engine/daemon/#configure-the-docker-daemon](https://docs.docker.com/engine/daemon/#configure-the-docker-daemon)
+> **Info:** If the same option is specified in both CLI flags and `/etc/docker/daemon.json`, the Docker daemon fails to start and prints an error.
+
+Source: [Docker Docs — Configure the Docker daemon](https://docs.docker.com/engine/daemon/#configure-the-docker-daemon)
+
+## Example CLI Flags
 
 ```bash
 dockerd --debug \
@@ -10,4 +14,16 @@ dockerd --debug \
   --tlscert=/var/docker/server.pem \
   --tlskey=/var/docker/serverkey.pem \
   --host tcp://192.168.59.3:2376
+```
+
+## Equivalent `daemon.json`
+
+```json
+{
+  "debug": true,
+  "tls": true,
+  "tlscert": "/var/docker/server.pem",
+  "tlskey": "/var/docker/serverkey.pem",
+  "hosts": ["tcp://192.168.59.3:2376"]
+}
 ```

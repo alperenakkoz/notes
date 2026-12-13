@@ -1,34 +1,33 @@
 # Monitoring Containers
 
-What are the parameters you should look after in Docker?
+## Key Metrics to Track
 
-* **Image count**
-* **Image size**
-* **Container count**
-* **Container size**
-* **Volume count**
-* **Volume size**
-* **CPU usage**
-* **Memory usage**
-* **Network bandwidth**
-* **Disc throughput**
-* **Process count**
+- **Image count** and **image size**
+- **Container count** and **container size**
+- **Volume count** and **volume size**
+- **CPU usage** and **memory usage**
+- **Network bandwidth**
+- **Disk throughput**
+- **Process count**
 
-The most popular solutions to be used for monitoring are **cAdvisor** and **Prometheus**.
+Popular container monitoring tools include **cAdvisor** and **Prometheus**.
+
+## Useful Inspection Commands
 
 ```bash
-docker system info
-docker system df -v #disk usage
-docker ps -s #Displays total file sizes
-docker status --no-stream #displays resource usage statistics
-docker ps -f status=exited #Shows exited containers
-docker images -f dangling=true #Shows unused images
-docker volumes -ls dangling=true #Shows unused volumes
+docker system info                     # System-wide Docker information
+docker system df -v                    # Detailed disk usage
+docker ps -s                           # Display container file sizes
+docker stats --no-stream               # One-shot snapshot of resource usage
+docker ps -f status=exited             # Show exited containers
+docker images -f dangling=true         # Show unused (dangling) images
+docker volume ls -f dangling=true      # Show unused volumes
 ```
 
-Containers Vulnerabilities
+## Container Vulnerability Scanners
 
-* **Anchore Engine**
-* **Vuls.io**
-* **OpenSCAP**
-* **CoreOS/Clair**<br>
+- **Anchore Engine** / **Grype**
+- **Vuls.io**
+- **OpenSCAP**
+- **Clair** (Quay/CoreOS)
+- **Trivy**

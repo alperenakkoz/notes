@@ -1,45 +1,48 @@
 # Linux Kernel Namespaces and Control Groups
 
-Docker uses **cgroups** to allocate and isolate resources. **Cgroups,** limits how much you can use.
+Source: [Docker Docs — Resource constraints](https://docs.docker.com/engine/containers/resource_constraints/)
 
-[Resource constraints | Docker Docs](https://docs.docker.com/engine/containers/resource_constraints/)
+## Control Groups (`cgroups`)
 
-* **Memory cgroup** is used to manage accounting, limits, and notifications.
+Docker uses **cgroups** to allocate and limit how much of each host resource a container can use.
 
-```
+- **Memory cgroup**: Manages memory accounting, limits, and OOM notifications.
+- **HugeTLB cgroup**: Accounts for and limits huge page usage per process group.
+- **CPU cgroup**: Manages user/system CPU time and scheduling weight.
+- **CPUset cgroup**: Binds a group to specific CPUs and memory nodes; recommended for real-time workloads and NUMA systems.
+- **BlkIO cgroup**: Measures and limits block I/O throughput and IOPS.
+- **`net_cls` and `net_prio` cgroups**: Tag network packets for traffic control (`tc`) and priority.
+- **Devices cgroup**: Controls read/write/mknod access to device nodes.
+- **Freezer cgroup**: Suspends and resumes processes in a group; useful for batch scheduling, migration, and debugging without interfering with `ptrace`.
+
+### Memory Limit Example
+
+```bash
 docker run -m 500M nginx
 ```
 
-* **HugeTBL cgroup** is utilized to account for the usage of huge pages by process group.
-* **CPU group** is used to manage user/system CPU time and usage.
-* **CPUSet cgroup** is used to bind a group to a specific CPU; recommended for real-time applications and NUMA systems with localized memory per CPU.
-* **BlkIO cgroup** is used to measure & limit the amount of blckIO by a group.
-* **net\_cls and net\_prio cgroup** is used to tag the traffic control.
-* **Devices cgroup** is used to read/write access devices.
-* **Freezer cgroup** is used to freeze a group; recommended for cluster batch scheduling, process migration, and debugging without affecting prtrace.
+### CPU Limit Flags
 
-For cpu limit in docker;
+- `--cpus=<value>`: Limits total CPU resources a container can use (e.g., `--cpus="1.5"` allows up to 1.5 CPUs).
+- `--cpu-period=<value>`: Sets the CFS scheduler period in microseconds (default `100000` / 100ms), used with `--cpu-quota`. Prefer `--cpus` for most use cases.
+- `--cpu-quota=<value>`: Sets the CFS CPU quota in microseconds per `--cpu-period` before throttling. Prefer `--cpus` for most use cases.
+- `--cpuset-cpus=<value>`: Pins a container to specific CPUs (0-indexed) using a comma-separated list (`1,3`) or hyphen-separated range (`0-3`).
+- `--cpu-shares=<value>`: Relative CPU weight (default `1024`). Acts as a **soft limit** enforced only when CPU cycles are contended.
 
-* `--cpus=<value>` Specify how much of the available CPU resources a container can use. For instance, if the host machine has two CPUs and you set `--cpus="1.5"`, the container is guaranteed at most one and a half of the CPUs.
-* `--cpu-period=<value>` Specify the CPU CFS scheduler period, which is used alongside `--cpu-quota`. Defaults to 100000 microseconds (100 milliseconds). **Most users don't change this from the default. For most use-cases, `--cpus` is a more convenient alternative.**
-* `--cpu-quota=<value>` Impose a CPU CFS quota on the container. The number of microseconds per `--cpu-period` that the container is limited to before throttled. As such acting as the effective ceiling. **For most use-cases, `--cpus` is a more convenient alternative.**
-* `--cpuset-cpus`Limit the specific CPUs or cores a container can use. A **comma-separated&#x20;**_**list**_ or **hyphen-separated** _**range**_ of CPUs a container can use, if you have more than one CPU. The first CPU is numbered 0. A valid value might be `0-3` (to use the first, second, third, and fourth CPU) or `1,3` (to use the second and fourth CPU).
-* `--cpu-shares` Set this flag to a value greater or less than the default of 1024 to increase or reduce the container’s weight, and give it access to a greater or lesser proportion of the host machine’s CPU cycles. This is only enforced when CPU cycles are constrained. When plenty of CPU cycles are available, all containers use as much CPU as they need. In that way, this is a **soft limit**.
+## Namespaces
 
-**Namespace**, limits what you can see (and therefore use)
+**Namespaces** isolate what a container can see (and therefore access):
 
-* **PID** — isolates the process ID number space
-* **NET** — manages network devices
-* **MNT** — is used to see distinct single-directory hierarchies
-* **UTS** — isolates hostnames
-* **IPC** — manages shared memory areas, message queues, and semaphores
+- **PID**: Isolates the process ID number space.
+- **NET**: Isolates network interfaces, routing tables, and ports.
+- **MNT**: Isolates filesystem mount points.
+- **UTS**: Isolates hostnames and domain names.
+- **IPC**: Isolates shared memory segments, message queues, and semaphores.
 
 ```bash
-#run as working at host
-docker run --pid=host imageName
+# Share the host's PID namespace
+docker run --pid=host <image>
 
-# PID space of another container
-docker run --pid=container:containerName
+# Share another container's PID namespace
+docker run --pid=container:<container_name> <image>
 ```
-
-<br>

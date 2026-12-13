@@ -1,33 +1,38 @@
-# Context commands
+# Context Commands
 
-`docker context` commands are used to manage **Docker environments (contexts)**. A Docker context defines the settings and configuration for a specific Docker CLI environment, including which Docker daemon to connect to, whether it's local or remote. This is especially useful when you need to switch between multiple Docker hosts or APIs.
+`docker context` manages **Docker environments (contexts)**. A context defines the CLI connection settings for a Docker daemon (local or remote), making it easy to switch between multiple Docker hosts or endpoints.
+
+Source: [Docker Docs — `docker context`](https://docs.docker.com/reference/cli/docker/context/)
 
 ```bash
+# List available contexts
 docker context ls
 
-#you can also use --from <oldContextName>
-docker context create my-context #from current one 
+# Create a context from the current one (or use --from <old-context>)
+docker context create my-context
 
-#Export a context to a tar archive FILE or a tar stream on STDOUT.
-docker context export	
+# Export a context to a tar archive (or STDOUT)
+docker context export my-context my-context.tar
 
-#Import a context from a tar or zip file
-docker context import
+# Import a context from a tar or zip file
+docker context import my-context my-context.tar
 
-#Display detailed information on one or more contexts
-docker context inspect "name"
+# Display detailed information on one or more contexts
+docker context inspect my-context
 
-docker context rm
+# Remove a context
+docker context rm my-context
 
-docker context show #current context name
+# Print the current active context name
+docker context show
 
-#Update a context
+# Update a context's configuration
 docker context update \
     --description "some description" \
     --docker "host=tcp://myserver:2376,ca=~/ca-file,cert=~/cert-file,key=~/key-file" \
     my-context
 
-#set context
-docker context use CONTEXT
+# Switch to another context
+docker context use my-context
 ```
 

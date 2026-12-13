@@ -1,24 +1,24 @@
 # Conditions
 
-In terms of conditions bash has:
+Bash provides several constructs for evaluating conditions and branching.
 
-* **test** command or square brackets **\[ ].**
+## `test` and `[ ]`
 
-**!** for not, **-a** AND, **-o** OR, **-d** directory exists, **-f** regular file exists, **-w** file exists and have write permission.
+Common operators: `!` (NOT), `-a` (AND), `-o` (OR), `-d` (directory exists), `-f` (regular file exists), `-w` (file exists and is writable).
 
 ```bash
-# test synonym of [ ]
+# test is a synonym for [ ]
 test -f file.txt && echo "File exists"
 [ -f file.txt ] && echo "File exists"
 ```
 
-* extended testcommand **\[\[ ]]**
+## Extended Test (`[[ ]]`)
 
-&&, ||, <, and > operators work within a **\[\[ ]]** test, despite giving an error within a **\[ ]** construct.
+`[[ ]]` is a Bash keyword that supports `&&`, `||`, `<`, `>`, and pattern/regex matching without word-splitting issues that occur in `[ ]`.
 
-* double parentheses **(( ))** and **let** command
+## Arithmetic Evaluation (`(( ))` and `let`)
 
-for _arithmetic operations_
+Used for integer arithmetic operations and numeric comparisons.
 
 ```bash
 a=5
@@ -30,51 +30,43 @@ let result=a+b
 echo "Addition: $result"  # Output: 8
 ```
 
-* **if/then** construct
+## `if` / `then`
 
 ```bash
 if [ condition1 ]; then
-  .....
+  # commands
 elif [ condition2 ]; then
-  .....
+  # commands
 else
-  ....
+  # commands
 fi
 ```
 
-* **case** statements
+## `case` Statements
 
 ```bash
 case EXPRESSION in
-
   PATTERN_1)
     STATEMENTS
     ;;
-
   PATTERN_2)
     STATEMENTS
     ;;
-
   PATTERN_N)
     STATEMENTS
     ;;
-
   *)
     STATEMENTS
     ;;
 esac
 ```
 
-* list constructs
+## List Constructs (`&&` and `||`)
 
 ```bash
-# AND list
-echo 1 && echo 2 && echo 3 && echo 4 && echo n 
-# run until exit code other than 0 (fail)
+# AND list: runs commands sequentially until one fails (non-zero exit code)
+echo 1 && echo 2 && echo 3
 
-# OR list
-echo 1 || echo 2 || echo 3 || echo 4 || echo n 
-# run until exit code is 0. if a command success then stops.
+# OR list: runs commands sequentially until one succeeds (exit code 0)
+echo 1 || echo 2 || echo 3
 ```
-
-<br>

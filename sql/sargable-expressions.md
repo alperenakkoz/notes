@@ -1,15 +1,22 @@
-# Sargable expressions
+# SARGable Expressions
 
-It is used for expressions that can benefit from indexing. Functions should be avoided. For example:
+**SARGable** (**S**earch **ARG**ument-**able**) expressions allow the database engine to take advantage of an index seek instead of scanning the entire table or index.
+
+Avoid wrapping indexed columns in functions or calculations inside `WHERE` clauses:
 
 ```sql
---non sargable
-SELECT ModifiedDate FROM Dummy_PersonTable where YEAR(ModifiedDate)=2009
+-- Non-SARGable (prevents index seek on ModifiedDate)
+SELECT ModifiedDate
+FROM Dummy_PersonTable
+WHERE YEAR(ModifiedDate) = 2009;
 
---sargable
-SELECT ModifiedDate FROM Dummy_PersonTable where ModifiedDate BETWEEN '20090101' AND '20091231'
-
+-- SARGable (allows index seek and handles DATETIME timestamps accurately)
+SELECT ModifiedDate
+FROM Dummy_PersonTable
+WHERE ModifiedDate >= '2009-01-01'
+  AND ModifiedDate <  '2010-01-01';
 ```
 
-[https://www.sqlshack.com/how-to-use-sargable-expressions-in-t-sql-queries-performance-advantages-and-examples/](https://www.sqlshack.com/how-to-use-sargable-expressions-in-t-sql-queries-performance-advantages-and-examples/)
+## Source
 
+- [How to use SARGable expressions in T-SQL queries (SQLShack)](https://www.sqlshack.com/how-to-use-sargable-expressions-in-t-sql-queries-performance-advantages-and-examples/)

@@ -1,28 +1,43 @@
-# LOOP
+# Loops
+
+## Basic LOOP
+
+Requires an `EXIT` or `EXIT WHEN` statement to avoid an infinite loop:
 
 ```plsql
---An EXIT statement or an EXIT WHEN statement is required to break the loop.
-LOOP 
-   Sequence of statements; 
-END LOOP; 
-------------------------------------
-WHILE condition LOOP 
-   sequence_of_statements 
-END LOOP; 
------------------------------------
-FOR counter IN initial_value .. final_value LOOP 
-   sequence_of_statements; 
+LOOP
+    sequence_of_statements;
+    EXIT WHEN condition;
 END LOOP;
-
---reverse
-DECLARE 
-   a number(2) ; 
-BEGIN 
-   FOR a IN REVERSE 10 .. 20 LOOP 
-      dbms_output.put_line('value of a: ' || a); 
-   END LOOP; 
-END; 
-/
 ```
 
-<br>
+## WHILE LOOP
+
+Repeats while `condition` evaluates to `TRUE`:
+
+```plsql
+WHILE condition LOOP
+    sequence_of_statements;
+END LOOP;
+```
+
+## FOR LOOP
+
+Iterates over an integer range (the loop counter is implicitly declared as `PLS_INTEGER`):
+
+```plsql
+FOR counter IN initial_value .. final_value LOOP
+    sequence_of_statements;
+END LOOP;
+```
+
+### Reverse FOR LOOP
+
+```plsql
+BEGIN
+    FOR a IN REVERSE 10 .. 20 LOOP
+        DBMS_OUTPUT.PUT_LINE('Value of a: ' || a);
+    END LOOP;
+END;
+/
+```

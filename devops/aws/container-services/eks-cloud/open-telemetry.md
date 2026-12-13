@@ -1,50 +1,36 @@
-# Open Telemetry
+# OpenTelemetry (OTel)
 
-OTEL is a collection open source tools, APIs and SDKs to instrument, generate, collect and export telemetry data.
+**OpenTelemetry (OTel)** is an open-source collection of APIs, SDKs, and tools that **standardizes** how telemetry data—**metrics, logs, and traces**—is instrumented, collected, and exported.
 
-OTEL is **standardizes** the way **telemetry data (metrics, logs and traces)** are generated and collected.
+```text
+OTel Library -> OTel Collector (Agent) -> OTel Collector (Gateway/Service) -> Backend
+```
 
-Wire protocol: A wire protocol refers to a way of getting data form point to point eg. SOAP
+## Core Concepts
 
-OTEL Library -> Otel collector (agent) -> otel collector (service) -> backend
+* **Instrumentation**: Embedding OTel libraries into an application to capture metrics, logs, and traces. Supports C++, .NET, Go, Java, JavaScript, PHP, Python, Ruby, Rust, Swift, Elixir, and auto-instrumentation for frameworks like ASP.NET Core, Spring, Express, and Quarkus.
+* **OTLP (OpenTelemetry Protocol)**: The standard wire protocol (over gRPC or HTTP) used to transmit telemetry data from point to point.
+* **OTel Collector**: A vendor-agnostic agent or standalone gateway that receives, processes, and exports telemetry data (supporting formats like OTLP, Prometheus, Jaeger, and Fluent Bit) to one or more open-source or commercial backends—eliminating the need to run multiple vendor-specific agents.
 
-**Instrumentation** is the act of embedding a monitoring library into your existing application in order to capture monitoring data such as metrics, traces or logging.
+---
 
-Supported language;\
-c++, .net, go, java, js, php, python, ruby, rust, swift, elixir ... \
-Also ASP.NET CORE, Spring, Express, Quarkus has plug and play libraries
+## AWS Distro for OpenTelemetry (ADOT)
 
-**Collector** is an agent installed on the target machine, or as a dedicate server and is vendor-agnostic way to receive, process and export telemetry data. It removes the need to run, operate and maintain multiple agent/collectors.
+**ADOT** is a secure, production-ready, AWS-supported distribution of the OpenTelemetry project.
 
-This works with improved scalability and supports open-source observability data formats (Jaeger, Pormetheus, Fluent bit etc.) sending to one or more open-source or commercial back ends.
-
-The local Collector Agent is the default location to which instrumentation libraries export their telemetry data.
-
-***
-
-#### AWS Distro for OpenTelemetry
-
-ADOT is a secure, production-ready, AWS supported distribution of the OpenTelemetry project.
-
-[https://aws-otel.github.io/](https://aws-otel.github.io/)
+Source: [AWS Distro for OpenTelemetry](https://aws-otel.github.io/)
 
 <figure><img src="../../../../.gitbook/assets/Addon-2-1024x710.png" alt=""><figcaption></figcaption></figure>
 
-Send correlated logs, metrics, and traces to or from more observability backends such as:
+### Supported Backends
 
 * Amazon Managed Service for Prometheus (AMP)
-* Amazon Managed Streaming for Apache Kafka (MSK)
 * Amazon CloudWatch
 * AWS X-Ray
-* Amazon Open Search
-* any OpenTelemetry Portocol (OTLP) compliant backend
+* Amazon OpenSearch Service
+* Amazon MSK (Managed Streaming for Apache Kafka)
+* Any OTLP-compliant third-party backend
 
-Oberserve apps running in:
+### Supported Compute Environments
 
-* EC2
-* ECS EC2
-* Fargate
-* EKS
-* AWS App Runner
-* AWS Lambda
-* On-premise
+Amazon EC2, Amazon ECS (EC2 & Fargate), Amazon EKS, AWS App Runner, AWS Lambda, and on-premises servers.

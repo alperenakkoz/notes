@@ -1,36 +1,19 @@
-# Policy anatomy
+# Policy Anatomy
 
-* **Version**
-  * Specifies the version of the policy language to use.
-  * AWS recommends using the latest version: `"2012-10-17"`.
-* **Statement**
-  * A policy can contain one or more statements.
-  * Each statement contains permissions and access rules.
-* **Sid** (Optional)
-  * Statement ID, a unique identifier for the statement within the policy. To identify the statement more easily.
-* **Effect**
-  * Values: `"Allow"` or `"Deny"`.
-  * Deny takes precedence over Allow in policy evaluation.
-* **Principal** (Required in some circumstances)
-  * Defines the user, account, role, or AWS STS federated user that the policy is granting or denying access to.
-  * Required for resource-based policies (e.g., S3 bucket policies).
-  * In IAM policies, the principal is implicitly the user, group, or role to which the policy is attached.
-* **Action**
-  * Specifies the list of actions that the policy allows or denies.
-  * Actions are AWS service-specific API calls (e.g., `s3:ListBucket`, `ec2:StartInstances`).
-  * You can include multiple actions in an array.
-* **Resource** (Required in some circumstances)
-  * Specifies which AWS resources the actions apply to.
-  * For IAM policies, this is required to define which resources (e.g., EC2 instances, S3 buckets) are affected by the actions.
-  * In resource-based policies (e.g., S3 bucket policies), this element may or may not be required depending on the resource.
-* **Condition** (Optional)
-  * Defines the conditions under which the policy grants permission.
-  * Conditions are key-value pairs that can use operators like `StringEquals`, `IpAddress`, `DateGreaterThan`, etc.
-  * Allows for more granular control over when or where the policy applies (e.g., based on time, IP address, MFA, etc.).
+Key elements of an IAM JSON policy document:
 
-#### **Resource-Based Policy (S3 Bucket Policy)**
+- **`Version`**: Policy language version. Always use `"2012-10-17"`.
+- **`Statement`**: One or more permission statements defining access rules.
+- **`Sid`** *(optional)*: Statement ID—a unique label to identify the statement.
+- **`Effect`**: `"Allow"` or `"Deny"`. An explicit `Deny` always overrides an `Allow`.
+- **`Principal`** *(required in resource-based and trust policies)*: Specifies the AWS account, IAM user, role, federated user, or service granted or denied access. Omitted in identity-based policies (where the attached entity is implicitly the principal).
+- **`Action`**: One or more service-specific API operations (e.g., `s3:ListBucket`, `ec2:StartInstances`).
+- **`Resource`** *(required in identity-based policies)*: ARN(s) of the AWS resources the actions apply to.
+- **`Condition`** *(optional)*: Key-value constraints using operators such as `StringEquals`, `IpAddress`, or `DateGreaterThan` (e.g., restricting by IP, time, or MFA).
 
-A **Resource-Based Policy** is attached directly to a resource, such as an S3 bucket, to specify who can access it and under what conditions. In this example, we’ll allow a specific IAM user to read from an S3 bucket but deny access to others.
+## Resource-Based Policy (S3 Bucket Policy)
+
+Attached directly to an S3 bucket. This example allows `SpecificUser` to read from `192.168.1.0/24` and explicitly denies all other principals using a `StringNotEquals` condition on `aws:PrincipalArn`:
 
 ```json
 {
@@ -59,20 +42,25 @@ A **Resource-Based Policy** is attached directly to a resource, such as an S3 bu
     {
       "Sid": "DenyAllOtherAccess",
       "Effect": "Deny",
+      "Principal": "*",
       "Action": "s3:*",
       "Resource": [
         "arn:aws:s3:::my-example-bucket",
         "arn:aws:s3:::my-example-bucket/*"
       ],
-      "Principal": "*"
+      "Condition": {
+        "StringNotEquals": {
+          "aws:PrincipalArn": "arn:aws:iam::123456789012:user/SpecificUser"
+        }
+      }
     }
   ]
 }
 ```
 
-#### **Identity-Based Policy (IAM Policy for a User)**
+## Identity-Based Policy (IAM Policy for a User)
 
-An **Identity-Based Policy** is attached directly to an IAM user, group, or role to control the actions they can perform on resources. Here, we’ll create an IAM policy for a user to allow access to EC2 instances and S3 buckets.
+Attached to an IAM user, group, or role to control which actions they can perform on specific EC2 and S3 resources:
 
 ```json
 {

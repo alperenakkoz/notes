@@ -1,32 +1,35 @@
 # Manipulating Strings
 
+Bash provides built-in parameter expansion for common string operations without spawning external tools.
+
 ```bash
 s="abcdefc"
+
 # Length
-echo ${#s} # 7
+echo "${#s}"         # 7
 
-# variable : index : length
-echo ${s:1:2} # bc
+# Substring: ${var:offset:length}
+echo "${s:1:2}"      # bc
 
-# delete pattern from front
-echo ${s#a*c} # defc
-echo ${s##a*c} # delete longest. empty string
+# Delete matching prefix from the front (# = shortest, ## = longest)
+echo "${s#a*c}"      # defc
+echo "${s##a*c}"     # (empty string)
 
-# delete pattern from back
-echo ${s%a*c} # defc
-echo ${s%%a*c} # delete longest. empty string
+# Delete matching suffix from the back (% = shortest, %% = longest)
+echo "${s%c*}"       # abcdef
+echo "${s%%c*}"      # ab
 
-# replace. /pattern/replacement. if replacement ommitted then it will be deleted.
-echo ${s/c/z} # replace first. abzdefc
-echo ${s//c//z} # replace all. abzdefz
-echo ${s//c} #deletes all c
-# you can also use # and % from previous examples in here
+# Replace: ${var/pattern/replacement} (omit replacement to delete)
+echo "${s/c/z}"      # abzdefc  (replace first match)
+echo "${s//c/z}"     # abzdefz  (replace all matches)
+echo "${s//c}"       # abdef    (delete all matches)
+# Use # or % after / to anchor replacement to the start or end (e.g., ${s/#a/z}, ${s/%c/z})
 
-# ,, for lower. ^^ for upper. if you use it like , or ^ only the first letter.
-echo ${s^^} # ABCDEFC
-echo ${s^} # Abcdefc
-echo ${s,,} # abcdefc
+# Case conversion (Bash 4+): ^ / ^^ for uppercase, , / ,, for lowercase
+echo "${s^^}"        # ABCDEFC  (all uppercase)
+echo "${s^}"         # Abcdefc  (first character uppercase)
+echo "${s,,}"        # abcdefc  (all lowercase)
 
-# concat
-echo $s$s
+# Concatenation
+echo "${s}${s}"      # abcdefcabcdefc
 ```

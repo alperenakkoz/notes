@@ -1,33 +1,12 @@
 # Amazon File Cache
 
-**Amazon File Cache** is a high-speed cache for datasets stored anywhere, accelerate cloud bursting workloads.
+**Amazon File Cache** (managed under the Amazon FSx console) is a fully managed, high-speed, temporary POSIX cache that accelerates cloud-bursting and compute-intensive workloads across dispersed datasets.
 
-_Amazon File Cache is found under the Amazon FSx Management Console._
+## Key Capabilities
 
-**Serves as a temporary, high-performance storage location for data that's stored in:**
+* **Unified High-Speed View**: Presents data stored across **on-premises NFS file systems**, **AWS file systems**, and **Amazon S3 buckets** as a single high-throughput, sub-millisecond-latency file system.
+* **Compute Access**: Mountable from **Amazon EC2**, **Amazon ECS**, and **Amazon EKS**.
+* **Supported Linux Distributions**: Amazon Linux / Amazon Linux 2, RHEL, CentOS, Rocky Linux, and Ubuntu.
+* **Workload Integrations**: Integrates with **AWS Batch** (via EC2 Launch Templates) and **AWS Thinkbox Deadline** for scaling creative rendering and HPC pipelines.
 
-* on-premises file systems
-* AWS file systems
-* Amazon S3 buckets
-
-**Amazon File Cache is accessible to:**
-
-* EC2, ECS or EKS
-
-**Compatible with the most popular Linux-based AMIs:**
-
-* Amazon Linux, Amazon Linux 2
-* Red Hat Enterprise Linux (RHEL)
-* CentOS
-* Rocky Linux
-* Ubuntu
-
-**Purpose / Capabilities:**
-
-* make dispersed datasets available to file-based applications on AWS with a unified view, and at high speeds—sub-millisecond latencies and high throughput
-
-**Integrations:**
-
-* Integrates with AWS Batch via EC2 Launch templates
-* Integrates with AWS Thinkbox Deadline
-  * creative studios scale rendering workloads
+Source: [Amazon File Cache Documentation](https://docs.aws.amazon.com/fsx/latest/FileCacheGuide/what-is.html)

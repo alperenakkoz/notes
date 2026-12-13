@@ -1,29 +1,35 @@
 # Parameter Substitution
 
+Parameter expansion provides default values, alternate values, and error handling based on whether a variable is unset or empty.
+
 ```bash
-# ${parameter-default} if $parameter not set, use default VARIABLE. 
-# ${parameter:-default} if parameter declared and null use default VARIABLE
+# Default value (does not assign to parameter):
+# ${parameter-default}  — use default if parameter is unset
+# ${parameter:-default} — use default if parameter is unset or empty
 var1=1
 var2=2
-echo ${var1-$var2} #1
-var1=
-echo ${var1-$var2} # empty output
-echo ${var1:-$var2} #2
+echo "${var1-$var2}"   # 1
+var1=""
+echo "${var1-$var2}"   # (empty output)
+echo "${var1:-$var2}"  # 2
 
-# ${parameter=default} if $parameter not set, use default VALUE. 
-# ${parameter:=default} if parameter declared and null use default VARIABLE
-echo ${varz=abc} #abc
-echo ${varz=xyz} #abc. Set abc above
+# Assign default value (also sets parameter to default):
+# ${parameter=default}  — assign and use default if parameter is unset
+# ${parameter:=default} — assign and use default if parameter is unset or empty
+echo "${varz=abc}"     # abc (and sets varz=abc)
+echo "${varz=xyz}"     # abc (already set above)
 
-# ${parameter+alt_value}, ${parameter:+alt_value}
-# if $parameter set, use $alt_value, else use null string. if parameter declared and null use with :
-a=${p+xyz}
-echo $a # empty
+# Alternate value:
+# ${parameter+alt_value}  — use alt_value if parameter is set, else empty
+# ${parameter:+alt_value} — use alt_value if parameter is set and non-empty, else empty
+a="${p+xyz}"
+echo "$a"              # (empty output)
 p=5
-a=${p+xyz}
-echo $a # xyz
+a="${p+xyz}"
+echo "$a"              # xyz
 
-# ${parameter?err_msg}, ${parameter:?err_msg}
-# if $parameter set, use it, else print $err_msg and abort the script with an exit status of 1
-echo ${HOSTNAME?"Error happened"}
+# Require value (abort with error if unset / empty):
+# ${parameter?err_msg}  — print err_msg to STDERR and exit if parameter is unset
+# ${parameter:?err_msg} — print err_msg to STDERR and exit if parameter is unset or empty
+echo "${HOSTNAME?"Error happened"}"
 ```

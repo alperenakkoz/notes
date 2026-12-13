@@ -1,29 +1,23 @@
-# Git rerere
+# `git rerere`
 
-`git rerere` stands for "reuse recorded resolution" and is a Git feature that helps you **automatically resolve conflicts** that you have previously resolved. It’s particularly useful when you are frequently merging branches or rebasing and encounter the same conflicts multiple times.
+`git rerere` (**reuse recorded resolution**) automatically remembers how you resolved a merge conflict and reapplies that same resolution if the identical conflict occurs again later.
 
-**How it works:**
+## How It Works
 
-1. When you resolve a conflict in Git, `git rerere` can remember how you resolved that conflict.
-2. Later, if you encounter the same conflict again, Git will automatically apply your previous resolution.
+1. When you resolve a conflict during a merge or rebase, Git records the pre-conflict state and your resolution in `.git/rr-cache`.
+2. If the same conflict reappears in a future merge or rebase, Git automatically applies the recorded resolution.
 
-**Enable `git rerere`:**
+## Enabling `git rerere`
 
 ```bash
-# Enable rerere globally
+# Enable globally for all repositories
 git config --global rerere.enabled true
 
-#for a specific repository
+# Enable only for the current repository
 git config rerere.enabled true
 ```
 
-**Example:**
+## When to Use
 
-* You are working with a feature branch, and you encounter a conflict during a merge or rebase.
-* After resolving it, Git stores the resolution in `.git/rr-cache`.
-* If the same conflict appears in future merges or rebases, `git rerere` will automatically apply the stored resolution.
-
-#### When to use `git rerere`:
-
-* When you encounter the **same conflict** multiple times during merges or rebases.
-* Especially useful in long-running branches that need to be regularly rebased.
+* Repeatedly resolving the **same conflicts** across merges or rebases.
+* Maintaining long-running feature branches that are frequently rebased onto `main`.

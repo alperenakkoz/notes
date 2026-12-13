@@ -1,76 +1,83 @@
 # Network
 
+Common Linux commands for inspecting DNS, network interfaces, routing, sockets, and packet traffic.
+
 ```bash
-# Show DNS configuration
+# Show DNS resolver configuration
 cat /etc/resolv.conf
 
-# Show hostnames cannot be resolve with dns
+# Show local static hostname-to-IP mappings
 cat /etc/hosts
-cat /etc/hostname #your device's hostname
 
-# nsswitch.conf file controls the order in which your system looks up hostnames
+# Show this machine's hostname
+cat /etc/hostname
+
+# Show hostname lookup order (e.g., files vs. dns)
 grep hosts /etc/nsswitch.conf
 
-# Show all network interfaces and their configurations (ip command)
+# Show all network interfaces and IP addresses
 ip addr
 
-# Display routing table (ip command)
+# Display the routing table
 ip route
 
-# Show all network devices and their status (ip command)
+# Show all network devices and their link status
 ip link
 
-# Show the ARP cache (ip command)
+# Show the ARP / neighbor cache
 ip neigh
 
-# Display active network connections and ports listening (ss command)
+# Display listening TCP/UDP sockets with numeric ports
 ss -tuln
 
-# Show network statistics (ss command)
+# Show socket summary statistics
 ss -s
 
-# Check IP address of the system (ip command)
+# Check IP address of a specific interface
 ip a show dev eth0 | grep inet
 
-# Show information about a specific interface (ip command)
+# Show packet statistics for a specific interface
 ip -s link show eth0
 
-# Show the MAC address of a network interface (ip command)
+# Show the MAC address of a network interface
 ip link show eth0 | grep ether
 
-# Ping a remote host (ping command)
+# Ping a remote host (4 packets)
 ping -c 4 8.8.8.8
 
-# Perform a traceroute to a remote host (traceroute command)
+# Trace the network route to a remote host
 traceroute google.com
 
-# Display active firewall rules (iptables command)
+# Display active firewall rules
 sudo iptables -L
 
-# Display the default gateway (ip command)
+# Display the default gateway
 ip route | grep default
 
-# Network diagnostic (like traceroute + ping)
+# Combined ping and traceroute diagnostic
 mtr -c 5 --report google.com
 
-#Get domain registration info
+# Domain registration lookup
 whois openai.com
 
-# DNS lookup
+# Simple DNS lookup
 host github.com
 
-#DNS query tool
+# Detailed DNS query (short A-record output)
 dig google.com A +short
 
-#Display ARP table
+# Display ARP table (legacy; prefer `ip neigh`)
 arp -a
 
-# Network scanner for open ports
+# Discover active hosts on a subnet (ping scan, no port scan)
 nmap -sn 192.168.1.0/24
 
-#Packet capture (Run as root)
-sudo tcpdump -c 5 icmp #Capture 5 ICMP packets
+# Scan open ports on a target host
+nmap 192.168.1.1
 
+# Packet capture (requires root; captures 5 ICMP packets)
+sudo tcpdump -c 5 icmp
+
+# Show active TCP/UDP connections and listening ports with PIDs (legacy; prefer `ss`)
 netstat -natulp
-
 ```

@@ -1,27 +1,18 @@
 # VLAN
 
-A **VLAN** allows network administrators to segment a physical network into logical subnets. This logical separation improves security, traffic management, and network performance.
+A **VLAN (Virtual Local Area Network)** logically segments a physical network into isolated Layer 2 broadcast domains (often mapped to separate subnets). Devices in the same VLAN communicate directly even across different physical switches, improving security, reducing broadcast traffic, and simplifying management.
 
-1. **Logical Subnetworking**:
-   * **Definition**: A VLAN creates a logical separation of devices within the same physical network. Devices within the same VLAN can communicate with each other directly, even if they are located on different physical switches.
-   * **Benefits**: Reduces broadcast traffic, improves security by segmenting network traffic, and makes network management more flexible.
-2. **Static VLAN (Port-Based VLAN)**:
-   * **Definition**: In a **static VLAN**, ports on a switch are manually configured to be part of a specific VLAN. The association between the port and VLAN is fixed and determined by the administrator.
-   * **Advantages**: Easy to configure, simple for small networks.
-   * **Disadvantages**: Less flexible, as it requires physical access to the switch to modify the VLAN settings.
-3. **Dynamic VLAN (Software or Protocol-Based VLAN)**:
-   * **Definition**: In a **dynamic VLAN**, membership is determined by the device itself, using protocols like **VMPS (VLAN Management Policy Server)** or **802.1X** authentication, rather than by the physical port.
-   * **How it Works**: The switch dynamically assigns a VLAN to a device based on its MAC address, username, or other factors.
-   * **Advantages**: Highly flexible, especially in large, dynamic environments.
-   * **Disadvantages**: More complex to set up and manage.
-4. **VMPS (VLAN Management Policy Server)**:
-   * **Definition**: VMPS is a protocol that allows switches to dynamically assign VLANs based on the MAC address of a device.
-   * **How it Works**: A VMPS server holds a database mapping MAC addresses to VLANs. When a device connects to a switch, the switch queries the VMPS server to get the appropriate VLAN for that device.
-   * **Advantages**: Provides dynamic and automated VLAN assignment based on MAC addresses.
-   * **Disadvantages**: Requires a VMPS server and additional configuration, making it more complex to manage.
-5. **User-Based or MAC-Based (802.1X Authentication)**:
-   * **Definition**: This method uses **802.1X** authentication to dynamically assign VLANs to devices based on their MAC addresses or user credentials.
-   * **How it Works**: When a device attempts to connect to the network, the switch checks the user or device credentials. Depending on the authentication outcome, the device is placed in a predefined VLAN.
-   * **Example**: A laptop using **802.1X** authentication could be placed into **VLAN 10** if it's a member of the "Sales" group, and **VLAN 20** if it's a member of the "HR" group.
-   * **Advantages**: Offers higher security and flexibility, as VLAN assignment can be based on user credentials or device types.
-   * **Disadvantages**: Requires a RADIUS server and 802.1X-capable devices.
+## VLAN Assignment Methods
+
+### 1. Static VLAN (Port-Based)
+
+* Switch ports are manually assigned to specific VLANs by an administrator.
+* **Pros**: Simple, predictable, easy to configure.
+* **Cons**: Less flexible—moving a device to a different port requires reconfiguring the switch port.
+
+### 2. Dynamic VLAN
+
+Membership is assigned automatically based on device or user identity rather than the physical switch port:
+
+* **VMPS (VLAN Management Policy Server)**: Legacy Cisco protocol where switches query a central MAC-to-VLAN database when a device connects. Automated, though complex to maintain and largely superseded by 802.1X.
+* **802.1X Authentication (User- or MAC-Based)**: The switch authenticates connecting devices or users against a **RADIUS** server and dynamically assigns the appropriate VLAN (e.g., `VLAN 10` for Sales, `VLAN 20` for HR). Provides strong security and mobility, at the cost of requiring a RADIUS server and 802.1X-capable infrastructure.

@@ -1,31 +1,34 @@
 # I/O Redirection
 
-STDIN (&0)\
-STDOUT (&1)\
-STDERR (&2)\
-These, and any other open files, can be redirected. Redirecting means capture output and send it as input in another place.
+Every process starts with three standard file descriptors:
+
+- **`STDIN` (`0`)** — Standard input
+- **`STDOUT` (`1`)** — Standard output
+- **`STDERR` (`2`)** — Standard error
+
+These (and any other open file descriptors) can be redirected to capture output, send it to files, or feed files as input.
 
 ```bash
-# input redirection
-while read p; do
+# Input redirection
+while read -r p; do
   echo "$p"
 done < a.txt
 
-# output redirection
-ls -a > list.txt
-ls -a >> list.txt #append
+# Output redirection
+ls -a > list.txt    # Overwrite file
+ls -a >> list.txt   # Append to file
 
-# send error and output same time
-&>filename
-# or
->&filename
-# equivalent
->filename 2>&1
+# Redirect both STDOUT and STDERR to the same file
+command &> filename
+command >& filename         # Equivalent (Bash)
+command > filename 2>&1     # Portable POSIX equivalent
 ```
 
-**pipe**
+## Pipes
+
+Pipes (`|`) connect the `STDOUT` of one command to the `STDIN` of the next.
 
 ```bash
 cat *.txt | sort
-echo ${PIPESTATUS[@]}
+echo "${PIPESTATUS[@]}"
 ```

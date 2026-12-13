@@ -1,6 +1,8 @@
-# Provider aliasing
+# Provider Aliasing
 
-Provider aliasing lets you define multiple `provider` blocks for the same Terraform provider. Potential use cases for aliases include provisioning resources in multiple regions within a single configuration.
+**Provider aliasing** lets you define multiple `provider` blocks for the same provider—commonly used to provision resources across multiple regions or accounts within a single configuration.
+
+## Define Default and Aliased Providers
 
 ```hcl
 provider "aws" {
@@ -12,6 +14,8 @@ provider "aws" {
   region = "us-west-2"
 }
 ```
+
+## Reference an Aliased Provider
 
 ```hcl
 resource "aws_instance" "example" {
@@ -26,5 +30,3 @@ module "aws_vpc" {
   }
 }
 ```
-
-<br>

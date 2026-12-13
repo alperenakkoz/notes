@@ -1,82 +1,65 @@
 # Database Types
 
-#### 1. **Relational Databases (RDBMS)**
+## 1. Relational Databases (RDBMS)
 
-**Relational databases** store data in structured tables with rows and columns. These databases use SQL (Structured Query Language) for querying and maintaining data. They are ideal for applications that require complex queries, transactions, and data integrity.
+Store structured data in tables with rows and columns, using SQL for querying and transactions. Ideal for applications requiring complex joins, ACID transactions, and strict schema integrity.
 
-**AWS Examples:**
+* **Amazon RDS**: Fully managed relational database service supporting MySQL, PostgreSQL, MariaDB, Oracle, Microsoft SQL Server, and IBM Db2.
+* **Amazon Aurora**: Cloud-native, MySQL- and PostgreSQL-compatible relational database offering high performance, automatic storage scaling, and multi-AZ fault tolerance.
 
-* **Amazon RDS (Relational Database Service)**: A fully managed relational database service that supports several popular RDBMS engines like MySQL, PostgreSQL, MariaDB, Oracle, and SQL Server.
-* **Amazon Aurora**: A high-performance, MySQL- and PostgreSQL-compatible relational database engine. It offers superior performance and availability compared to standard RDS databases.
+---
 
-***
+## 2. Key-Value Databases
 
-#### 2. **Key-Value Stores**
+Schema-less NoSQL databases that store data as key-value pairs for fast, single-digit millisecond lookups at massive scale.
 
-A **Key-Value database** is a simple, schema-less, and fast NoSQL database that stores data as key-value pairs. This is ideal for applications where data is accessed via a unique key and doesn't require complex relationships or querying.
+* **Amazon DynamoDB**: Fully managed, serverless key-value and document database with automatic scaling and global replication.
 
-**AWS Examples:**
+---
 
-* **Amazon DynamoDB**: A fully managed, serverless key-value and document database designed for high performance at any scale. It supports automatic scaling and is ideal for real-time applications.
+## 3. In-Memory Databases
 
-***
+Store data primarily in RAM for microsecond-to-millisecond latency. Ideal for caching, session management, leaderboards, and real-time analytics.
 
-#### 3. **In-Memory Databases**
+* **Amazon ElastiCache (Valkey, Redis OSS, Memcached)**: Managed in-memory caching service. Valkey and Redis OSS support rich data structures and replication; Memcached offers simple, multithreaded key-value caching.
+* **[Amazon MemoryDB](https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html)**: Durable, Redis- and Valkey-compatible in-memory database with a Multi-AZ transactional log for microservices needing both durability and microsecond reads.
 
-**In-memory databases** store data in RAM instead of disk storage, allowing for extremely fast read and write operations. These are typically used for caching, session management, and high-performance real-time applications.
+---
 
-**AWS Examples:**
+## 4. Document Databases
 
-* **Amazon ElastiCache for Redis**: A managed service for Redis, which is an in-memory data store and cache. Redis is known for supporting more complex data structures like lists, sets, and hashes, in addition to simple key-value pairs.
-* **Amazon ElastiCache for Memcached**: A simpler in-memory caching solution. Memcached is useful for applications requiring fast and lightweight caching, such as storing temporary session data.
-* [MemoryDB](https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html): Amazon MemoryDB is a durable, in-memory database service that delivers ultra-fast performance. It is purpose-built for modern applications with microservices architectures.
+Store semi-structured data in flexible JSON/BSON-like documents. Well suited for content management, catalogs, and user profiles.
 
-***
+* **Amazon DocumentDB**: Fully managed, MongoDB-compatible document database service.
 
-#### 4. **Document Databases**
+---
 
-A **Document database** is a type of NoSQL database that stores data in flexible, semi-structured formats like JSON or BSON. It is designed to store and retrieve complex data structures, making it ideal for content management systems, user profiles, and catalogs.
+## 5. Wide-Column Stores
 
-**AWS Examples:**
+Store data in tables where rows can have varying numbers of columns. Designed for massive write throughput and sparse datasets such as IoT telemetry and time-ordered events.
 
-* **Amazon DocumentDB**: A fully managed, MongoDB-compatible document database service that stores data in JSON-like documents. It is ideal for use cases requiring flexible, semi-structured data.
+* **Amazon Keyspaces**: Fully managed, serverless Apache Cassandra-compatible wide-column database.
 
-***
+---
 
-#### 5. **Wide-Column Stores**
+## 6. Graph Databases
 
-**Wide-column databases** store data in tables, but unlike relational databases, columns are not fixed, and each row can have a different number of columns. This flexibility makes them ideal for applications with massive amounts of sparse data or that need to handle large-scale writes efficiently.
+Represent data as nodes (entities) and edges (relationships) to efficiently traverse complex connections—ideal for social networks, recommendation engines, and fraud detection.
 
-**AWS Examples:**
+* **Amazon Neptune**: Fully managed graph database supporting property graphs (Gremlin, openCypher) and RDF (SPARQL).
 
-* **Amazon Keyspaces**: A fully managed Apache Cassandra-compatible wide-column database service. It is ideal for use cases like time-series data, IoT data, and real-time analytics.
+---
 
-***
+## 7. Time-Series Databases
 
-#### 6. **Graph Databases**
+Optimized for ingesting, storing, and querying timestamped data over time, such as IoT sensor readings, DevOps metrics, and application telemetry.
 
-A **Graph database** is designed to store and query data about relationships. In graph databases, data is represented as nodes (entities) and edges (relationships), making them ideal for use cases like social networks, recommendation engines, fraud detection, and network analysis.
+* **Amazon Timestream**: Managed time-series database service for IoT and operational analytics (InfluxDB and LiveAnalytics engines).
 
-**AWS Examples:**
+---
 
-* **Amazon Neptune**
+## 8. Ledger Databases
 
-***
+Maintain an immutable, cryptographically verifiable history of all data changes for audit trails, financial records, and supply chains.
 
-#### 7. **Time-Series Databases**
-
-A **Time-Series Database** (TSDB) is optimized for storing, querying, and analyzing data that is collected over time. It stores data with a timestamp and is used to track changes in systems or metrics over time. Time-series databases are commonly used in applications like IoT data, monitoring, logging, and metrics collection.
-
-**AWS Examples:**
-
-* **Amazon Timestream**
-
-***
-
-#### 8. **Ledger Databases**
-
-A **Ledger Database** is designed to store a complete, immutable history of all transactions. It ensures that the data cannot be changed after being written, which is useful for applications that require an audit trail, such as financial transactions or supply chain management.
-
-**AWS Examples:**
-
-* **Amazon QLDB (Quantum Ledger Database)**
+* **Amazon QLDB (Quantum Ledger Database)**: Managed ledger database service (*note: reached end of support in July 2025; AWS recommends Amazon Aurora PostgreSQL with audit extensions for new workloads*).

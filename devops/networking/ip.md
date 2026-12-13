@@ -1,92 +1,62 @@
-# IP
+# IP Addressing & Subnetting
+
+## Address Types
 
 1. **MAC Address**:
-   * **Length**: 48 bits (6 bytes)
-   * **Format**: Usually written as 6 hexadecimal pairs separated by colons (e.g., `00:1A:2B:3C:4D:5E`). The first 3 bytes **(24 bits)** represent the manufacturer of the card, and the last 3 bytes (24 bits) identify the particular card from that manufacturer.
-   * **Purpose**: MAC addresses are unique identifiers assigned to network interfaces for communication at the **Data Link Layer (Layer 2)** of the OSI model.
+   * **Length**: 48 bits (6 bytes), written as 6 hex pairs (e.g., `00:1A:2B:3C:4D:5E`). The first 24 bits (OUI) identify the vendor; the last 24 bits identify the network interface.
+   * **Purpose**: Hardware identifier for communication at the **Data Link Layer (Layer 2)**.
 2. **IPv4 Address**:
-   * **Length**: 32 bits (4 bytes)
-   * **Format**: Written as four decimal numbers (octets) separated by dots (e.g., `192.168.1.1`).
-   * **Purpose**: IPv4 is the most commonly used IP addressing scheme for devices on a network. The 32-bit address allows for approximately **4.3 billion** unique IP addresses.
+   * **Length**: 32 bits (4 bytes), written as four decimal octets (e.g., `192.168.1.1`).
+   * **Purpose**: Logical Layer 3 address (~4.3 billion total addresses).
 3. **IPv6 Address**:
-   * **Length**: 128 bits (16 bytes)
-   * **Format**: Written as eight 16-bit hexadecimal blocks separated by colons (e.g., `2001:0db8:85a3:0000:0000:8a2e:0370:7334`).
-   * **Purpose**: IPv6 was designed to replace IPv4 and provide a vastly larger address space (approximately **340 undecillion** addresses).
+   * **Length**: 128 bits (16 bytes), written as eight 16-bit hex blocks (e.g., `2001:0db8:85a3:0000:0000:8a2e:0370:7334`).
+   * **Purpose**: Successor to IPv4 providing a vastly larger address space (~3.4 × 10³⁸ addresses).
 
-***
+## CIDR & Private IPv4 Ranges
 
-**CIDR (Classless Inter-Domain Routing) and Private IPv4 Addresses**
+**CIDR (Classless Inter-Domain Routing)** replaces fixed address classes by specifying the network prefix length directly (e.g., `/24`).
 
-CIDR allows IP addresses to be allocated more flexibly by specifying the network prefix and the number of bits used for the network part of the address.
+**Private IPv4 Ranges (RFC 1918):**
+* `10.0.0.0/8` — 16,777,216 addresses
+* `172.16.0.0/12` — 1,048,576 addresses
+* `192.168.0.0/16` — 65,536 addresses
 
-1. **Private IPv4 Address Ranges**:
-   * **10.0.0.0/8**: Class A private address (Supports up to 16,777,216 addresses)
-   * **172.16.0.0/12**: Class B private address (Supports up to 1,048,576 addresses)
-   * **192.168.0.0/16**: Class C private address (Supports up to 65,536 addresses)
-2. **IPv4 Classes**:
-   * **Class A**:
-     * **Range**: `0.0.0.0 to 127.255.255.255`
-     * **Number of Networks**: 128 networks (since the first bit is `0`)
-     * **Number of Hosts per Network**: 16,777,214 hosts (32-bit total, minus the network and broadcast addresses)
-   * **Class B**:
-     * **Range**: `128.0.0.0 to 191.255.255.255`
-     * **Number of Networks**: 16,384 networks (since the first two bits are `10`)
-     * **Number of Hosts per Network**: 65,534 hosts
-   * **Class C**:
-     * **Range**: `192.0.0.0 to 223.255.255.255`
-     * **Number of Networks**: 2,097,152 networks (since the first three bits are `110`)
-     * **Number of Hosts per Network**: 254 hosts
+**Legacy IPv4 Classes:**
 
-***
+| Class | Address Range | Leading Bits | Networks | Usable Hosts / Network |
+| --- | --- | --- | --- | --- |
+| **A** | `0.0.0.0` – `127.255.255.255` | `0` | 128 | 16,777,214 |
+| **B** | `128.0.0.0` – `191.255.255.255` | `10` | 16,384 | 65,534 |
+| **C** | `192.0.0.0` – `223.255.255.255` | `110` | 2,097,152 | 254 |
 
-#### **IPv6 Example Breakdown**
+## IPv6 Address Breakdown
 
-Example IPv6 address:\
-`2001:0db8:85a3:0000:0000:8a2e:0370:7334/64`
+Example: `2001:0db8:85a3:0000:0000:8a2e:0370:7334/64`
 
-* **Routing Prefix (Global Routing Prefix)**:
-  * **`2001:0db8:85a3`**
-  * This represents the global routing prefix. It is used by routers to route traffic to the right destination network. Typically assigned by the Internet registry.
-* **Subnet ID**:
-  * **`0000:0000`**
-  * This is the subnet identifier. It allows for the further subdivision of the network. In this case, it's not used yet, but it could be used for creating subnets within the `2001:0db8:85a3` block.
-* **Interface Identifier**:
-  * **`8a2e:0370:7334`**
-  * This represents the identifier for a specific interface (device) on the network. It is similar to a MAC address in IPv6, used to uniquely identify devices within a subnet.
-* **Prefix `/64`**:
-  * This indicates that the first **64 bits** are used for the network portion, and the remaining **64 bits** are used for host addresses.
+* **Global Routing Prefix (48 bits)**: `2001:0db8:85a3` — assigned by an internet registry/ISP for routing.
+* **Subnet ID (16 bits)**: `0000` — used to subdivide networks within the site.
+* **Interface Identifier (64 bits)**: `0000:8a2e:0370:7334` — uniquely identifies a host interface on the subnet.
+* **Prefix `/64`**: First 64 bits are the network portion (`48 + 16`); remaining 64 bits are the host/interface portion.
 
-***
+## Subnetting Calculations
 
-#### **Subnetworking: Calculations for Network Information**
+Example for `192.168.1.0/24`:
 
-Given the **IP address**, **CIDR prefix**, and **subnet mask**, here’s how you can calculate:
+| Field | Value |
+| --- | --- |
+| **IP / CIDR** | `192.168.1.0/24` |
+| **Subnet Mask** | `255.255.255.0` |
+| **Network ID** | `192.168.1.0` |
+| **First Usable Host** | `192.168.1.1` |
+| **Last Usable Host** | `192.168.1.254` |
+| **Broadcast Address** | `192.168.1.255` |
+| **Next Network** | `192.168.2.0` |
+| **Total / Usable Addresses** | 256 total / 254 usable |
 
-1. **Network ID**: The network portion of the IP address (determined by the subnet mask).
-2. **CIDR/Mask**: Represents the length of the network prefix (`/24` for example), and the subnet mask.
-3. **Next Network**: The next available network (increment by 1 in the subnet portion).
-4. **Broadcast IP**: The address used to broadcast to all hosts in the subnet.
-5. **First Host IP**: The first usable IP address in the range.
-6. **Last Host IP**: The last usable IP address in the range.
-7. **Number of Addresses**: Total number of usable addresses in the subnet.
-
-| **Network Information** | **Value**                             |
-| ----------------------- | ------------------------------------- |
-| **IP Address**          | 192.168.1.0                           |
-| **CIDR/Mask**           | /24 or 255.255.255.0                  |
-| **Network ID**          | 192.168.1.0                           |
-| **Next Network**        | 192.168.2.0                           |
-| **Broadcast IP**        | 192.168.1.255                         |
-| **First Host IP**       | 192.168.1.1                           |
-| **Last Host IP**        | 192.168.1.254                         |
-| **Number of Addresses** | 256 (including network and broadcast) |
-| **Usable IP Range**     | 192.168.1.1 to 192.168.1.254          |
-
-**Steps to Calculate:**
-
-1. **Network ID**: The network address is the starting point, determined by applying the subnet mask to the IP address. For `192.168.1.0/24`, the network ID is `192.168.1.0`. AND operation
-2. **Next Network**: Add `1` to the last octet of the network address to get the next network address. Here, the next network is `192.168.2.0`.
-3. **Broadcast IP**: The broadcast address is obtained by setting all host bits to `1`. For `/24`, the broadcast address is `192.168.1.255`.
-4. **First Host IP**: The first usable address is the network ID + 1, i.e., `192.168.1.1`.
-5. **Last Host IP**: The last usable address is the broadcast address - 1, i.e., `192.168.1.254`.
-6. **Number of Addresses**: The total number of addresses in a `/24` subnet is `256` (from `0` to `255`), but **254** are usable for hosts. Broadcast and network id excluded, that why it's 254.
+**Calculation Steps:**
+1. **Network ID**: Bitwise `AND` of the IP address and subnet mask (`192.168.1.0`).
+2. **Broadcast IP**: Set all host bits to `1` (`192.168.1.255`).
+3. **Next Network**: `Broadcast IP + 1` (or increment the last network bit: `192.168.2.0`).
+4. **First Usable Host**: `Network ID + 1` (`192.168.1.1`).
+5. **Last Usable Host**: `Broadcast IP - 1` (`192.168.1.254`).
+6. **Usable Host Count**: $2^{h} - 2$ (where $h$ is the number of host bits; excludes network and broadcast addresses). For `/24`: $2^8 - 2 = 254$.

@@ -1,116 +1,75 @@
 # AMI
 
-#### Amazon Linux
+## Amazon Linux
 
-Based off CentOS and Fedora which in turn is based off RHEL.
+AWS-maintained Linux distributions (derived from Fedora/RHEL ecosystems) with direct AWS support.
 
-* AL1 end of life Dec 2023
-* AL2 :&#x20;
-  * CentOS7.&#x20;
-  * Limited packages.&#x20;
-  * YUM.&#x20;
-  * Python2.7
-  * SELinux disabled by default
-  * OpenSSL 1.0.2
-  * gp2 volumes by default
-  * Cronie by default to have crontab
-  * OpenJDK
-* AL2023:&#x20;
-  * Thousands of packages.&#x20;
-  * CentOS9
-  * DNF.&#x20;
-  * Python 3
-  * SELinux enabled by default
-  * OpenSSL 3
-  * gp3 volumes by default
-  * Cronie not installed by default
-  * Amazon Corretto : Java runtime
-
-
-
-Some services needs this OS and AWS often has direct support for it. Better tech support.
-
-YUM is the package manager in older versions. 2023 is **DNF**
-
-**Amazon Linux Extras** is a feature of AL2 that provides a way for users to install additional software packages that are not included in the default AL2 distribution. Not available for AL2023. It's only for AL2 . **Extra Package for Enterprise Linux (EPEL)**  more generic from Fedora.
+- **Amazon Linux 1 (AL1)**: End of life (Dec 2023).
+- **Amazon Linux 2 (AL2)**:
+  - Based on CentOS 7 / RHEL 7
+  - `yum` package manager + **Amazon Linux Extras** (for newer packages not in base AL2; not available on AL2023; EPEL is the generic Fedora equivalent)
+  - Python 2.7, OpenSSL 1.0.2, OpenJDK, SELinux disabled by default, `gp2` default root volume, `cronie` pre-installed
+- **Amazon Linux 2023 (AL2023)**:
+  - Derived from Fedora
+  - `dnf` package manager with thousands of curated packages
+  - Python 3, OpenSSL 3, **Amazon Corretto** (Java), SELinux enabled by default, `gp3` default root volume, `cronie` not installed by default
 
 ```bash
+# Amazon Linux 2 Extras example
 amazon-linux-extras list
-sudo amazon-linux-extras redis6
+sudo amazon-linux-extras enable redis6
 sudo yum install redis
 ```
 
-#### Amazon Machine Image (AMI)
+## Amazon Machine Image (AMI)
 
-An **AMI (Amazon Machine Image)** is a pre-configured template that contains an operating system, application server, and software applications for your EC2 instance. It's essentially a blueprint for launching EC2 instances.
+An **AMI** is a pre-configured blueprint containing an OS, application server, and software for launching EC2 instances.
 
-You can turn your EC2 instances into AMIs so you can create copies of your servers.
+An AMI includes:
 
-It holds the following info;
+- A template for the root volume (EBS snapshot or instance store template)
+- **Launch permissions** controlling which AWS accounts can launch instances from it
+- A **block device mapping** specifying volumes to attach at launch
 
-* A template for the root volume for instance (EBS Snapshot or Instance Store template)
-* Launch Permissions that control which AWS account can use the AMI to launch instances
-* A block device mapping that specific the volumes to attach to the instance when it's launched.
-
-> AMIs are Region Specific.
->
-> You can use them to incremental changes.
-
-AMIs are used with **Launch Configurations** or **Launch Templates(newer)** to manage AMI versions.
+> **Info:** AMIs are **Region-specific**. Use **Launch Templates** (modern) or Launch Configurations *(legacy)* to manage AMI versions.
 
 **Types of AMIs:**
 
-1. **Public AMIs**: Pre-configured and publicly available to use. AWS and the community provide these.
-2. **Private AMIs**: Custom AMIs created and shared only within your AWS account or organization.
-3. **Marketplace AMIs**: Pre-configured and tested AMIs provided by third-party vendors. Often with paid licenses.
+1. **Public AMIs**: Provided by AWS or the community.
+2. **Private AMIs**: Custom AMIs created and shared within your account or organization.
+3. **AWS Marketplace AMIs**: Vendor-provided images, often with paid software licenses.
 
-Can be selected based on;
+**Selection criteria:** Region, OS, architecture (`x86_64` / `arm64`), launch permissions, root device type (EBS vs. Instance Store), and **Elastic Network Adapter (ENA)** support (up to 100+ Gbps on Nitro instances).
 
-* Region
-* OS
-* Architecture
-* Launch permissions
-* Root device volume : EBS or Instance store
-* Elastic Network Adapter (ENA) : enabled means up to 100 GBps. All Nitro uses this.
+## [AMI Boot Modes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)
 
-#### [AMI Boot Modes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)
+- **Legacy BIOS**: Traditional firmware initialization; no Secure Boot.
+- **UEFI**: Supports Secure Boot, faster boot, drives larger than 2 TiB, and preboot networking.
+- **UEFI Preferred**: Uses UEFI if supported by the instance type, otherwise falls back to Legacy BIOS.
 
-* Legacy BIOS : like your own computer. No secure boot. It initializes hardware during the boot-up process.
-* UEFI Preferred
-* Unified Extensible Firmware Interface (**UEFI**)
-  * Supports secure boot
-  * Faster startup
-  * Support drives larger than 2 TB
-  * Preboot with GUI and some network capabilities
+## Root Device Type
 
-#### **Root Device Type**
+1. **EBS-backed**: Persistent storage independent of the instance lifecycle.
+2. **Instance Store-backed**: Ephemeral local storage; does not survive stop, hibernate, or terminate. See [Instance Store Lifetime](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html).
 
-1. EBS-backed Instances : The storage is independent of the instance
-2. Instance Store-backed Instances : It won't survive stop, hibernate, terminate
+## AMI Launch Permissions
 
-[https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html)
+| Launch Permission | Description |
+| --- | --- |
+| **Public** | Owner grants launch permissions to all AWS accounts |
+| **Explicit** | Owner grants launch permissions to specific AWS accounts, organizations, or OUs |
+| **Implicit *(default)*** | Owner implicitly has launch permissions for their own AMI |
 
-#### **AMI Launch Permissions**
+> **Info:** Sharing AMIs containing **paid Marketplace software** or **encrypted EBS volumes** has additional restrictions (e.g., KMS key sharing is required for encrypted snapshots).
 
-You can control **who is allowed to launch instances** from a particular AMI using **launch permissions**.
+## Creating, Copying, and Storing AMIs
 
-<table><thead><tr><th width="173">Launch permission</th><th>Description</th></tr></thead><tbody><tr><td>public</td><td>The owner grants launch permissions to all AWS accounts.</td></tr><tr><td>explicit</td><td>The owner grants launch permissions to specific AWS accounts, organizations, or organizational units (OUs).</td></tr><tr><td>implicit (<strong>default</strong>)</td><td>The owner has implicit launch permissions for an AMI.</td></tr></tbody></table>
+You can create an AMI from a **running** or **stopped** EC2 instance.
 
-> ⚠️ Note: Sharing an AMI that includes **paid software or encrypted volumes** has restrictions.
+### Copying Across Regions
 
-### **AMI Creating, Copying and Storing & Restoring**
-
-You can create an AMI from an existing EC2 instance **either running** or **stopped.**
-
-#### **AMI Regions and Copying Across Regions**
-
-* AMIs are **region-specific**. You cannot use an AMI from one region in another directly. **Only way is copy**
-* You can encrypt a non-encrypted AMI during copy.
-* To use the same AMI in another region, you must **copy the AMI**:
-  * AWS will automatically copy the associated EBS snapshots to the destination region.
-  * This is useful for global deployments or backups.
-
-&#x20;**Copy AMI CLI Example**:
+- AMIs are Region-specific; to use an AMI in another Region, **copy** it (AWS automatically copies backing EBS snapshots).
+- You can encrypt an unencrypted AMI during the copy process and configure separate launch permissions on the copy.
 
 ```bash
 aws ec2 copy-image \
@@ -120,27 +79,23 @@ aws ec2 copy-image \
   --name "Copied-AMI"
 ```
 
-You can also **modify the launch permissions** of the copied AMI separately from the original.
+### Storing & Restoring via S3
 
-#### Storing & restoring
+You can store an AMI in an **S3 bucket** and restore it later—useful for moving AMIs across [AWS partitions](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitions.html) (Standard, AWS China, AWS GovCloud), cheaper long-term archival, disaster recovery, lifecycle management, and compliance auditing.
 
-You can store an AMI in a S3 bucket and restore it. You may want to use this to copy another [partition ](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/partitions.html)(AWS China, AWS GovCloud (US), AWS)
+## Deprecate, Disable, and Deregister
 
-Why to use this over copy?
+- **Deregister**: Permanently removes the AMI so no new instances can be launched from it. **Does not delete the underlying EBS snapshots.**
+- **Deprecate**: Marks a date after which the AMI is hidden from standard searches (existing permissions still work until deregistered).
+- **Disable**: Temporarily prevents launching new instances from the AMI; can be re-enabled later.
 
-* Cheaper long-term storage
-* Disaster Recovery
-* Lifecycle Management of AMIs
-* Auditing and Compliance
+## Virtualization Types
 
-### Deprecate, Disable and Deregister
-
-**Deregister** is when you're done using an AMI and you don't want to allow any new instances to be launched with the AMI. **Does not delete snapshots**
-
-**Deprecating** an AMI allows you to mark a date when it will not be allowed to use.
-
-**Disabling** an AMI prevents the AMI from being used. It can be reenabled at later point.
-
-### Virtualization types
-
-<table data-header-hidden><thead><tr><th width="131"></th><th></th><th></th></tr></thead><tbody><tr><td>Category</td><td><strong>Hardware Virtual Machine (HVM)</strong></td><td><strong>Paravirtualization (PV)</strong></td></tr><tr><td><strong>Virtualization</strong></td><td>Full virtualization with hardware assistance.</td><td>Software-assisted virtualization requiring OS modification.</td></tr><tr><td><strong>Hardware Assisted</strong></td><td>Uses hardware-assist technology from the host system’s CPU.</td><td>Relies on a hypervisor to simulate hardware.</td></tr><tr><td><strong>Performance</strong></td><td>Potentially higher, especially for applications needing direct access to hardware.</td><td>Initially had better performance for some workloads due to lower overhead, but has been surpassed by HVM advancements.</td></tr><tr><td><strong>OS Support</strong></td><td>Broader, can run unmodified operating systems. Any OS that can run on physical hardware can run on HVM.</td><td>Limited to OSes modified for paravirtualization. Cannot run unmodified OSes.</td></tr><tr><td><strong>Boot Method</strong></td><td>Can boot from an EBS volume or an instance store.</td><td>Can only boot from an instance store.</td></tr><tr><td><strong>Usage</strong></td><td>Recommended for modern operating systems and applications requiring specific hardware features.</td><td>Historically used for certain workloads and older instance types; less common for new deployments.</td></tr></tbody></table>
+| Category | Hardware Virtual Machine (HVM) | Paravirtualization (PV) *(Legacy)* |
+| --- | --- | --- |
+| **Virtualization** | Full hardware-assisted virtualization | Software-assisted virtualization requiring OS modifications |
+| **Hardware Support** | Uses CPU virtualization extensions directly | Relies on hypervisor calls to simulate hardware |
+| **Performance** | Higher; direct access to enhanced networking and GPU/NVMe hardware | Surpassed by HVM |
+| **OS Support** | Runs unmodified operating systems | Requires paravirtualized kernels |
+| **Boot Method** | EBS volume or instance store | EBS volume or instance store |
+| **Usage** | **Recommended** and required for all modern/Nitro instance types | Legacy/previous-generation instances only |

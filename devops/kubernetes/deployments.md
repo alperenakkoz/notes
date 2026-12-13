@@ -1,52 +1,47 @@
 # Deployments
 
-[Deployments | Kubernetes](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+Source: [Kubernetes Docs — Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
 
-A Deployment manages a set of Pods _to run an application workload_, usually one that doesn’t maintain state.
+A **Deployment** provides *declarative updates* for [Pods](https://kubernetes.io/docs/concepts/workloads/pods/) and [ReplicaSets](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/), typically for stateless application workloads.
 
-A _Deployment_ provides _declarative updates_ for [Pods](https://kubernetes.io/docs/concepts/workloads/pods/) and [ReplicaSets](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/).
+You declare a *desired state* in a Deployment, and the Deployment [controller](https://kubernetes.io/docs/concepts/architecture/controller/) transitions the actual state to the desired state at a controlled rate.
 
-You describe a _desired state_ in a Deployment, and the Deployment [Controller](https://kubernetes.io/docs/concepts/architecture/controller/) changes the actual state to the desired state at a controlled rate. You can define Deployments to create new ReplicaSets, or to remove existing Deployments and adopt all their resources with new Deployments.
+> **Info:** Deployments use `apiVersion: apps/v1` (unlike Pods, which use `v1`) and support rollout strategies via `.spec.strategy`.
 
-#### Use Case <a href="#c113" id="c113"></a>
+## Common Use Cases
 
-* [Create a Deployment to rollout a ReplicaSet](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#creating-a-deployment).
-* [Declare the new state of the Pods](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#updating-a-deployment)
-* [Rollback to an earlier Deployment revision](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-a-deployment)
-* [Scale up the Deployment to facilitate more load](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#scaling-a-deployment).
-* [Clean up older ReplicaSets](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#clean-up-policy) that you don’t need anymore.
+- [Create a Deployment to roll out a ReplicaSet](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#creating-a-deployment)
+- [Declare a new state for Pods (rolling updates)](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#updating-a-deployment)
+- [Roll back to an earlier Deployment revision](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-a-deployment)
+- [Scale up a Deployment to handle more load](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#scaling-a-deployment)
+- [Clean up older ReplicaSets](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#clean-up-policy)
 
-#### Imperative mode <a href="#ab35" id="ab35"></a>
+## Imperative Commands
 
 ```bash
-# create a Deployment
-kubectl create deployment nameofDeployment --image=nginx --replicas=2
-kubectl create deployment deploymentName --image=nginx --replicas=4 --dry-run=client -o yaml > output.yaml
+# Create a Deployment
+kubectl create deployment my-deployment --image=nginx --replicas=2
+kubectl create deployment my-deployment --image=nginx --replicas=4 --dry-run=client -o yaml > output.yaml
 
 # Describe a Deployment
-kubectl describe deployment nameofDeployment
+kubectl describe deployment my-deployment
 
-# List all Deployments
+# List all Deployments across all namespaces
 kubectl get deployments -A
 
-# Set new Deployment image
-kubectl set image deployment/nameofDeployment nginx=nginx:1.16.1
+# Update container image
+kubectl set image deployment/my-deployment nginx=nginx:1.16.1
 
-# Scale Deployment
-kubectl scale deployment/nameofDeployment --replicas=10
+# Scale a Deployment
+kubectl scale deployment/my-deployment --replicas=10
 
-#Remove a Deployment
-kubectl delete deployment deploymentname
+# Remove a Deployment
+kubectl delete deployment my-deployment
 ```
 
-apiVersion is “apps/v1” unlike pod which was “v1” and has strategy.
+## [Rollout Strategy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy)
 
-#### [Strategy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy) <a href="#aa9a" id="aa9a"></a>
+`.spec.strategy.type` specifies how old Pods are replaced by new ones:
 
-`.spec.strategy` specifies the strategy used to replace old Pods by new ones. `.spec.strategy.type` can be "Recreate" or "RollingUpdate". "RollingUpdate" is the default value.
-
-**Recreate Deployment :** All existing Pods are killed before new ones are created.
-
-**Rolling Update Deployment** : The Deployment updates Pods in a rolling update fashion. You can specify `maxUnavailable` and `maxSurge` to control the rolling update process.
-
-<br>
+- **`RollingUpdate`** *(default)*: Incrementally replaces Pods. Controlled with `maxUnavailable` and `maxSurge`.
+- **`Recreate`**: Terminates all existing Pods before creating new ones.

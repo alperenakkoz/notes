@@ -4,128 +4,105 @@ description: Identity and Access Management
 
 # AWS IAM
 
-AWS Identity and Access Management (IAM) is a service that helps you securely control access to AWS resources. It enables you to create and manage **users, groups, roles, and permissions** to define who can access your resources and what actions they can perform. With IAM, you can manage both human and programmatic access to your AWS environment, ensuring that only authorized users and services have the necessary permissions to interact with your resources.
+**AWS Identity and Access Management (IAM)** securely controls access to AWS resources by managing **users, groups, roles, and policies**. It follows the principle of **least privilege**, supports **multi-factor authentication (MFA)**, and enables temporary role assumption for both human and programmatic access.
 
-It follows the principle of **least privilege**. By defining clear access controls, IAM minimizes the risk of unauthorized access, data breaches, and operational mistakes. It also supports multi-factor authentication (MFA) and role assumption for added security, making it an essential tool for both small and large-scale AWS environments.
+See [IAM Entity Quotas](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities) for service limits.
 
 ## IAM Identities
 
-#### **1- IAM User**
+### 1. IAM User
 
-> IAM [best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) recommend that you require human users to use federation with an identity provider to access AWS using temporary credentials instead of using IAM users with long-term credentials. We recommend that you only use IAM users for [specific use cases](https://docs.aws.amazon.com/IAM/latest/UserGuide/gs-identities-iam-users.html) not supported by federated users.
+> **Info:** [IAM best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) recommend using identity federation with temporary credentials for human users instead of IAM users with long-term credentials. Only use IAM users for [specific use cases](https://docs.aws.amazon.com/IAM/latest/UserGuide/gs-identities-iam-users.html) not supported by federation.
 
-An _IAM user_ is an entity that you create in your AWS account. The IAM user represents the human user or workload who uses the IAM user to interact with AWS resources. An IAM user consists of a name and [credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users.html#id_users_creds).
+An **IAM user** is an entity created in an AWS account representing a human user or workload, consisting of a name and [credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users.html#id_users_creds).
 
-#### **2- IAM Group**
+### 2. IAM User Group
 
-An IAM user group is a collection of IAM users. User groups let you specify permissions for multiple users, which can make it easier to manage the permissions for those users.&#x20;
+A collection of IAM users that simplifies permission management by attaching identity-based policies to the group.
 
-You can attach an identity-based policy to a user group so that all of the users in the user group receive the policy's permissions. You cannot identify a user group as a `Principal` in a policy (such as a resource-based policy) because groups relate to permissions, not authentication, and principals are authenticated IAM entities.
+- A group **cannot** be specified as a `Principal` in a resource-based policy because groups are for permissions, not authentication.
 
-#### **3- IAM Role**
+### 3. IAM Role
 
-An IAM role is similar to an IAM user, in that it is an AWS identity with permission policies that determine what the identity can and cannot do in AWS. However, instead of being uniquely associated with one person, a role is intended to be assumable by anyone who needs it. Also, a role does not have standard long-term credentials such as a password or access keys associated with it. Instead, when you assume a role, it provides you with temporary security credentials for your role session.
+An identity with permission policies that is **assumable** by trusted users, applications, or AWS services. Roles do not have long-term credentials (passwords or access keys); assuming a role issues **temporary security credentials** via AWS STS.
 
-You can use roles to delegate access to users, applications, or services that don't normally have access to your AWS resources.&#x20;
+## [IAM Access Analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html)
 
-***
+Identifies and helps review resources shared with external entities so you can detect unintended public or cross-account access.
 
-[https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities)
+## IAM Policies
 
-IAM quotas
+An **IAM Policy** is a **JSON** document defining what actions are allowed or denied on which resources. **Explicit deny always overrides explicit allow.**
 
-***
+- **Managed Policies**: Standalone, reusable policies maintained by AWS (**AWS Managed**) or by you (**Customer Managed**).
+- **Inline Policies**: Embedded directly into a single user, group, or role; deleted when that entity is deleted.
 
-#### [**IAM Access Analyzer**](https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html)
+### Identity-Based Policies
 
-**IAM Access Analyzer** helps you identify and review resources that are shared with external entities, ensuring that your AWS resources are not inadvertently exposed to unauthorized access.&#x20;
+Attached to an IAM user, group, or role to define what that identity can do. Can be [managed or inline](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html).
 
-***
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*"
+    }
+  ]
+}
+```
 
-**AWS IAM Policy**
+### Resource-Based Policies
 
-An **IAM Policy** is a document that defines permissions in AWS. Policies are written in **JSON** and specify what actions are allowed or denied on which resources. Policies are used to grant access to AWS resources for users, groups, roles, or services. Explicit deny > explicit allow
+Attached directly to a resource (e.g., S3 buckets, SQS queues, VPC endpoints, KMS keys, DynamoDB tables). Always **inline** and must include a [`Principal`](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html) element. See [AWS services that work with IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-services-that-work-with-iam.html).
 
-* **Managed Policies** are standalone IAM policies that are created and maintained either by AWS (AWS Managed Policies) or by you (Customer Managed Policies). These policies are reusable and can be attached to multiple IAM users, groups, or roles.
-* **Inline Policies** are policies that are embedded directly within a specific IAM user, group, or role. They are not reusable, and they are deleted if the entity they are attached to is deleted.
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::123456789012:user/example-user"
+      },
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*"
+    }
+  ]
+}
+```
 
-#### **Identity-Based Policies**
+### Service Control Policies (SCPs)
 
-Identity-based policies are attached to an IAM user, group, or role. These policies let you specify what that identity can do (its permissions). Identity-based policies can be [managed or inline](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html).
+Organization-level guardrails that define the **maximum available permissions for IAM users and roles** in member accounts. [Effective permissions](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html#scp-effects-on-permissions) are the intersection of SCPs, RCPs, and identity/resource-based policies.
 
-* ```json
-  {
-    "Version": "2012-10-17",
-    "Statement": [
-      {
-        "Effect": "Allow",
-        "Action": "s3:GetObject",
-        "Resource": "arn:aws:s3:::example-bucket/*"
-      }
-    ]
-  }
-  ```
+> **Info:** SCPs do **not** affect the management account—only member accounts (including delegated administrator accounts).
 
-#### **Resource-Based Policies**
+### [Resource Control Policies (RCPs)](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html)
 
-Resource-based policies are attached to a resource. For example, you can attach resource-based policies to Amazon S3 buckets, Amazon SQS queues, VPC endpoints, AWS Key Management Service encryption keys, and Amazon DynamoDB tables and streams. For a list of services that support resource-based policies, see [AWS services that work with IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-services-that-work-with-iam.html).
+Organization-level policies that define the **maximum available permissions for resources** in member accounts (useful for restricting external principals).
 
-With resource-based policies, you can specify who has access to the resource and what actions they can perform on it. Resource-based policies are **inline only**, not managed.
+> **Info:** Like SCPs, RCPs apply only to member accounts, not the management account.
 
-You must use the `Principal` element in [resource-based policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html).
+### Permissions Boundaries
 
-[https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html)
+An advanced IAM feature that sets the **maximum permissions** an IAM user or role can have, regardless of other identity-based policies attached to them.
 
-* ```json
-  {
-    "Version": "2012-10-17",
-    "Statement": [
-      {
-        "Effect": "Allow",
-        "Principal": {
-          "AWS": "arn:aws:iam::123456789012:user/example-user"
-        },
-        "Action": "s3:GetObject",
-        "Resource": "arn:aws:s3:::example-bucket/*"
-      }
-    ]
-  }
+### Session Policies
 
-  ```
+Temporary policies passed when assuming a role via **AWS STS** to further narrow the permissions of that specific session.
 
-#### **SCP (Service Control Policies)**
+## Role Assumption & Passing
 
-Service control policies (SCPs) are a type of organization policy that you can use to manage permissions in your organization. SCPs offer central control over the **maximum available permissions** **for the IAM users and IAM roles** in your organization.&#x20;
+### Role Assumption
 
-The [effective permissions](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html#scp-effects-on-permissions) are the logical intersection between what is allowed by the SCP and [resource control policies (RCPs)](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html) and what is allowed by the identity-based and resource-based policies.
+Taking on a role's permissions temporarily by calling `sts:AssumeRole`. If authorized by the role's **trust policy**, STS returns temporary credentials.
 
-> SCPs don't affect users or roles in the management account. They affect only the member accounts in your organization. This also means that SCPs apply to member accounts that are designated as delegated administrators.
+### Trust Policy
 
-#### [**RCP** ](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html)**(Resource Control Policies)**&#x20;
-
-Use an RCP when you need to restrict IAM principals that are external to your organization accounts making requests to access resources within your organization’s member accounts. RCPs offer central control over the **maximum available permissions for resources** in your organization.
-
-> RCPs don't affect resources in the management account. They only affect resources in the member accounts within your organization. This also means that RCPs apply to member accounts that are designated as delegated administrators.
-
-#### **Permission Boundaries**
-
-A **Permission Boundary** is an advanced feature in IAM that sets the maximum permissions a user or role can have, even if they are granted more permissions via other policies. Permission boundaries help restrict the permissions a user or role can inherit, regardless of other policies attached to them.
-
-#### **Session Policies**
-
-**Session Policies** are temporary policies that you can attach when assuming a role. They allow you to further restrict the permissions granted to the temporary credentials issued by **STS** (Security Token Service).
-
-***
-
-#### **Role Assuming**
-
-**Role Assuming** is the act of taking on a **role's permissions** for a temporary period. IAM roles are typically assumed by AWS services (like EC2 or Lambda), IAM users, or users from other AWS accounts.
-
-* **How It Works**: The user, service, or account requests to assume a role by calling the `sts:AssumeRole` API. If the request is authorized (via a **trust policy**), temporary credentials are provided that allow access to the resources defined by the role's permissions.
-
-#### **Trust Policy**
-
-A **Trust Policy** is a special type of policy that defines **who can assume** a particular IAM role. It is attached to the role itself and determines the **trusted entities** (e.g., users, services, or other AWS accounts) that are allowed to assume the role.
+A resource-based policy attached to an IAM role that defines **who (trusted entities)** can assume the role.
 
 ```json
 {
@@ -142,43 +119,29 @@ A **Trust Policy** is a special type of policy that defines **who can assume** a
 }
 ```
 
-#### **Role Passing**
+### [Role Passing (`iam:PassRole`)](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)
 
-**Role Passing** is the process by which an IAM role is **passed** to a service like **EC2**, **Lambda**, or **ECS** so that the service can assume the role and access resources on behalf of the entity (e.g., a user, service, or application).
-
-[https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)
+Allows a user or principal to pass an IAM role to an AWS service (such as EC2, Lambda, or ECS) so the service can assume it.
 
 ```json
 {
-    "Version":"2012-10-17",		 	 	 
-    "Statement": [
-        {
-            "Effect": "Allow",
-            "Action": [
-                "iam:GetRole",
-                "iam:PassRole"
-            ],
-            "Resource": "arn:aws:iam::111122223333:role/EC2-roles-for-XYZ-*"
-        }
-    ]
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole",
+        "iam:PassRole"
+      ],
+      "Resource": "arn:aws:iam::111122223333:role/EC2-roles-for-XYZ-*"
+    }
+  ]
 }
 ```
 
-#### **AWS Directory Service**
+## Related Services & Concepts
 
-**AWS Directory Service** is a managed service that allows you to connect your AWS resources to a **Microsoft Active Directory** (AD) or **Simple AD** (a low-cost, self-managed directory). It provides **identity and access management** capabilities for applications running on AWS.
-
-* **Use Case**: AWS Directory Service is often used for **Single Sign-On (SSO)**, managing users and computers, and integrating on-premises **Active Directory** with AWS.
-
-#### **Identity Federation**
-
-**Identity Federation** allows you to use existing identities from an **external identity provider** (such as **Active Directory**, **Okta**, **Google**, or **Facebook**) to authenticate users and grant them temporary access to AWS resources.
-
-#### **Instance Profile**
-
-An **Instance Profile** is a container for an IAM role that is used by an **EC2 instance** to access AWS resources. When you launch an EC2 instance, you associate an instance profile with it, allowing the instance to assume a role and gain temporary credentials to access resources like **S3** or **DynamoDB**.
-
-#### **Amazon Cognito**
-
-**Amazon Cognito** is a service that provides **authentication**, **authorization**, and **user management** for web and mobile apps. It allows you to add user sign-up, sign-in, and access control to your applications easily, supporting both **federated identities** and **direct user authentication**.
-
+- **AWS Directory Service**: Managed directory options for connecting AWS resources to **Microsoft Active Directory** (AWS Managed Microsoft AD, AD Connector) or **Simple AD** (a low-cost, managed Samba-compatible directory). Commonly used for SSO and AD integration.
+- **Identity Federation**: Uses external identity providers (e.g., Active Directory, Okta, Google) to authenticate users and issue temporary AWS credentials.
+- **Instance Profile**: A container for an IAM role attached to an **EC2 instance**, enabling it to assume the role and obtain temporary credentials.
+- **Amazon Cognito**: Managed authentication, authorization, and user management for web and mobile apps, supporting both direct sign-up/sign-in and federated identities.

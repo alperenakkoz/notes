@@ -1,28 +1,25 @@
-# Amazon Elasticache
+# Amazon ElastiCache
 
-Amazon ElastiCache is a fully managed in-memory data store and cache service, provided by AWS. It’s designed to improve the performance of applications by offloading read-heavy workloads, reducing latency, and increasing throughput. ElastiCache supports two popular in-memory engines: **Redis** and **Memcached**.&#x20;
+**Amazon ElastiCache** is a fully managed, in-memory data store and caching service designed to offload read-heavy workloads, reduce latency, and increase throughput. ElastiCache supports **Valkey**, **Redis OSS**, and **Memcached**.
 
-1. **Fully Managed Service**
-2. **Scalable**
-3. **Improved Application Performance**
-4. **High Availability & Fault Tolerance**
-5. **Security**
-6. **Monitoring & Metrics**:
-   * AWS CloudWatch integration allows you to monitor various cache metrics such as hit ratio, cache eviction, and CPU usage.
+## Key Features
 
-***
+* **Fully Managed**: Automates hardware provisioning, patching, backups, and failure recovery.
+* **Scalable**: Supports horizontal and vertical scaling, as well as ElastiCache Serverless.
+* **High Availability**: Supports Multi-AZ deployments with automatic failover (Valkey/Redis OSS).
+* **Security**: Supports VPC isolation, encryption at rest, encryption in transit (TLS), and IAM/RBAC authentication.
+* **Monitoring**: Integrates with **Amazon CloudWatch** for metrics such as cache hit ratio, evictions, memory, and CPU utilization.
 
-#### **Redis vs Memcached** (Comparison Table):
+---
 
-| Feature                    | **Redis**                                                                                           | **Memcached**                                                            |
-| -------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **Data Structure Support** | Rich set of data types (strings, hashes, lists, sets, sorted sets, etc.)                            | Basic key-value pairs (strings only)                                     |
-| **Persistence**            | Yes, supports snapshots and append-only files (AOF)                                                 | No persistence (data is lost on restart)                                 |
-| **Replication**            | Yes, supports master-slave replication and automatic failover                                       | No native replication support                                            |
-| **Data Eviction**          | Supports LRU eviction (Least Recently Used)                                                         | Supports LRU eviction (Least Recently Used)                              |
-| **Performance**            | Typically lower latency for complex data types, but slightly higher memory usage                    | Extremely fast for simple key-value caching                              |
-| **Use Case**               | Ideal for caching complex data structures, session storage, real-time analytics, leaderboards, etc. | Ideal for simple caching scenarios where only key-value pairs are needed |
-| **Consistency**            | Offers eventual consistency with strong consistency in some cases                                   | Typically eventual consistency                                           |
-| **Cost**                   | Higher due to more features and persistence                                                         | Generally cheaper, especially for simple caching                         |
-| **Multi-AZ**               | Supported for replication and high availability                                                     | No native support for multi-AZ deployments                               |
+## Redis OSS vs. Memcached
 
+| Feature | **Redis OSS** (and Valkey) | **Memcached** |
+| --- | --- | --- |
+| **Data Structures** | Rich types (strings, hashes, lists, sets, sorted sets, streams, geospatial) | Simple key-value pairs (strings) |
+| **Persistence** | Yes (snapshots and append-only files) | No (data is lost on node restart) |
+| **Replication & Failover** | Primary-replica replication with Multi-AZ automatic failover | No native replication or Multi-AZ failover |
+| **Multithreading** | Single-threaded core (enhanced I/O threads in newer versions) | Multithreaded architecture |
+| **Data Eviction** | Multiple policies including LRU and LFU | LRU (Least Recently Used) |
+| **Consistency** | Strongly consistent on primary; eventually consistent on replicas | Eventually consistent |
+| **Best Use Cases** | Complex data structures, session stores, leaderboards, pub/sub, real-time analytics | Simple, lightweight, high-throughput key-value caching |

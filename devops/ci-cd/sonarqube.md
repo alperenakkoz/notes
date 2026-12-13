@@ -1,38 +1,35 @@
 # SonarQube
 
-SonarQube is an open-source platform for **continuous testing of code quality**. Static code analysis is performed by Sonar, which results in a detailed report of bugs, code smells, vulnerabilities, and code duplications.
+**SonarQube** is an open-source platform for **continuous inspection of code quality**. It performs static code analysis and tracks test coverage over time, producing reports on bugs, code smells, security vulnerabilities, and code duplication.
 
-> [Software build — Wikipedia](https://en.wikipedia.org/wiki/Software_build)\
-> Seven axes of code quality: comments, unit tests, duplication, complexity, coding rules, potential bugs and architecture & design
+> **Info:** Seven axes of code quality: comments, unit tests, duplication, complexity, coding rules, potential bugs, and architecture & design.
 
-[Technical debt — Wikipedia](https://en.wikipedia.org/wiki/Technical_debt)
+References:
+* [Wikipedia — Software build](https://en.wikipedia.org/wiki/Software_build)
+* [Wikipedia — Technical debt](https://en.wikipedia.org/wiki/Technical_debt)
 
-Benefits:
+## Benefits
 
-* Detects and alerts
-* Sustainability
-* Raise quality
-* Sharpen skills
-* Scalability
-* Continiuous code quality management
+* Early detection and alerting for bugs and vulnerabilities
+* Long-term codebase sustainability and reduced technical debt
+* Higher overall code quality and consistency
+* Continuous feedback that helps developers improve their skills
+* Scales across large teams and multiple repositories
 
-SonarQube analyses source code using static code analysis, code coverage, and unit tests over time.
+## Architecture Components
 
-The SonarQube platform consists of four components: analyzers, a server, plugins, and databases.
+The SonarQube platform consists of four main parts: **analyzers (SonarScanners)**, the **SonarQube server**, **plugins**, and a **database**.
 
-#### SonarScanners <a href="#b959" id="b959"></a>
+### SonarScanners
 
-One or more SonarScanners running on your Build / Continuous Integration servers to analyze projects
+Run on build or CI servers to analyze project source code and send analysis reports to the SonarQube server.
 
-#### SonarQube Database <a href="#id-2646" id="id-2646"></a>
+### SonarQube Database
 
-* configuration of the SonarQube instance (security, plugins, settings, etc.)
-* quality snapshots of projects, views, etc.
+Stores:
+* Instance configuration (security, plugins, quality gates, settings)
+* Historical quality snapshots of projects and views
 
-#### Docker Compose file <a href="#id-498c" id="id-498c"></a>
+## Docker Compose Example
 
-[docker-sonarqube/example-compose-files/sq-with-postgres/docker-compose.yml at master · SonarSource/docker-sonarqube](https://github.com/SonarSource/docker-sonarqube/blob/master/example-compose-files/sq-with-postgres/docker-compose.yml)
-
-
-
-<br>
+* [SonarSource/docker-sonarqube — PostgreSQL Docker Compose example](https://github.com/SonarSource/docker-sonarqube/blob/master/example-compose-files/sq-with-postgres/docker-compose.yml)

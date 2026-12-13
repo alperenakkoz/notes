@@ -1,107 +1,90 @@
-# Solving merge conflicts
+# Solving Merge Conflicts
 
-#### **1. Manual Conflict Resolution (Basic Strategy)**
+## 1. Manual Conflict Resolution
 
-When Git cannot merge files automatically, it marks the conflict and you'll see the following markers in the conflicted files:
+When Git cannot merge changes automatically, it inserts conflict markers into the affected files:
 
 ```git
 <<<<<<< HEAD
-Changes from the current branch (your branch)
+Changes from your current branch
 =======
 Changes from the branch you're merging
 >>>>>>> branch-name
 ```
 
-**Steps:**
+Steps:
+1. Open the conflicted file(s) and inspect the sections between `<<<<<<<`, `=======`, and `>>>>>>>`.
+2. Edit the file to keep the desired changes (or combine both) and remove all conflict markers.
+3. Stage the resolved file(s) with `git add <file>`.
+4. Complete the merge:
 
-1. Open the conflicting file(s).
-2. Review the code between `<<<<<<<`, `=======`, and `>>>>>>>`.
-3. Choose which changes to keep or combine both manually.
-4. Delete the conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`).
-5. Once you've resolved the conflict, stage the file with `git add`.
-6.  Commit the changes:
+   ```bash
+   git commit
+   ```
 
-    ```bash
-    git commit
-    ```
+## 2. Using `git mergetool`
 
-***
+Launch a configured graphical merge tool (e.g., KDiff3, Meld, VS Code, Beyond Compare) to resolve conflicts side by side:
 
-#### **2. Using `git mergetool` (Graphical Tool)**
+```bash
+git mergetool
+```
 
-You can use a graphical tool to assist with resolving conflicts. Git supports various merge tools (e.g., KDiff3, Meld, Beyond Compare).
+Once saved and closed, stage any remaining changes and commit.
 
-**Steps:**
+## 3. Accepting One Side of a Conflicted File
 
-1.  Launch the merge tool:
+To resolve a specific conflicted file by taking one side completely:
 
-    ```bash
-    git mergetool
-    ```
-2. Use the tool’s interface to resolve conflicts (it will show three panes: current changes, incoming changes, and merged result).
-3. Once resolved, Git will mark the conflicts as resolved, and you can commit the changes.
+* **Keep your current branch's version (`--ours`):**
 
-***
+  ```bash
+  git checkout --ours <conflicted-file>
+  git add <conflicted-file>
+  ```
 
-#### **3. Accepting One Side of the Conflict**
+* **Keep the incoming branch's version (`--theirs`):**
 
-If you decide that you want to completely accept one side of the merge (either your branch or the other branch), you can use the following commands:
+  ```bash
+  git checkout --theirs <conflicted-file>
+  git add <conflicted-file>
+  ```
 
-*   **Accept current changes (your branch):**
+## 4. Aborting a Merge
 
-    ```bash
-    git checkout --ours <conflicted-file>
-    git add <conflicted-file>
-    ```
-*   **Accept changes from the other branch:**
-
-    ```bash
-    git checkout --theirs <conflicted-file>
-    git add <conflicted-file>
-    ```
-
-After running one of the above, you can commit the changes.
-
-***
-
-#### **4. Aborting the Merge (When You Want to Start Over)**
-
-If you realize you don’t want to continue with the merge, you can abort it:
+Stop an in-progress merge and restore the branch to its pre-merge state:
 
 ```bash
 git merge --abort
 ```
 
-This command will stop the merge and restore the branch to its state before the merge attempt.
+## 5. Merge Strategies and Strategy Options
 
-***
+Git provides built-in merge strategies (`-s`) and strategy options (`-X`) to control conflict handling (see [Merge Strategies](merge-strategies.md)):
 
-#### **5. Using Merge Strategies for Special Cases**
+* **`ort`** *(default since Git 2.34, replacing `recursive`)*: Performs a three-way merge and handles renames accurately; requires manual resolution when hunks conflict.
+* **`-X ours`**: Merges non-conflicting changes normally, but automatically favors your current branch on conflicting hunks:
 
-Git provides several built-in strategies that can be used during a merge, which can help automatically resolve conflicts in certain cases. Some of the most common strategies are:
+  ```bash
+  git merge -X ours <branch-name>
+  ```
+* **`-X theirs`**: Merges non-conflicting changes normally, but automatically favors the incoming branch on conflicting hunks:
 
-* **`recursive`:** This is the default merge strategy, which tries to resolve conflicts intelligently but still requires manual intervention if the conflict cannot be resolved automatically.
-*   **`ours`:** Keep your changes (current branch) and discard changes from the other branch.
+  ```bash
+  git merge -X theirs <branch-name>
+  ```
+* **`-s ours`**: Records a merge commit while completely discarding all changes from the incoming branch:
 
-    ```bash
-    git merge -s ours branch-name
-    ```
-*   **`theirs`:** Keep the changes from the branch you're merging and discard your changes.
+  ```bash
+  git merge -s ours <branch-name>
+  ```
 
-    ```bash
-    git merge -s theirs branch-name
-    ```
+## 6. [`git rerere`](../git-commands/git-rerere.md)
 
-***
+Enable `git rerere` to automatically reuse previously recorded conflict resolutions during recurring merges or rebases.
 
-#### 6. [Git rerere](../git-commands/git-rerere.md)
+## General Tips
 
-`git rerere` is a tool that helps **automatically resolve recurring conflicts** by remembering how you previously resolved them.
-
-***
-
-#### **General Tips for Solving Merge Conflicts:**
-
-1. **Review the Changes**: Always carefully review what each side of the conflict is trying to do. Look at the context and decide which changes make sense.
-2. **Test After Resolving**: After resolving conflicts, run tests or check the application to ensure nothing was broken during the resolution process.
-3. **Communicate with Team Members**: If you're working in a team, discuss with the team members who made the conflicting changes. This can help you make a more informed decision about how to resolve the conflict.
+1. **Review carefully**: Understand the intent behind both sides before choosing or combining changes.
+2. **Test after resolving**: Run your test suite and build to confirm nothing broke.
+3. **Communicate**: Check with the author of the conflicting changes when intent is unclear.

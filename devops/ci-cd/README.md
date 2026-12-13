@@ -1,60 +1,51 @@
-# Ci/cd
+# CI/CD
 
-The basic idea is that creating pipelines that help you for continuous integration and continuous delivery (or deployment).
+**CI/CD** automates building, testing, and delivering software through repeatable pipelines for **Continuous Integration** and **Continuous Delivery** (or **Continuous Deployment**).
 
-[https://blog.bytebytego.com/p/a-crash-course-in-cicd](https://blog.bytebytego.com/p/a-crash-course-in-cicd) (Nice picture)
+Reference: [ByteByteGo — A Crash Course in CI/CD](https://blog.bytebytego.com/p/a-crash-course-in-cicd)
 
-### Continuous Integration <a href="#id-2fbf" id="id-2fbf"></a>
+## Continuous Integration (CI)
 
-Continuous Integration (CI) is a software development practice that engages developers to **regularly implement changes** in the code to the central repo with further automated build processes and automated tests.
+**Continuous Integration (CI)** is the practice of regularly merging code changes into a shared central repository, where automated builds and tests run on every commit.
 
-The main goals of CI are to find and fix mistakes and bugs as early as possible, which leads to improved product quality and reduces the time for validation before releases. Although automated testing is not strictly part of CI, it is usually implicit.
+Its main goal is to catch bugs early, improve software quality, and shorten validation time before releases.
 
-**The basic principles of CI are:**
+Core principles:
+* Maintain a **managed source repository**.
+* **Integrate changes frequently** and build every commit.
+* Make builds **self-testing** with automated tests.
+* **Archive** every build so there is a traceable build history.
 
-* to have a **managed repository** of code
-* **to integrate the changes as often as possible and build every commit**
-* to **make builds self-tested**
-* to store each build, and to have a history of these builds, the **archive**
+## Continuous Delivery (CD)
 
-### Continuous Delivery <a href="#id-6373" id="id-6373"></a>
+**Continuous Delivery** extends CI by automatically deploying verified builds to testing or staging environments for expanded validation (unit, integration, acceptance, and performance tests). The result is a release-ready artifact that can be deployed to production at any time.
 
-Continuous Delivery extends Continuous Integration with the deployment of builds to testing or staging environments, where they pass expanded testing. If everything is done correctly, the outcome is an artifact that has passed all the tests and is ready for production deployment.
+`CI -> Deploy -> QA Tests -> Staging -> Production`
 
-CI -> Deploy -> QA tests -> Staging -> Prod
+> **Info:** When deployment from staging to production is also fully automated (with no manual approval gate), it is called **Continuous Deployment**.
 
-* Test coverage is as complete as possible, including; unit tests, acceptance tests, performance/stability tests.
+## Continuous Deployment
 
-> If deployment is done automatically — it is called **Continuous Deployment**. (Staging to prod)
+Establishing Continuous Deployment requires strong engineering foundations:
+* Comprehensive **automated testing**
+* **Rolling / zero-downtime deployments**
+* **Monitoring and alerting**
 
-\
-CI/CD Pipelines
-
-A continuous integration/continuous delivery (CI/CD) pipeline is **a set of steps** that must be followed to deliver a new version of the software.
-
-### Some Tools <a href="#id-10fd" id="id-10fd"></a>
-
-1. **Github Actions**
-2. **GitLab CI**
-3. **CircleCI**
-4. **TeamCity**
-5. **Bamboo**
-6. **Jenkins**
-
-#### Continuous Deployment <a href="#id-2c08" id="id-2c08"></a>
-
-Establishing continuous deployment requires a substantial investment in engineering. The following is a list of tasks that are needed to build a continuous deployment pipeline.
-
-* Automated Testing
-* Rolling Deployments
-* Monitoring and alerts
-
-Tools:
-
-* DeployBot
+Common deployment tools:
+* Argo CD
 * AWS CodeDeploy
 * Octopus Deploy
-* Argo CD
+* DeployBot
 
-\
-<br>
+## CI/CD Pipelines
+
+A **CI/CD pipeline** is the automated sequence of stages (e.g., build, test, package, deploy) executed to deliver a new version of software.
+
+## Common CI/CD Tools
+
+* **GitHub Actions**
+* **GitLab CI/CD**
+* **Jenkins**
+* **CircleCI**
+* **TeamCity**
+* **Bamboo**

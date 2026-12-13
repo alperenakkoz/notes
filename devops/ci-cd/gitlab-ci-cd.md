@@ -1,19 +1,17 @@
 # GitLab CI/CD
 
-**GitLab CI/CD** is a comprehensive CI/CD tool integrated into GitLab repositories. It provides more granular control over workflows and is highly customizable.
+**GitLab CI/CD** is a built-in CI/CD platform integrated directly into GitLab repositories, offering granular control and high customizability over software delivery workflows.
 
-**Key Concepts:**
+## Key Concepts
 
-* **Pipeline**: A collection of jobs that run in sequence or parallel.
-* **Job**: A task (like running tests or building artifacts).
-* **Runner**: An agent that executes the jobs.
-* **Stages**: Different phases of the pipeline, such as build, test, and deploy.
+* **Pipeline**: A collection of jobs executed across stages (sequentially or in parallel).
+* **Stage**: A logical phase in the pipeline, such as `build`, `test`, or `deploy`.
+* **Job**: An individual task (e.g., installing dependencies, running tests, building artifacts).
+* **Runner**: An agent that executes pipeline jobs.
 
-**Example GitLab CI/CD Pipeline**
+## Example Pipeline
 
-This is a similar example to the GitHub Actions example above, but this time for GitLab CI/CD.
-
-1. **Create the file** `.gitlab-ci.yml` in your repository.
+Create a `.gitlab-ci.yml` file at the root of your repository:
 
 ```yaml
 stages:
@@ -21,37 +19,41 @@ stages:
   - test
 
 variables:
-  IMAGE: python:3.8
+  IMAGE: python:3.12
 
 build:
   stage: build
   image: $IMAGE
   script:
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
+    - python -m venv .venv
+    - .venv/bin/pip install --upgrade pip
+    - .venv/bin/pip install -r requirements.txt
+  artifacts:
+    paths:
+      - .venv/
 
 test:
   stage: test
   image: $IMAGE
-  script:
-    - pytest
   dependencies:
     - build
+  script:
+    - .venv/bin/pytest
 ```
 
-**Benefits:**
+## Benefits
 
-* Powerful pipelines with fine-grained control over jobs.
-* Supports Docker and Kubernetes natively.
-* Offers built-in security scanning, code quality, and monitoring features.
+* Fine-grained control over complex pipelines and job dependencies.
+* Native Docker and Kubernetes integration.
+* Built-in security scanning, code quality checks, and monitoring.
 
-***
+## GitHub Actions vs. GitLab CI/CD
 
-| Feature                | GitHub Actions                             | GitLab CI/CD                                    |
-| ---------------------- | ------------------------------------------ | ----------------------------------------------- |
-| **Integration**        | Fully integrated within GitHub             | Built into GitLab, integrates with GitLab tools |
-| **Configuration File** | `.github/workflows/` directory, YAML files | `.gitlab-ci.yml` at the root of the repository  |
-| **Triggers**           | Events like `push`, `pull_request`, etc.   | Similar triggers, including `push`, `merge`     |
-| **Custom Runners**     | Supports self-hosted runners               | Supports self-hosted runners                    |
-| **Marketplaces**       | GitHub Marketplace with reusable actions   | GitLab provides pre-built CI templates          |
-| **Parallel Jobs**      | Supports parallel jobs                     | Supports parallel and sequential jobs           |
+| Feature | GitHub Actions | GitLab CI/CD |
+| --- | --- | --- |
+| **Integration** | Built into GitHub | Built into GitLab |
+| **Configuration File** | YAML files in `.github/workflows/` | `.gitlab-ci.yml` at repository root |
+| **Triggers** | Events such as `push`, `pull_request`, `schedule` | Events such as `push`, `merge_request_event`, schedules |
+| **Custom Runners** | Supports self-hosted runners | Supports self-hosted runners |
+| **Reusable Components** | GitHub Marketplace actions & reusable workflows | Built-in CI/CD templates & components |
+| **Parallel Jobs** | Supports parallel and dependent (`needs`) jobs | Supports parallel and sequential/DAG (`needs`) jobs |

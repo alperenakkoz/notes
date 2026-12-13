@@ -1,49 +1,42 @@
 # Virtualization
 
-**Virtualization** is the process of creating multiple simulated environments or virtual machines (VMs) on a single physical hardware system. This allows efficient use of system resources, isolation of workloads, and improved flexibility for managing IT infrastructure.
+**Virtualization** runs multiple isolated virtual machines (VMs) on a single physical host, improving hardware utilization, workload isolation, and operational flexibility.
 
-***
+## Key Concepts
 
-#### **Key Virtualization Concepts:**
+* **Hypervisor**: Software layer that abstracts physical hardware and creates, schedules, and manages VMs.
+* **Partitioning**: Divides physical CPU, memory, and storage so multiple operating systems can run concurrently on one host.
+* **Isolation**: Keeps VMs independent so faults or security issues in one VM do not impact others.
+* **Encapsulation**: Packages an entire VM (OS, apps, virtual hardware config) into files/images, making backups, cloning, and migration straightforward.
 
-* **Hypervisor**: A hypervisor is software that creates, manages, and runs virtual machines by abstracting the underlying physical hardware. It sits between the hardware and the virtual machines, allocating resources to each VM.
-* **Partitioning**: Partitioning is the division of physical hardware resources (CPU, memory, storage) into smaller, isolated sections, allowing multiple operating systems (OS) to run concurrently on the same physical machine.
-* **Isolation**: Isolation refers to the separation of virtual machines, so they operate independently without affecting each other. This ensures that problems in one VM do not interfere with others.
-* **Encapsulation**: Encapsulation is the process of packaging the entire virtual machine (VM), including the OS, applications, and virtual hardware configuration, into a single file or set of files. This allows for easy migration, backup, and replication of VMs.
+## Full Virtualization vs. Paravirtualization
 
-***
+| Feature | Full Virtualization | Paravirtualization |
+| --- | --- | --- |
+| **Definition** | Guest OS is unaware it is virtualized and interacts with emulated/virtualized hardware. | Guest OS is virtualization-aware and communicates with the hypervisor via **hypercalls**. |
+| **Guest OS** | Runs unmodified guest OSes. | Requires a modified guest OS or paravirtualized drivers (e.g., VirtIO). |
+| **Performance** | Slightly more overhead (mitigated by hardware-assisted virtualization: Intel VT-x / AMD-V). | Lower overhead and higher I/O efficiency. |
+| **Examples** | VMware ESXi, Microsoft Hyper-V, KVM (HVM). | Xen (PV mode), VirtIO paravirtualized drivers. |
 
-&#x20;**Full Virtualization vs Paravirtualization**
+## Type 1 vs. Type 2 Hypervisors
 
-| Feature                   | **Full Virtualization**                                                                                                                             | **Paravirtualization**                                                                                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Definition**            | The guest OS is unaware that it's running in a virtualized environment. It interacts with virtual hardware as if it's running on physical hardware. | The guest OS is aware of virtualization and communicates with the hypervisor using special "hypercalls."                    |
-| **Performance**           | Can be slower due to the overhead of full hardware abstraction and emulation.                                                                       | Typically better performance because the guest OS is aware of the virtualized environment and can optimize accordingly.     |
-| **Guest OS Requirements** | Can run unmodified guest OSes without needing any changes.                                                                                          | Requires modified guest OSes that are aware of the virtualization layer (e.g., specific drivers or software modifications). |
-| **Hypervisor Role**       | The hypervisor fully emulates hardware for the guest OS, translating instructions between the guest OS and the real hardware.                       | The hypervisor uses hypercalls to allow the guest OS to interact more directly with the hardware, reducing overhead.        |
-| **Example**               | VMware ESXi, Microsoft Hyper-V (for most use cases).                                                                                                | Xen (with paravirtualization mode).                                                                                         |
+| Feature | Type 1 (Bare-Metal) | Type 2 (Hosted) |
+| --- | --- | --- |
+| **Architecture** | Runs directly on physical hardware (or integrated into the kernel). | Runs as an application on top of a host OS. |
+| **Examples** | VMware ESXi, Microsoft Hyper-V, Xen, KVM. | VMware Workstation, Oracle VirtualBox, Parallels Desktop. |
+| **Performance** | Highest—direct hardware scheduling without host OS overhead. | Lower—subject to host OS scheduling and overhead. |
+| **Use Cases** | Data centers, cloud platforms, production servers. | Desktop development, testing, and labs. |
 
-***
+> **Info:** Kernel-integrated hypervisors like **KVM** and **Hyper-V** are classified as Type 1 because they run with bare-metal hardware privileges alongside a management OS/host kernel.
 
-#### **Type 1 vs Type 2 vs Hybrid Virtualization**
+## VirtualBox Network Modes
 
-| **Feature**             | **Type 1 Hypervisor (Bare-metal)**                                                                               | **Type 2 Hypervisor (Hosted)**                                                                     | **Hybrid Hypervisor**                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Definition**          | Runs directly on the physical hardware without needing a host OS. It provides better performance and efficiency. | Runs on top of an existing operating system (host OS), where the host OS manages the hardware.     | Combines aspects of both Type 1 and Type 2 hypervisors.                                |
-| **Examples**            | VMware ESXi, Microsoft Hyper-V, Xen (in bare-metal mode), KVM.                                                   | VMware Workstation, Oracle VirtualBox, Parallels Desktop.                                          | VMware vSphere (with vCenter Server), Microsoft Hyper-V (with management tools).       |
-| **Performance**         | Best performance, as there is no additional overhead of a host OS.                                               | Less efficient than Type 1 due to overhead of the host OS.                                         | Typically between Type 1 and Type 2 in performance.                                    |
-| **Host OS Dependency**  | Does not require a host OS; runs directly on the hardware.                                                       | Depends on a host OS (e.g., Linux, Windows).                                                       | Can run on both a host OS and also be installed directly on hardware.                  |
-| **Use Cases**           | Ideal for data centers, cloud environments, and enterprise servers where performance is critical.                | More suitable for desktop environments or non-production systems where ease of use is prioritized. | Suitable for environments where flexibility is needed, often in enterprise solutions.  |
-| **Resource Allocation** | Has direct access to hardware resources, which allows more control and allocation.                               | Resource allocation is managed through the host OS, leading to potential inefficiencies.           | Offers a balance between the hardware control of Type 1 and the convenience of Type 2. |
+VirtualBox supports up to **4** network adapters via the GUI and **8** via CLI (`VBoxManage`). **NAT** is the default mode.
 
-***
-
-Virtualbox : Network adapters; 4 from GUI, 8 (all) from CLI. NAT is the default one.
-
-| **Mode**        | **VM to Host** | **Host to VM** | **VM to VM** | **VM to Net/LAN** | **Net/LAN to VM** |
-| --------------- | -------------- | -------------- | ------------ | ----------------- | ----------------- |
-| **Host-Only**   | Yes            | Yes            | Yes          | No                | No                |
-| **Internal**    | No             | No             | Yes          | No                | No                |
-| **Bridged**     | Yes            | Yes            | Yes          | Yes               | Yes               |
-| **NAT**         | Yes            | port forward   | No           | Yes               | port forward      |
-| **NAT Service** | Yes            | port forward   | Yes          | yes               | port forward      |
+| Mode | VM → Host | Host → VM | VM → VM | VM → LAN/Internet | LAN/Internet → VM |
+| --- | --- | --- | --- | --- | --- |
+| **Host-Only** | Yes | Yes | Yes | No | No |
+| **Internal** | No | No | Yes | No | No |
+| **Bridged** | Yes | Yes | Yes | Yes | Yes |
+| **NAT** | Yes | Port forward | No | Yes | Port forward |
+| **NAT Network** | Yes | Port forward | Yes | Yes | Port forward |

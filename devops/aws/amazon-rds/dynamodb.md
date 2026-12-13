@@ -1,83 +1,65 @@
-# DynamoDb
+# Amazon DynamoDB
 
-Amazon DynamoDB is a fully managed NoSQL database service designed to handle large-scale, high-performance applications. It's based on a **key-value store** model and stores data in **tables**, where each table consists of **items** and each item is a collection of **attributes**.
+**Amazon DynamoDB** is a fully managed, serverless NoSQL database service built for high-performance applications at any scale. It uses a **key-value and document** data model organized into **tables**, **items**, and **attributes**.
 
-* **Table**: The highest level of organization in DynamoDB. A table can store multiple items.
-* **Item**: Each item is a collection of attributes. Kinda like row
-* **Attribute**: A single data element within an item. Kinda like column
+* **Table**: Top-level container that holds a collection of items.
+* **Item**: A group of attributes uniquely identified by a primary key (similar to a row).
+* **Attribute**: A fundamental data element within an item (similar to a column).
 
-***
+---
 
-#### **Read Consistency Models in DynamoDB:**
+## Read Consistency Models
 
-When reading data from DynamoDB, there are two consistency models available: **Eventually Consistent Reads** and **Strongly Consistent Reads**. Additionally, there’s a special case for **Global Tables**.
+### 1. Eventually Consistent Reads (Default)
 
-**1. Eventually Consistent Read:**
+* Returns data that might not reflect the results of a recently completed write (typically consistent within a second).
+* Consumes half the Read Capacity Units (RCUs) of a strongly consistent read and offers lower latency and higher availability.
 
-* **Definition**: When you perform an eventually consistent read, DynamoDB returns the most recent copy of an item, but it may not reflect the latest changes immediately.
-* **Performance**: Faster and more available than strongly consistent reads, but can return slightly stale data.
+### 2. Strongly Consistent Reads
 
-**2. Strongly Consistent Read:**
+* Returns a result that reflects all writes that received a successful response prior to the read.
+* Consumes twice as many RCUs as eventually consistent reads and may have slightly higher latency.
 
-* **Definition**: A strongly consistent read returns the most recent data, ensuring that the read is guaranteed to reflect all writes that occurred prior to the read.
-* **Performance**: Strongly consistent reads can be slower than eventually consistent reads because they require coordination across multiple DynamoDB replicas.
+### 3. Global Tables Read Consistency
 
-**3. Global Tables Read Consistency:**
+* **Global Tables** provide multi-Region, active-active replication of DynamoDB tables.
+* By default, cross-Region replication is asynchronous, so reads in another Region are **eventually consistent** (strongly consistent reads apply within the same Region, or across Regions only when optional multi-Region strong consistency is enabled).
 
-* **Definition**: **Global Tables** are a multi-region, fully replicated version of your DynamoDB table. When reading from a global table, you can choose between **eventually consistent reads** and **strongly consistent reads** depending on the region from which you're querying.
+---
 
-***
+## Throughput Capacity Modes
 
-#### **Throughput Capacity in DynamoDB:**
+### 1. On-Demand Mode
 
-DynamoDB supports two modes for managing read and write throughput: **On-Demand Mode** and **Provisioned Mode**.
+* Automatically scales read and write throughput to handle unpredictable or spiky workloads without capacity planning.
+* Pay per read and write request.
 
-**1. On-Demand Mode:**
+### 2. Provisioned Mode
 
-* **Definition**: In **On-Demand Mode**, DynamoDB automatically adjusts the throughput capacity based on the application’s traffic. You don’t need to specify how much read or write capacity to provision upfront.
-* **Behavior**: This mode is ideal for applications with unpredictable or variable traffic patterns.
-* **Use Case**: Great for unpredictable workloads or when you don't want to manage throughput scaling manually (e.g., startup apps, spikes in traffic).
-* **Key Benefit**: No capacity planning required; DynamoDB adjusts as needed.
+* You specify the required Read Capacity Units (RCUs) and Write Capacity Units (WCUs) upfront (optionally paired with **DynamoDB Auto Scaling**).
+* More cost-effective for steady, predictable traffic patterns.
 
-**2. Provisioned Mode:**
+---
 
-* **Definition**: In **Provisioned Mode**, you specify the amount of read and write capacity units you need for your table upfront. Each read and write request consumes one or more capacity units, depending on the operation's size.
-* **Behavior**: You must monitor and adjust the provisioned capacity if the application’s throughput requirements change.
-* **Use Case**: Suitable for applications with consistent, predictable traffic patterns.
-* **Key Benefit**: More cost-efficient when your throughput is steady and predictable, but requires active management.
+## DynamoDB Accelerator (DAX)
 
-***
+**DAX** is a fully managed, highly available, in-memory cache for DynamoDB that delivers **microsecond** read latency for read-heavy workloads.
 
-#### **DynamoDB Accelerator (DAX)**
+* **Performance**: Up to **10x** faster reads compared to direct DynamoDB queries.
+* **API Compatibility**: Uses the DynamoDB API through the **DAX client SDK**, requiring minimal application changes.
+* **Note**: DAX serves eventually consistent reads; strongly consistent reads are passed directly through to DynamoDB.
+* **Use Cases**: Real-time analytics, session stores, and high-traffic read workloads.
 
-**DynamoDB Accelerator (DAX)** is a fully managed, in-memory caching service for DynamoDB. It provides **microsecond** read performance and is designed to accelerate the performance of read-heavy applications by caching frequently accessed items.
+---
 
-**Key Features:**
+## Backup and Recovery
 
-* **In-memory Caching**: Caches the results of read requests to reduce the number of reads made to the DynamoDB database.
-* **Performance**: DAX can provide up to a **10x** read performance improvement compared to standard DynamoDB.
-* **Compatibility**: It’s fully compatible with DynamoDB’s API, meaning you don’t need to modify your application code to use it.
-* **Use Case**: Ideal for read-heavy workloads, such as real-time analytics, session management, and personalized recommendations.
+### 1. On-Demand Backup
 
-***
+* Creates full manual snapshots of a table (items, attributes, and settings) with zero impact on table performance or availability.
+* Useful before major deployments, migrations, or compliance checkpoints.
 
-#### **Backup and Recovery in DynamoDB:**
+### 2. Point-in-Time Recovery (PITR)
 
-**1. On-Demand Backup:**
-
-* **Definition**: **On-Demand Backup** allows you to create manual backups of your DynamoDB tables at any time.
-* **Features**:
-  * Create a snapshot of the entire table (including all items and attributes).
-  * Backups are stored in **Amazon S3** and can be restored at any time.
-  * Manual backups don’t impact table performance.
-* **Use Case**: Useful for creating backups before making major changes, performing migrations, or at critical milestones.
-
-**2. Point-in-Time Recovery (PITR):**
-
-* **Definition**: **Point-in-Time Recovery (PITR)** allows you to restore your DynamoDB table to any point in time within the last **35 days**.
-* **Features**:
-  * Provides continuous backup of your table and allows you to restore to a specific point in time within the last 35 days.
-  * Ensures that data is recoverable to a precise moment, which is particularly useful in case of accidental writes or deletions.
-  * After 35 days, the ability to restore to a specific time expires.
-* **Use Case**: Ideal for protection against accidental data loss or corruption (e.g., unintentional deletions, incorrect writes).
-
+* Provides continuous backups of your table data, allowing you to restore to any **second** within the preceding **35 days**.
+* Protects against accidental writes, deletions, or application bugs.

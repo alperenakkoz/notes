@@ -1,6 +1,8 @@
-# heredoc, herestring
+# Here Document & Here String
 
-Read until encounter **delimeter** with no blanks. [Here Document and Here String | Baeldung on Linux](https://www.baeldung.com/linux/heredoc-herestring)
+A **here document (heredoc)** passes a multi-line block of input to a command until a specified **delimiter** (such as `EOF`) appears alone on its own line.
+
+[Here Document and Here String — Baeldung on Linux](https://www.baeldung.com/linux/heredoc-herestring)
 
 ```bash
 cat <<EOF > test.txt
@@ -12,10 +14,11 @@ pretty long
 EOF
 ```
 
-#### **here string** <a href="#id-40be" id="id-40be"></a>
+## Here String
+
+A **here string** (`<<<`) passes a single string or variable directly to a command's standard input.
 
 ```bash
 WELCOME_MESSAGE="Welcome to dashboard"
-cat <<< $WELCOME_MESSAGE
+cat <<< "$WELCOME_MESSAGE"
 ```
-

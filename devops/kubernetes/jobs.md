@@ -1,10 +1,14 @@
 # Jobs
 
-Jobs represent one-off tasks that run to completion and then stop.
+Source: [Kubernetes Docs — Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/job/)
 
-A Job creates one or more Pods and will continue to retry execution of the Pods until a specified number of them successfully terminate. Deleting a Job will clean up the Pods it created. Suspending a Job will delete its active Pods until the Job is resumed again.
+**Jobs** represent one-off tasks that run to completion and then stop.
 
-If you want to run a Job (either a single task, or several in parallel) on a schedule, see [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/).
+A Job creates one or more Pods and retries failed executions until the specified number of completions succeed. Deleting a Job cleans up its Pods; suspending a Job deletes active Pods until it is resumed.
+
+To run a Job on a recurring schedule, use a [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/).
+
+## Job Manifest
 
 ```yaml
 apiVersion: batch/v1
@@ -15,12 +19,14 @@ spec:
   template:
     spec:
       containers:
-      - name: pi
-        image: perl:5.34.0
-        command: ["perl",  "-Mbignum=bpi", "-wle", "print bpi(2000)"]
+        - name: pi
+          image: perl:5.34.0
+          command: ["perl", "-Mbignum=bpi", "-wle", "print bpi(2000)"]
       restartPolicy: Never
   backoffLimit: 4
 ```
+
+## CronJob Manifest
 
 ```yaml
 apiVersion: batch/v1
@@ -34,18 +40,18 @@ spec:
       template:
         spec:
           containers:
-          - name: hello
-            image: busybox:1.28
-            imagePullPolicy: IfNotPresent
-            command:
-            - /bin/sh
-            - -c
-            - date; echo Hello from the Kubernetes cluster
+            - name: hello
+              image: busybox:1.28
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/sh
+                - -c
+                - date; echo Hello from the Kubernetes cluster
           restartPolicy: OnFailure
 ```
+
+## Inspecting Job Pods
 
 ```bash
 kubectl get pods --selector=job-name=my-job
 ```
-
-<br>

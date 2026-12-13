@@ -1,9 +1,9 @@
 # Traffic Mirroring
 
-Traffic Mirroring sends a copy network traffic from a source ENI to target ENI or UDP-enabled NLB or GWLB.&#x20;
+**VPC Traffic Mirroring** copies network traffic from a source **ENI** (on a supported EC2 instance) and sends it to a target **ENI**, **UDP-enabled NLB**, or **Gateway Load Balancer** endpoint for out-of-band inspection and monitoring. See [Traffic Mirroring in Amazon VPC](https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html).
 
-* It attaches VXLAN header to original packet.
-* Each packet is mirrored once
-* Traffic mirroring allows you to apply filter rules
+- Encapsulates each mirrored packet with a **VXLAN** header.
+- Each packet is mirrored only once.
+- Supports **mirror filters** to capture only specific protocols, ports, or CIDR ranges.
 
-**You need to create Mirror Source, Target, Filter**
+**Required components:** Mirror Source, Mirror Target, and Mirror Filter (combined in a **Mirror Session**).

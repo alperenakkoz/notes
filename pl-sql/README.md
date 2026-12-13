@@ -1,38 +1,40 @@
-# PL SQL
+# PL/SQL
 
-Strings are case sensitive unlike regular SQL.
+**PL/SQL** (Procedural Language/SQL) is Oracle's procedural extension to SQL, adding variables, control flow, loops, functions, procedures, and exception handling.
+
+## Case Sensitivity
+
+In Oracle, string comparisons are **case-sensitive** by default (unlike SQL Server or MySQL's default case-insensitive collations):
 
 ```plsql
-SELECT * FROM CITY WHERE  COUNTRYCODE= 'JPN';
-SELECT * FROM CITY WHERE  COUNTRYCODE= 'jpn';
---different results
+SELECT * FROM city WHERE countrycode = 'JPN';
+SELECT * FROM city WHERE countrycode = 'jpn';
+-- Returns different results
 ```
 
-***
+## Modulo Operator
 
-Using mod. PL SQL doesn't support %
+Oracle SQL and PL/SQL use the `MOD(dividend, divisor)` function rather than the `%` operator:
 
 ```plsql
-SELECT * FROM tableName where MOD(ID,2) = 0;
+SELECT * FROM table_name WHERE MOD(id, 2) = 0;
 ```
 
-***
-
-First rows
+## Limiting Rows
 
 ```plsql
--- Newer Oracle version (12c and later) - using FETCH FIRST
+-- Oracle 12c and later (recommended)
 SELECT column_name
 FROM table_name
 ORDER BY column_name
 FETCH FIRST 1 ROWS ONLY;
 
--- Older Oracle version (pre-12c) - without ORDER BY
+-- Pre-12c (without ORDER BY)
 SELECT column_name
 FROM table_name
 WHERE ROWNUM <= 1;
 
--- Older Oracle version (pre-12c) - with ORDER BY
+-- Pre-12c (with ORDER BY — must sort in a subquery first)
 SELECT *
 FROM (
     SELECT column_name
@@ -42,9 +44,9 @@ FROM (
 WHERE ROWNUM <= 1;
 ```
 
-***
+## String Concatenation
 
-Concat
+Use `||` (supports chaining multiple strings) or `CONCAT(a, b)` (takes exactly two arguments):
 
 ```plsql
 DECLARE
@@ -52,30 +54,26 @@ DECLARE
     last_name  VARCHAR2(50) := 'Doe';
     full_name  VARCHAR2(100);
 BEGIN
-    -- Concatenating strings using ||
+    -- Using ||
     full_name := first_name || ' ' || last_name;
-    
     DBMS_OUTPUT.PUT_LINE('Full Name: ' || full_name);
-    
-    -- Concatenating strings using CONCAT function
-    full_name := CONCAT(first_name, ' ');
-    full_name := CONCAT(full_name, last_name);
-    
+
+    -- Using CONCAT
+    full_name := CONCAT(CONCAT(first_name, ' '), last_name);
     DBMS_OUTPUT.PUT_LINE('Full Name: ' || full_name);
 END;
 /
 ```
 
-***
+## PARTITION BY vs. GROUP BY
 
-### Key Differences Between PARTITION BY and GROUP BY in PL/SQL
+| Aspect | `PARTITION BY` | `GROUP BY` |
+| --- | --- | --- |
+| **Functionality** | Splits rows into partitions for window/analytic functions | Groups rows by common values for aggregate functions |
+| **Scope** | Applies within an `OVER (...)` window clause | Applies to the entire query result |
+| **Result Set** | Retains all individual rows | Collapses rows into one summary row per group |
+| **Example** | `SUM(sales) OVER (PARTITION BY region)` | `SELECT region, SUM(sales) FROM sales_table GROUP BY region` |
 
-| Aspect            | PARTITION BY                                                                  | GROUP BY                                                   |
-| ----------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| **Functionality** | Splits the result set into partitions for window functions                    | Groups rows based on common values for aggregate functions |
-| **Scope**         | Operates within the context of window functions                               | Applies to the entire result set                           |
-| **Usage**         | Typically used with analytical/window functions                               | Used with aggregate functions                              |
-| **Result Set**    | Partitions the result set, retaining all rows                                 | Reduces the result set to summary rows                     |
-| **Aggregation**   | Computes separate calculations for each partition                             | Computes aggregate functions for each group                |
-| **Retained Rows** | Retains all rows in the result set                                            | Reduces rows to summary rows                               |
-| **Example**       | <p><code>SUM(sales) OVER</code> </p><p><code>(PARTITION BY region)</code></p> | `SELECT region, SUM(sales) FROM table GROUP BY region`     |
+## Source
+
+- [Oracle PL/SQL Language Reference](https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/)

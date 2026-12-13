@@ -4,24 +4,29 @@ description: Kinda like functions but more
 
 # Stored Procedures
 
-It's good for automate some tasks in SQL.&#x20;
+A **Stored Procedure** is a reusable, saved batch of SQL statements stored in the database. It helps automate multi-step tasks, reduces network round-trips, and benefits from cached execution plans.
 
-They are precompiled and can have multiple operations because of that it boosts performance.
-
-[https://www.tutorialsteacher.com/articles/functions-vs-stored-procedures-in-sqlserver](https://www.tutorialsteacher.com/articles/functions-vs-stored-procedures-in-sqlserver)
+## Creating and Executing (SQL Server)
 
 ```sql
-CREATE PROCEDURE NAME 
-@Parameter INT,
-@Parameter2 INT = 0
+CREATE PROCEDURE dbo.GetItemsByColumn
+    @Parameter INT,
+    @Parameter2 INT = 0
 AS
-SELECT * FROM TABLE1 WHERE column1 = @Parameter
-GO;
---use ALTER PROCEDURE for change
+BEGIN
+    SELECT *
+    FROM Table1
+    WHERE column1 = @Parameter;
+END
+GO
+-- Use ALTER PROCEDURE to modify an existing procedure
 ```
 
 ```sql
-EXEC SP_NAME @Parameter = 5;
+EXEC dbo.GetItemsByColumn @Parameter = 5;
 ```
 
-[https://www.geeksforgeeks.org/sql/what-is-stored-procedures-in-sql/](https://www.geeksforgeeks.org/sql/what-is-stored-procedures-in-sql/)
+## Sources
+
+- [Functions vs Stored Procedures in SQL Server (TutorialsTeacher)](https://www.tutorialsteacher.com/articles/functions-vs-stored-procedures-in-sqlserver)
+- [What is a Stored Procedure in SQL? (GeeksforGeeks)](https://www.geeksforgeeks.org/sql/what-is-stored-procedures-in-sql/)

@@ -1,61 +1,55 @@
-# Secret management
+# Secret Management
 
-**Secret management in AWS** refers to securely storing, accessing, and managing sensitive information, such as API keys, passwords, database credentials, and other secrets required by applications. AWS provides several services to help with this, and understanding how they work can help you implement strong security practices in your cloud infrastructure.
+**Secret management in AWS** involves securely storing, accessing, auditing, and rotating sensitive data such as API keys, passwords, and database credentials.
 
-#### **Key AWS Services for Secret Management**
+## Key AWS Services
 
-1. **AWS Secrets Manager**
-2. **AWS Systems Manager Parameter Store**
-3. **AWS Identity and Access Management (IAM)**
-4. **AWS Key Management Service (KMS)**
+1. **AWS Secrets Manager**: Purpose-built service for storing, retrieving, and automatically rotating secrets.
+2. **AWS Systems Manager Parameter Store**: Hierarchical storage for configuration data and secrets.
+3. **AWS Key Management Service (KMS)**: Creates and manages cryptographic keys used to encrypt secrets at rest.
+4. **AWS Identity and Access Management (IAM)**: Provides fine-grained access control over who and what can read or manage secrets and encryption keys.
 
-***
+---
 
-#### **1. AWS Secrets Manager**
+## 1. AWS Secrets Manager
 
-**AWS Secrets Manager** is a fully managed service designed specifically for managing secrets. It allows you to store, retrieve, and rotate secrets securely.
+**AWS Secrets Manager** is a fully managed service designed specifically for managing application secrets throughout their lifecycle.
 
-**Key Features of AWS Secrets Manager:**
+* **Secure Storage**: Encrypts secrets at rest with **AWS KMS** and serves them programmatically over TLS via API.
+* **Automatic Rotation**: Automatically rotates credentials (such as Amazon RDS, DocumentDB, or Redshift passwords) on a schedule using **AWS Lambda**.
+* **Access Control & Auditing**: Integrates with **IAM** for fine-grained permissions and **AWS CloudTrail** for access logging.
+* **Cross-Region Replication**: Replicates secrets across AWS Regions for multi-Region applications and disaster recovery.
 
-* **Secure Storage**: Secrets are encrypted at rest using **AWS KMS** (Key Management Service) and can be retrieved programmatically via the Secrets Manager API.
-* **Automatic Secrets Rotation**: Secrets Manager can automatically rotate credentials (e.g., database passwords) according to a schedule, using **Lambda functions**.
-* **Access Control**: Secrets Manager integrates with **IAM** for fine-grained access control, ensuring that only authorized users or services can access the secrets.
-* **Audit and Monitoring**: Secrets access can be logged via **AWS CloudTrail**, enabling monitoring and auditing of who accessed what secrets and when.
-* **Cross-Region Replication**: You can replicate secrets to different regions to support global applications.
+---
 
-***
+## 2. AWS Systems Manager Parameter Store
 
-#### **2. AWS Systems Manager Parameter Store**
+**Parameter Store** provides centralized, hierarchical storage for configuration data and secrets (e.g., `/app/prod/db-url`).
 
-**AWS Systems Manager Parameter Store** provides a central location to store configuration data and secrets, such as passwords, database connection strings, or license keys. It’s similar to Secrets Manager but is more focused on parameter storage.
+* **SecureString**: Stores sensitive parameters encrypted at rest with **AWS KMS**.
+* **Versioning & Policies**: Tracks parameter history and supports expiration or notification policies (on Advanced tier).
+* **IAM Integration**: Enforces fine-grained access control per parameter path.
+* **Cost-Effective**: Standard parameters (including `SecureString`, up to 10,000 parameters and 4 KB each) are **free**; Advanced parameters (up to 8 KB, parameter policies) and higher API throughput incur charges.
 
-**Key Features of Parameter Store:**
+---
 
-* **Secure String**: Parameters can be stored as **SecureString**, which are encrypted using **AWS KMS**.
-* **Versioning**: Supports versioning of parameters, so you can track changes over time.
-* **Integration with IAM**: Fine-grained access control via **IAM policies** ensures that only authorized entities can access the secrets.
-* **Cost-Effective**: It's free for basic usage, and there's a low cost for more advanced features.
+## 3. AWS Key Management Service (KMS)
 
-***
+**AWS KMS** manages the encryption keys that protect secrets in Secrets Manager and Parameter Store.
 
-#### **3. AWS Key Management Service (KMS)**
+* **Encryption & Key Rotation**: Encrypts sensitive data at rest and supports automatic annual key rotation for customer managed keys.
+* **Access Control & Auditing**: Uses key policies and **IAM** for access control, with all key usage logged in **AWS CloudTrail**.
 
-**AWS KMS** is used for creating and managing encryption keys, which is crucial for securing secrets stored in **Secrets Manager** and **Parameter Store**. You can use KMS to encrypt and decrypt secrets at rest and control access to the encryption keys.
+---
 
-**Key Features of KMS:**
+## Secrets Manager vs. Parameter Store
 
-* **Key Rotation**: KMS can automatically rotate keys for you (a key best practice for secret management).
-* **Encryption**: KMS encrypts sensitive data, such as the secrets in Secrets Manager and Parameter Store.
-* **Access Control**: Fine-grained access control using **IAM policies** to determine who can use encryption keys.
-* **Audit**: **AWS CloudTrail** provides audit logs for all key usage, helping you track who accessed and used encryption keys.
-
-***
-
-| Feature                  | **AWS Secrets Manager**                         | **AWS Systems Manager Parameter Store**                 |
-| ------------------------ | ----------------------------------------------- | ------------------------------------------------------- |
-| **Primary Use Case**     | Secret storage (API keys, DB credentials, etc.) | Configuration storage (settings, passwords, etc.)       |
-| **Automatic Rotation**   | Yes (can rotate secrets like DB credentials)    | No (manual rotation needed, but you can use Lambda)     |
-| **Pricing**              | Higher cost (for storing and rotating secrets)  | Free for standard parameters, low cost for SecureString |
-| **Encryption**           | Encryption using KMS                            | Encryption using KMS (for SecureString)                 |
-| **Versioning**           | Built-in versioning of secrets                  | Versioning supported for parameters                     |
-| **Integration with EC2** | Yes, works with IAM roles for EC2 and Lambda    | Yes, also integrates with EC2 and other AWS services    |
+| Feature | **AWS Secrets Manager** | **SSM Parameter Store** |
+| --- | --- | --- |
+| **Primary Use Case** | Secret storage and lifecycle management (DB credentials, API keys) | Application configuration data and secrets |
+| **Automatic Rotation** | Built-in (via AWS Lambda) | Not built-in (requires custom automation, e.g., EventBridge + Lambda) |
+| **Pricing** | Per-secret monthly fee + API call charges | Free for Standard tier (including `SecureString`); paid for Advanced tier and high throughput |
+| **Encryption** | Always encrypted with AWS KMS | Optional AWS KMS encryption (`SecureString`) |
+| **Max Size** | Up to 64 KB | 4 KB (Standard) / 8 KB (Advanced) |
+| **Versioning** | Built-in staging labels (`AWSCURRENT`, `AWSPREVIOUS`) | Built-in version numbers |
+| **Cross-Region Replication** | Built-in | Not built-in |

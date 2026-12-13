@@ -1,17 +1,20 @@
 # Placement Groups
 
-It lets you choose the logical placement of your instance to optimize for communcation, performance, or durability. It's free.
+**Placement Groups** let you influence the physical placement of interdependent EC2 instances to optimize for low-latency networking, high throughput, or fault isolation—at **no additional charge**. See [EC2 Placement Groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html).
 
-1. Cluster
-   1. packs instances close together inside an AZ
-   2. cannot be multi-az
-   3. Well suited for High performance applications
-2. Partition
-   1. spreads instances across logical partitions
-   2. Each partition does not share the underlying hardware (rack per partition)
-   3. cassandra, kafka etc. distributed
-3. Spread
-   1. Each instance is placed on a different rack
-   2. when critical instances should be kept separate from each other
+In AWS, a **rack** is a physical grouping of servers and networking equipment inside an Availability Zone data center.
 
-In AWS, **a “rack” refers to a physical grouping of servers and networking equipment inside an AWS data center**
+## Placement Strategies
+
+1. **Cluster**
+   - Packs instances close together inside a **single Availability Zone** (cannot span multiple AZs).
+   - Delivers lowest network latency and highest packet-per-second throughput.
+   - Best for tightly coupled HPC and big data workloads.
+2. **Partition**
+   - Spreads instances across logical **partitions** (up to 7 partitions per AZ) so no two partitions share the same underlying rack/hardware.
+   - Can span multiple AZs.
+   - Best for large distributed workloads (e.g., **Cassandra**, **Kafka**, **HDFS**, **HBase**).
+3. **Spread**
+   - Places each instance on **distinct underlying hardware (separate racks)** to minimize correlated failures.
+   - Can span multiple AZs (limit of **7 running instances per AZ** per group).
+   - Best for a small number of critical instances that must stay isolated from each other.

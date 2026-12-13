@@ -1,9 +1,18 @@
-# Razor Syntax for View
+# Razor Syntax for Views
 
-[https://learn.microsoft.com/en-us/aspnet/core/mvc/views/razor?view=aspnetcore-9.0](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/razor?view=aspnetcore-9.0)
+In Razor (`.cshtml`) files, the `@` symbol transitions from HTML into C#.
 
-Mainly you will use @ sign to denote that you are using C#.
+- `@expression` — Single inline C# expression.
+- `@{ ... }` — Multi-line C# code block.
 
-@ for single. \
-@ { ..................................... } for multi line
+```cshtml
+@{
+    var greeting = "Hello, Razor!";
+}
 
+<p>@greeting</p>
+```
+
+## Source
+
+- [Razor syntax reference for ASP.NET Core (Microsoft Learn)](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/razor?view=aspnetcore-9.0)

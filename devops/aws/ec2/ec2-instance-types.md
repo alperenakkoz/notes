@@ -1,90 +1,75 @@
 ---
-description: 'Instance type: size + famil'
+description: 'Instance type: family + size'
 ---
 
 # EC2 Instance Types
 
-#### Naming convention
+## Naming Convention
 
-* Instance family
-* Instance generation
-* processer family
-* additional capability
-* Instance size : Generally double in price and key attributes.
+Example: `c7gn.xlarge`
 
-c7gn.xlarge
+- **Instance family**: `c` (Compute optimized)
+- **Instance generation**: `7`
+- **Processor family**: `g` (AWS Graviton)
+- **Additional capabilities**: `n` (enhanced networking), `d` (local NVMe), `a` (AMD), `i` (Intel)
+- **Instance size**: `xlarge` (each step up generally doubles vCPU, memory, and price)
 
-#### CPUs
+## Supported Processors & Accelerators
 
-* Intel Xeon
-* Intel Habana Gaudi : for machine learning
-* Intel FPGAs : for custom hardware accelerations
-* AMD EPYC
-* AMD Xilinx : for custom hardware accelerations
-* NVIDIA GPUs
-* AWS Graviton : ARM architecture
-* AWS Inferentia : for Machine learning
+- **Intel Xeon** (x86)
+- **AMD EPYC** (x86)
+- **AWS Graviton** (ARM64)
+- **NVIDIA GPUs** (graphics & ML)
+- **AWS Inferentia** & **AWS Trainium** (ML inference/training)
+- **Intel Habana Gaudi** (ML training)
+- **AMD Xilinx / Intel FPGAs** (custom hardware acceleration)
 
-#### EC2 Instance Family
-
-AWS EC2 offers a variety of instance types optimized for different use cases. They are divided into families based on performance characteristics, and each family includes multiple instance sizes.
+## Instance Families
 
 1. **General Purpose**
-   * Balanced CPU, memory, and network performance.
-   * M family offers even balance of compute, memory and networking
-   * T family is the cheapest family. Great for variable workloads
-   * **Examples**: `t3`, `t3a`, `m5`, `m5a,t4g,Mac,A1`   \
-     &#x20;&#x20;
-   * Use cases: Web servers, small to medium databases, and development environments.
-   * Burstable instances
-     * T4g : lowest cost. ARM based AWS Graviton
-     * T3a : lowest cost in x86. AMD
-     * T3 : best peak price/performance. Intel
-     * T2 : previous generation. Intel
+   - Balanced compute, memory, and networking.
+   - `M` family: even balance for general workloads; `T` family: lowest-cost burstable instances for variable workloads.
+   - **Examples**: `t3`, `t3a`, `t4g`, `m5`, `m6i`, `mac`, `a1`
+   - **Use cases**: Web servers, small-to-medium databases, dev/test environments.
 2. **Compute Optimized**
-   * High CPU-to-memory ratio.
-   * **Examples**: `c5`, `c5a`, `c5n`
-   * Use cases: Compute-intensive applications like batch processing, media encoding, or scientific modeling.
+   - High CPU-to-memory ratio.
+   - **Examples**: `c5`, `c6i`, `c7g`, `c7gn`
+   - **Use cases**: Batch processing, media encoding, gaming servers, scientific modeling.
 3. **Memory Optimized**
-   * High memory-to-CPU ratio.
-   * **Examples**: `r5`, `r5a`, `x1e`, `u-6tb1.metal`
-   * Use cases: Memory-intensive applications like databases, in-memory caches, and real-time big data analytics.
+   - High memory-to-CPU ratio.
+   - **Examples**: `r5`, `r6i`, `x2idn`, `u-6tb1.metal`
+   - **Use cases**: In-memory caches, relational/NoSQL databases, real-time big data analytics.
 4. **Storage Optimized**
-   * High I/O performance with local storage.
-   * **Examples**: `i3`, `d2`, `h1`
-   * Use cases: Data warehousing, high-performance databases, and large-scale distributed storage.
-5. **Accelerated**
-   * Accelerated computing instances use hardware accelerators, or co-processors, to perform functions, such as floating point number calculations, graphics processing, or data pattern matching, more efficiently than is possible in software running on CPUs.
-   * **Examples**: `p4`, `g4dn`, `inf1`
-   * Use cases: Machine learning training, deep learning and video rendering.
+   - High sequential read/write and local NVMe IOPS.
+   - **Examples**: `i3`, `i4i`, `d2`, `h1`
+   - **Use cases**: Data warehousing, high-IOPS NoSQL databases, distributed file systems.
+5. **Accelerated Computing**
+   - Hardware accelerators/co-processors for ML, graphics, and floating-point workloads.
+   - **Examples**: `p4`, `p5`, `g5`, `inf2`, `trn1`
+   - **Use cases**: ML training/inference, 3D rendering, video transcoding.
 6. **High Performance Computing (HPC)**
-   * High-performance computing instances are purpose built to offer the best price performance for running HPC workloads at scale on AWS. These instances are ideal for applications that benefit from high-performance processors, such as large, complex simulations and deep learning workloads.
-   * **Examples**: Hpc6a, Hpc7a
-   * Use cases: Complex simulations, modeling, and high-performance workloads.
+   - Purpose-built for tightly coupled, compute-intensive HPC workloads at scale.
+   - **Examples**: `hpc6a`, `hpc7a`, `hpc7g`
+   - **Use cases**: Weather modeling, CFD simulations, genomics.
 
-#### **Burstable Instances in Detail**
+## Burstable Instances (T Series)
 
-**Burstable instances** are designed for workloads that have variable or unpredictable CPU requirements. They offer a **baseline performance level** for CPU usage, but they can **burst** beyond that baseline when there is an increase in demand. This allows applications that don’t require continuous high CPU performance to save costs, while still being able to scale up temporarily when needed.
+Designed for variable workloads with a **baseline CPU level** and the ability to **burst** above baseline using **CPU credits**.
 
-**Key Features of Burstable Instances:**
+### CPU Credits
 
-**CPU Credits**:
+- **Accumulation**: Earned when CPU usage is below baseline (up to a cap).
+- **Usage**: Consumed when bursting above baseline.
+- **Monitoring**: Track `CPUCreditBalance` in CloudWatch to avoid throttling or unexpected surplus charges.
 
-* **Credit Accumulation**: Burstable instances accumulate CPU credits when they are idle or not using their full baseline CPU capacity. These credits accumulate over time (up to a maximum limit), and they are used for bursts.
-* **Credit Usage**: When an instance exceeds its baseline, it consumes these accumulated credits. If the credits run out, the instance’s CPU performance will throttle back to its baseline level until more credits are accumulated.
-* **Credit Balance**: You can monitor the credit balance of your burstable instance in the **AWS Management Console** or via **CloudWatch metrics**. If credits run low, you may experience performance degradation until more credits are accumulated.
+### Modes
 
-Modes:
+- **Standard Mode** *(default on `t2`)*: Bursts only while CPU credits remain; throttles back to baseline when depleted.
+- **Unlimited Mode** *(default on `t3`, `t3a`, `t4g`)*: Sustains high CPU as long as needed, billing surplus CPU credits if average utilization exceeds baseline over 24 hours.
 
-* **Standart mode (default):** Baseline + burstable with accumulated CPU credits
-* **Unlimited Mode**: Hight CPU any period whenever required. With additional charges beyond the CPU credit.
+### Common T-Series Types
 
-**Common Burstable Instance Types:**
-
-* **T Series**: These are the most common burstable instances and are designed to handle workloads that require **occasional bursts in CPU** performance.
-  * **Examples**: `t2`, `t3`, `t3a`, `t4g` (Graviton2-based)
-  * **T2 Instances** (older generation): Based on Intel processors. Free tier.
-  * **T3 and T3a Instances**: These are the newer generation burstable instances, and they offer **improved performance** over `t2` instances, with better **cost-to-performance ratios**.
-    * **T3a**: Powered by **AMD** EPYC processor&#x73;**. Cheaper than t3**
-  * **T4g Instances**: Powered by AWS's custom-built **Graviton2** ARM processors, these instances provide cost-effective performance with lower pricing and better energy efficiency for workloads that can run on ARM architecture.
-    * **Key Feature**: Graviton2 processors offer **better price/performance** for applications that can run on ARM, compared to x86-based instances.
+- **`t4g`**: AWS Graviton2 (ARM64) — lowest cost and best price/performance for ARM-compatible workloads.
+- **`t3a`**: AMD EPYC (x86) — lower cost than `t3`.
+- **`t3`**: Intel Xeon (x86) — strong peak x86 price/performance.
+- **`t2`**: Older-generation Intel (eligible for Free Tier).

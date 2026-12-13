@@ -1,141 +1,78 @@
-# EKS Cloud
+# Amazon EKS
 
-Amazon EKS is a managed service that eliminates the need to install, operate and maintain your own k8s control plane on AWS.
+**Amazon Elastic Kubernetes Service (EKS)** is a managed Kubernetes service that runs and scales the Kubernetes control plane for you on AWS.
 
-> **Info:** You are still connecting and managing your cluster via KubeCTL
+> **Info:** You still connect to and manage your cluster using standard `kubectl` commands.
 
-Use ALB to route traffic to your nodes **via the AWS ALB ingress controller**.
+Route HTTP/HTTPS traffic to pods via an ALB or NLB using the **AWS Load Balancer Controller**.
 
-EKS can use for its compıte nodes;
+## Compute Node Options
 
-* EC2 instances
-  * Managed Node groups : Auto scaling is fully managed by AWS
-  * Self managed node groups: Customer can self manage scaling using EC2 ASG
-  * Karpenter : cloud native open source autoscaler
-* Fargate instances
-* External instances (on-premise)
+* **Amazon EC2**:
+  * **Managed Node Groups**: AWS provisions and manages EC2 node lifecycle and upgrades.
+  * **Self-Managed Node Groups**: You manage EC2 Auto Scaling Groups directly.
+  * **Karpenter**: Open-source, cloud-native Kubernetes node autoscaler that provisions right-sized EC2 instances dynamically.
+* **AWS Fargate**: Serverless compute for pods without managing nodes.
+* **Hybrid / External Nodes**: On-premises servers connected to your EKS cluster.
 
-***
+---
 
-#### EKS Add-Ons
+## EKS Add-Ons
 
-**AWS managed Add ons:**
+**AWS-Managed Add-Ons:**
+* **Amazon VPC CNI**: Provides native VPC pod networking.
+* **CoreDNS**: Provides cluster DNS and service discovery.
+* **kube-proxy**: Maintains network rules for Kubernetes Services.
+* **Amazon EKS Pod Identity Agent**: Grants AWS IAM permissions to pods via Kubernetes service accounts.
+* **Storage & Observability**: Amazon EBS CSI Driver, Amazon EFS CSI Driver, Mountpoint for Amazon S3 CSI Driver, CSI Snapshot Controller, Amazon GuardDuty Agent, AWS Distro for OpenTelemetry (ADOT), and Amazon CloudWatch Observability Agent.
 
-* **Amazon VPC CNI plugin for Kubernetes**
-  * Enable pod networking within your cluster.
-* **CoreDNS**
-  * Enable service discovery within your cluster.
-* **Kube-proxy**
-  * Enable service networking within your cluster.
-* **Amazon EKS Pod Identity Agent**
-  * Install EKS Pod Identity Agent to use EKS Pod Identity to grant AWS IAM permissions to pods through Kubernetes service accounts.
-* Amazon GuardDuty agent
-* Amazon EBS CSI Driver
-* Amazon EFS CSI Driver
-* Mountpoint for Amazon S3 CSI Driver
-* CSI snapshot controller
-* AWS Distro for OpenTelemetry
-* Amazon CloudWatch Observability agent
+Third-party and community add-ons: [AWS Marketplace Add-Ons](https://docs.aws.amazon.com/eks/latest/userguide/workloads-add-ons-available-vendors.html) | [Community Add-Ons](https://docs.aws.amazon.com/eks/latest/userguide/community-addons.html)
 
-Third party add ons:
+---
 
-[https://docs.aws.amazon.com/eks/latest/userguide/workloads-add-ons-available-vendors.html](https://docs.aws.amazon.com/eks/latest/userguide/workloads-add-ons-available-vendors.html)
+## EKS Connector
 
-[https://docs.aws.amazon.com/eks/latest/userguide/community-addons.html](https://docs.aws.amazon.com/eks/latest/userguide/community-addons.html)
-
-***
-
-#### EKS Connector
-
-To register and connect any conformant k8s cluster to AWS and visualize it in the Amazon EKS console.(Bring your own k8s cluster to EKS)
+Registers any conformant external Kubernetes cluster so you can view its state and workloads directly in the Amazon EKS Console.
 
 ```bash
 helm -n eks-connector install eks-connector \
-    oci://public.ecr.aws/eks-connector/eks-connector-chart \
-    --set eks.activationCode="<your-activation-code>" \
-    --set eks.activationId="<your-activation-id>" \
-    --set eks.agentRegion="<your-region>"
+  oci://public.ecr.aws/eks-connector/eks-connector-chart \
+  --set eks.activationCode="<your-activation-code>" \
+  --set eks.activationId="<your-activation-id>" \
+  --set eks.agentRegion="<your-region>"
 ```
 
-***
+---
 
-#### EKS CTL
+## `eksctl`
 
-is a CLI tool for easily setting up K8s clusters on AWS.
-
-EKS can deploy:
-
-* EC2 backed nodes
-* Fargate backed nodes
-* To a private cluster on AWS Outposts
+An official CLI tool for creating and managing EKS clusters (EC2 nodes, Fargate profiles, or private clusters on AWS Outposts) using simple commands or declarative YAML configs.
 
 ```bash
-##auto generates name
-##two m5.large worker nodes
-##EC2 instances configured with AWS EKS AMI
-##Deployed in us-west-2 region
-##a dedicated VPC
+# Create a cluster with defaults (auto-generated name, 2x m5.large nodes, dedicated VPC)
 eksctl create cluster
 
-##or use configuration file
+# Create a cluster from a config file
 eksctl create cluster -f cluster.yaml
 ```
 
-***
+---
 
-#### EKS Distro
+## Amazon EKS Distro (EKS-D)
 
-EKS-D is a k8s distribution based on and used by EKS to create reliable and secure k8s clusters.
+[Amazon EKS Distro (EKS-D)](https://distro.eks.amazonaws.com/) is the open-source Kubernetes distribution used by Amazon EKS, packaged for running consistent, secure Kubernetes clusters anywhere (hybrid, on-premises, or local dev/test).
 
-[https://distro.eks.amazonaws.com/](https://distro.eks.amazonaws.com/)
+* **Installation options**: `kubeadm`, `kOps`, **EKS Anywhere**, or third-party tools (Pulumi, Datadog, Sysdig, Kubestack).
+* **Bundled components**: Kubernetes, `etcd`, CoreDNS, [CNI plugins](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/), CSI sidecars, `aws-iam-authenticator`, and Kubernetes Metrics Server.
 
-Use cases:
+---
 
-* Hybrid deployments : consistency between AWS and on-prem
-* Development and Testing : Identical prod and dev environment
-* AWS Services Extension : AWS integration to on premises setups
+## Amazon EKS Anywhere
 
-Installing methods:
+Deployment option for creating and operating self-managed Kubernetes clusters on-premises using **EKS Distro**, with optional visibility in the AWS Management Console.
 
-* Community: kubeadm, kinit, kops
-* Thirt party : Pulumi, DataDog, SysDig, Kubestack
-* **EKS anywhere**
-
-EKS-D comes with the following components:
-
-* [CNI (Container Network Interface) plugins](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)
-* CoreDNS
-* etcd
-* CSI Sidecars
-* aws-iam-authenticator
-* k8s metrics server
-* k8s
-
-***
-
-#### EKS Anywhere
-
-Similar to ECS anywhere. Uses EKS Distro as the k8s distribution. You can manage from AWS Management console.
-
-**Admin Machine** is required to run cluster lifecycle operation
-
-* Does not have continuouslyto run
-* Critical cluster artifacts are saved to the admin machine on creation. eg. kubeconfig file, ssh keys, the full cluster spec yaml
-
-Cluster can be deployed to:
-
-* VMWare vSphere
-* Bare metal (using tinkerbell)
-* AWS Snowball Edge
-* Apache CloudStack
-* Nutanix
-* **Docker**(development clusters)
-
-EKS anywhere open source and free! But you can subscribe for enterprise 24/7 support.
-
-* 1 year 24k $ per cluster
-* 3 year $ 18k per cluster per year
-
-***
+* Requires an **Admin Machine** during cluster lifecycle operations (does not need to stay running continuously; stores critical artifacts like `kubeconfig`, SSH keys, and cluster spec YAML).
+* **Supported targets**: VMware vSphere, Bare Metal (Tinkerbell), AWS Snowball Edge, Apache CloudStack, Nutanix, and **Docker** (local development).
+* **Pricing**: Open-source and free to use; optional 24/7 enterprise support subscription (\$24,000/cluster for 1-year term, or \$18,000/cluster/year for 3-year term).
 
 <figure><img src="../../../../.gitbook/assets/whatis.png" alt=""><figcaption></figcaption></figure>

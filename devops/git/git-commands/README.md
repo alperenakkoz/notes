@@ -1,6 +1,6 @@
-# Git commands
+# Git Commands
 
-Initializing GIT
+## Initializing Git
 
 ```bash
 # Initialize a new Git repository
@@ -10,166 +10,169 @@ git init
 git clone <repository-url>
 ```
 
-#### Staging and commit
+## Staging and Committing
 
 ```bash
-# Stage a specific file (add changes to the staging area)
+# Stage a specific file
 git add <file-name>
-git add . # stages new files and modifications, without deletions
-git add -A # stages all changes
 
-# Commit the staged changes with a message
+# Stage all changes (new, modified, deleted) in the current directory and subdirectories
+git add .
+
+# Stage all changes across the entire repository
+git add -A
+
+# Commit staged changes with a message
 git commit -m "Commit message"
-git commit # open editor to write message
-#(modify the previous commit message and/or include changes
-git commit --amend -m "hello"
+
+# Open default editor to write the commit message
+git commit
+
+# Modify the previous commit message and/or include newly staged changes
+git commit --amend -m "Updated commit message"
 ```
 
-#### Branch commands
+## Branch Commands
 
 ```bash
-# Create a new branch
-git branch <branch-name>
-git branch -a # List all branches (local and remote)
-
-# Switch to a different branch
-git checkout <branch-name>
-# Create and switch to a new branch in one command
-git checkout -b <branch-name>
-
-# Merge changes from another branch into the current branch
-git merge <branch-name>
-
-# Delete a branch (local)
-git branch -d <branch-name>
-
-# Rename a branch (local)
-git branch -m <new-branch-name>
-
-# Delete the remote branch
-git push origin --delete <branch_name>
-
-# Show the current branch you're on
+# Show local branches (highlights current branch)
 git branch
 
-# Push a new branch to the remote repository
+# List all branches (local and remote)
+git branch -a
+
+# Create a new branch
+git branch <branch-name>
+
+# Switch to an existing branch
+git checkout <branch-name>    # or: git switch <branch-name>
+
+# Create and switch to a new branch
+git checkout -b <branch-name> # or: git switch -c <branch-name>
+
+# Merge another branch into the current branch
+git merge <branch-name>
+
+# Delete a merged local branch (-D to force delete)
+git branch -d <branch-name>
+
+# Rename the current local branch
+git branch -m <new-branch-name>
+
+# Push a new branch and set upstream tracking
 git push -u origin <branch-name>
+
+# Delete a remote branch
+git push origin --delete <branch-name>
 ```
 
-#### Reset commands
+## Reset, Revert, and Clean
 
 ```bash
-# Remove a file from the staging area but keep it in the working directory
-git reset <file-name> # --mixed
-# Undo the last commit but keep changes in the working directory (staged)
-git reset --soft HEAD~1 # or <commit-hash>
-# Undo the last commit and discard changes in the working directory
-git reset --hard HEAD~1
-#only affects the working directory and does not touch the staging area.
-git checkout -- <file-name> # or . instead of -- <file-name> 
-#-x: Remove all untracked files, including ignored files
-#-d: Remove untracked directories in addition to untracked files.
-#-f: Force the clean operation.Git won’t remove files unless you explicitly pass -f
-git clean -xdf
+# Unstage a file while keeping working directory changes (--mixed is default)
+git reset <file-name>
 
-# Discard changes in a file (revert to the last commit's state)
-git checkout -- <file-name>
+# Undo the last commit but keep changes staged
+git reset --soft HEAD~1
+
+# Undo the last commit and discard all working directory and staged changes
+git reset --hard HEAD~1
+
+# Discard unstaged changes in a file (does not touch the staging area)
+git checkout -- <file-name>   # or: git restore <file-name>
+
+# Remove untracked files and directories (-x includes ignored files, -d directories, -f force)
+git clean -xdf
 
 # Remove a file from both the staging area and working directory
 git rm <file-name>
 
-# Revert a specific commit by its hash
-# It’s different from git reset because git revert does not alter the commit history
-# new commit
+# Revert a commit safely by creating a new inverse commit (does not rewrite history)
 git revert <commit-hash>
-git revert HEAD~0
+git revert HEAD
 ```
 
-#### Git remote commands
+## Remote Commands
 
 ```bash
-# Push changes to the remote repository (usually to 'origin')
-git push <remote repo alias> <remote branch>
+# Push changes to a remote branch
+git push <remote> <branch-name>
 
-# Pull changes from the remote repository
+# Fetch and merge changes from a remote branch
 git pull origin <branch-name>
 
-# Fetch changes from the remote without merging them (updates refs)
+# Fetch remote updates without merging
 git fetch
 
-# View detailed information about a repository's remotes
+# View configured remotes and their URLs
 git remote -v
 
-# Add a new remote to your repository
+# Add or remove a remote
 git remote add <name> <url>
-
-# Remove a remote from your repository
 git remote remove <name>
 
-# List all remote branches
+# List remote-tracking branches
 git branch -r
 
-# Set up tracking for a remote branch
+# Set upstream tracking for a local branch
 git branch --set-upstream-to=origin/<branch-name> <branch-name>
 ```
 
-#### Git stashing : useful when you want to temporarily save your changes without committing them
+## Stashing
+
+Temporarily save uncommitted changes without creating a commit:
 
 ```bash
-# Save changes in the stash
+# Stash tracked changes
 git stash
 
-# Save changes and include untracked files
+# Stash changes including untracked files
 git stash -u
 
-# List all stashed changes
+# List all stashes
 git stash list
 
-# Apply the most recent stash
+# Apply the most recent stash (keeps it in the stash list)
 git stash apply
 
 # Apply a specific stash
 git stash apply stash@{n}
 
-# Drop the most recent stash
+# Apply and remove the most recent stash
+git stash pop
+
+# Delete the most recent stash
 git stash drop
 
-# Clear all stashes
+# Delete all stashes
 git stash clear
-
-# Pop the most recent stash (apply and remove it from the stash)
-git stash pop
 ```
 
-#### other commands
+## Inspection & Other Commands
 
 ```bash
-# Check the status of your working directory (modified, staged, etc.)
+# Check working directory and staging status
 git status
+git status -uall # Show all untracked files individually
 
-# View commit history (log of commits)
-git log --name-only #for looking filenames
-git log -n 1 # the last commit
+# View commit history
+git log --name-only # Include changed filenames
+git log -n 1        # Show only the latest commit
 
-# Show differences between the working directory and the last commit
-git diff # --cached for staging instead of working directory
+# View unstaged differences (--cached / --staged for staged changes)
+git diff
+git diff --cached
 
-# View details about a specific commit
+# Show details and diff of a specific commit
 git show <commit-hash>
 
-# Create a tag at the current commit
+# Create and list tags
 git tag <tag-name>
-
-# List all tags in the repository
 git tag
 
-# Show a summary of all changes in a repository
-git status -uall
-
-# View configuration settings for Git
+# View Git configuration
 git config --list
 
 # Show the author and commit for each line of a file
 git blame <file-name>
-
 ```

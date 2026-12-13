@@ -1,71 +1,54 @@
 # Tests
 
-### Quality Gates <a href="#id-7fe7" id="id-7fe7"></a>
+Reference: [GeeksforGeeks — Types of Software Testing](https://www.geeksforgeeks.org/software-testing/types-software-testing/)
 
-**Quality gates** are **milestones** where a code is checked for compliance with predefined criteria before moving to the next phase of CI/CD processes.
+## Quality Gates
 
-It consist of a measure, a comparison operator, and an error value.
+**Quality gates** are automated checkpoints in a CI/CD pipeline where code must meet predefined criteria before advancing to the next stage. Each condition consists of a **metric**, a **comparison operator**, and an **error threshold**.
 
-#### Test Report <a href="#id-2fa9" id="id-2fa9"></a>
+## Test Reports
 
-A test report is a document that records data obtained from an evaluation experiment in an organized manner, describes the environment or operating conditions, and compares test results with test objectives.
+A **test report** records test execution results, describes the environment and conditions, and compares actual outcomes against expected test objectives.
 
-### **TESTS**
+## Types of Software Tests
 
-#### Unit Testing <a href="#id-84a4" id="id-84a4"></a>
+### Unit Testing
 
-A software testing procedure that examines **individual software units**. Usually functions.
+Tests **individual units** of code (typically functions or methods) in isolation to verify each unit meets its design requirements and behaves as expected.
 
-> _The purpose of unit tests is to ensure that each software unit meets its design requirements and behaves as expected._
+### Code Quality Testing
 
-#### Code Quality Testing <a href="#id-55f8" id="id-55f8"></a>
+Evaluates the long-term readability and maintainability of source code using static analysis tools to flag error-prone patterns, code smells, or security issues. High code quality improves:
+* Readability and consistency
+* Maintainability and reusability
+* Effectiveness, testability, and robustness
 
-**Code quality** denotes the usefulness and maintainability of the code in the long term. Code analysis tools read a code and tell if it is structured in a way that is likely to cause bugs or security issues.
+### Smoke Testing (Build Verification Testing)
 
-High-quality code reduces development time and effort and impacts the overall quality of software in terms of:
+Quick, shallow tests run on a new build to verify that core functionality is **stable** enough to proceed to deeper testing phases.
 
-* readability
-* consistency
-* maintenance
-* reusability
-* effectiveness
-* testability
-* robustness
+### Performance Testing
 
-#### Smoke Testing ( build verificiation testing) <a href="#c547" id="c547"></a>
+Measures how an application behaves under a specific workload to identify and eliminate bottlenecks across:
+* **Speed** (response time)
+* **Scalability** (handling growth in load)
+* **Stability** (reliability under sustained load)
 
-A software testing method that is used to determine if a new software build is ready for the next testing phase. Smoke tests are designed to verify that the delivered software build is **stable**.
+### Regression Testing
 
-#### Performance Testing <a href="#id-5eaf" id="id-5eaf"></a>
+Verifies that existing functionality still works after code changes and catches unintended side effects. Common approaches:
+* **Retest all** (overall testing)
+* **Selective testing**
+* **Prioritized testing**
 
-It’s used to detect how software performs in terms of responsiveness and stability under a particular workload. The main goal of performance testing is to find and remove performance bottlenecks.
+### Vulnerability Testing
 
-* Speed
-* Scalability
-* Stability
+Automated **vulnerability scanning** that inspects code, dependencies, or infrastructure for known security weaknesses (CVEs) and misconfigurations.
 
-#### Regression Test <a href="#e451" id="e451"></a>
+### End-to-End (E2E) Testing
 
-A form of software testing that confirms or denies the functionality of software components after system changes. This kind of testing also finds bugs you may have introduced unintentionally when making changes.
+Simulates real user workflows across a complete production-like environment, validating dependencies, data integrity, external interfaces, and database connectivity.
 
-Methods;
+### User Interface (UI) Testing
 
-* Overall testing
-* Selective testing
-* Prioritized Testing
-
-#### Vulnerability Testing <a href="#id-11f7" id="id-11f7"></a>
-
-A **vulnerability scan** is a high-level test that searches out and reports potential known security risks.
-
-#### End-to-End Testing <a href="#id-3ad2" id="id-3ad2"></a>
-
-A software testing method that **simulates** a complete application **production environment**. The purpose is to test the entire software product for dependencies, data integrity, and connectivity with other systems, interfaces, and databases.
-
-#### User Interface Testing <a href="#bf19" id="bf19"></a>
-
-It applies to all interface elements of an application. UI testing focuses on two aspects: **behavior and errors.** The goal of UI testing is to ensure all UI elements meet performance and functionality requirements and are free from defects.
-
-[https://www.geeksforgeeks.org/software-testing/types-software-testing/](https://www.geeksforgeeks.org/software-testing/types-software-testing/)
-
-<br>
+Validates all visual and interactive elements of an application, focusing on **behavior** and **error handling** to ensure the UI meets functional and usability requirements.

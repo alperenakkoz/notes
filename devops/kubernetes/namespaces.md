@@ -1,50 +1,49 @@
 # Namespaces
 
-[Namespaces | Kubernetes](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/)
+Source: [Kubernetes Docs — Namespaces](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/)
 
-In Kubernetes, _namespaces_ provide a mechanism for isolating groups of resources within a single cluster. Names of resources need to be unique within a namespace, but not across namespaces. Namespace-based scoping is applicable only for namespaced [objects](https://kubernetes.io/docs/concepts/overview/working-with-objects/#kubernetes-objects) _(e.g. Deployments, Services, etc.)_ and not for cluster-wide objects _(e.g. StorageClass, Nodes, PersistentVolumes, etc.)_.
+**Namespaces** isolate groups of resources within a single Kubernetes cluster. Resource names must be unique within a namespace, but not across namespaces.
 
-Namespaces cannot be nested inside one another and each Kubernetes resource can only be in one namespace.
+- Applies only to **namespaced objects** (e.g., Deployments, Services, Pods), not **cluster-wide objects** (e.g., StorageClasses, Nodes, PersistentVolumes).
+- Namespaces cannot be nested, and each namespaced resource belongs to exactly one namespace.
 
-#### When to Use Multiple Namespaces <a href="#id-81fa" id="id-81fa"></a>
+## When to Use Multiple Namespaces
 
-For clusters with a few to tens of users, you should not need to create or think about namespaces at all.
+- Small clusters with a few users typically do not need multiple namespaces.
+- Use namespaces to divide cluster resources across teams or environments (e.g., with [ResourceQuotas](https://kubernetes.io/docs/concepts/policy/resource-quotas/)).
+- Use [labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels) rather than separate namespaces to distinguish versions of the same software.
 
-Namespaces are a way to divide cluster resources between multiple users (via [resource quota](https://kubernetes.io/docs/concepts/policy/resource-quotas/)).
+## Initial Namespaces
 
-It is not necessary to use multiple namespaces to separate slightly different resources, such as different versions of the same software: use [labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels) to distinguish resources within the same namespace.
+- **`default`**: Default namespace for objects with no other namespace specified.
+- **`kube-node-lease`**: Holds [Lease](https://kubernetes.io/docs/concepts/architecture/leases/) objects for node [heartbeats](https://kubernetes.io/docs/concepts/architecture/nodes/#node-heartbeats), allowing the control plane to detect node failures.
+- **`kube-public`**: Readable by *all* clients (including unauthenticated ones), reserved by convention for publicly readable cluster info.
+- **`kube-system`**: Namespace for objects created by the Kubernetes system.
 
-#### Initial namespaces <a href="#id-700c" id="id-700c"></a>
+> **Info:** Avoid creating namespaces prefixed with `kube-`, as that prefix is reserved for Kubernetes system namespaces.
 
-**default :** Kubernetes includes this namespace so that you can start using your new cluster without first creating a namespace.
-
-**kube-node-lease** : This namespace holds [Lease](https://kubernetes.io/docs/concepts/architecture/leases/) objects associated with each node. Node leases allow the kubelet to send [heartbeats](https://kubernetes.io/docs/concepts/architecture/nodes/#node-heartbeats) so that the control plane can detect node failure.
-
-**kube-public** : This namespace is readable by _all_ clients (including those not authenticated). The public aspect of this namespace is only a convention, not a requirement.
-
-**kube-system** : The namespace for objects created by the Kubernetes system.
-
-> Avoid creating namespaces with the prefix `kube-`, since it is reserved for Kubernetes system namespaces.
+## Common Commands
 
 ```bash
-#all namespaces
-kubectl get namespace
+# List all namespaces
+kubectl get namespaces
 
-kubectl run nginx --image=nginx --namespace=<insert-namespace-name-here>
-kubectl get pods --namespace=<insert-namespace-name-here>
+# Run or list resources in a specific namespace
+kubectl run nginx --image=nginx --namespace=<namespace>
+kubectl get pods --namespace=<namespace>
 
-kubectl create namespace NAME
+# Create a namespace
+kubectl create namespace <name>
+
+# Inspect a namespace
+kubectl describe namespace <name>
 ```
 
-#### Setting the namespace preference <a href="#id-938e" id="id-938e"></a>
+## Setting the Default Namespace in Context
 
 ```bash
-kubectl config set-context --current --namespace=<insert-namespace-name-here>
-# Validate it
+kubectl config set-context --current --namespace=<namespace>
+
+# Verify the active namespace
 kubectl config view --minify | grep namespace:
-```
-
-```bash
-#Troubleshooting
-kubectl describe namespace NameOfNS
 ```

@@ -1,44 +1,43 @@
 # StatefulSets
 
-A StatefulSet runs a group of Pods, and **maintains a sticky identity for each of those Pods**. **This is useful for managing applications that need persistent storage or a stable, unique network identity.**
+Source: [Kubernetes Docs — StatefulSets](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/)
 
-Manages the deployment and scaling of a set of [Pods](https://kubernetes.io/docs/concepts/workloads/pods/), _and provides guarantees about the **ordering and uniqueness**_**&#x20;of these Pods**.
+A **StatefulSet** manages the deployment and scaling of [Pods](https://kubernetes.io/docs/concepts/workloads/pods/) while maintaining a **sticky identity** and guarantees about **ordering and uniqueness**—ideal for stateful applications requiring persistent storage or stable network identities.
 
-#### Limitations <a href="#id-3ee1" id="id-3ee1"></a>
+## Limitations
 
-* The storage for a given Pod must be provisioned.
-* Deleting and/or scaling a StatefulSet down will _not_ delete the volumes associated with the StatefulSet.
-* StatefulSets currently require a [Headless Service](https://kubernetes.io/docs/concepts/services-networking/service/#headless-services) to be responsible for the network identity of the Pods.
-* **StatefulSets do not provide any guarantees on the termination of pods when a StatefulSet is deleted**. To achieve ordered and graceful termination of the pods in the StatefulSet, it is possible to scale the StatefulSet down to 0 prior to deletion.
+- Storage for each Pod must be provisioned (typically via `volumeClaimTemplates` and a `StorageClass`).
+- Deleting or scaling down a StatefulSet does **not** delete its associated volumes.
+- Requires a [Headless Service](https://kubernetes.io/docs/concepts/services-networking/service/#headless-services) to provide each Pod's stable DNS identity.
+- Deleting a StatefulSet does **not** guarantee ordered Pod termination; scale replicas down to `0` before deleting for ordered graceful shutdown.
 
-#### Pod Identity ordinal <a href="#a348" id="a348"></a>
+## Pod Identity & Ordinals
 
-For a StatefulSet with N [replicas](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#replicas), each Pod in the StatefulSet will be assigned an integer ordinal, that is unique over the Set. By default, pods will be assigned ordinals from 0 up through N-1.
+For a StatefulSet with $N$ [replicas](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#replicas), each Pod gets a unique integer ordinal from `0` to `N-1` (e.g., `web-0`, `web-1`, `web-2`).
 
-#### Update strategies <a href="#abfd" id="abfd"></a>
+## Update Strategies
 
-A StatefulSet’s `.spec.updateStrategy` field allows you to configure and disable automated rolling updates for the Pods in a StatefulSet. There are two possible values:
+Configured via `.spec.updateStrategy.type`:
 
-`OnDelete`: The StatefulSet controller will not automatically update the Pods in a StatefulSet. Users must manually delete Pods to cause the controller to create new Pods that reflect modifications made to a StatefulSet's `.spec.template`.
+- **`RollingUpdate`** *(default)*: Automated rolling updates in reverse ordinal order.
+- **`OnDelete`**: Controller does not automatically update Pods; you must manually delete Pods for them to be recreated with the updated `.spec.template`.
 
-`RollingUpdate`: The `RollingUpdate` update strategy implements automated, rolling updates for the Pods in a StatefulSet. This is the **default** update strategy.
+## Deployment and Scaling Guarantees
 
-#### Deployment and Scaling Guarantees <a href="#id-493f" id="id-493f"></a>
-
-* For a StatefulSet with N replicas, when Pods are being deployed, they are created sequentially, in order from {0..N-1}.
-* When Pods are being deleted, they are terminated in _reverse order_, from {N-1..0}.
-* Before a scaling operation is applied to a Pod, all of its predecessors must be Running and Ready.
-* Before a Pod is terminated, all of its successors must be completely shutdown.
+- Pods are created sequentially from `{0..N-1}`.
+- Pods are terminated in reverse order from `{N-1..0}`.
+- Before scaling a Pod, all predecessors must be `Running` and `Ready`.
+- Before terminating a Pod, all successors must be completely shut down.
 
 ```bash
 # Describe a StatefulSet
 kubectl describe statefulsets.apps nginx
 ```
 
-#### [Understanding ReplicaSet vs. StatefulSet vs. DaemonSet vs. Deployments — Semaphore](https://semaphoreci.com/blog/replicaset-statefulset-daemonset-deployments) <a href="#e864" id="e864"></a>
+## Manifest
 
 ```yaml
-# headless service
+# Headless Service
 apiVersion: v1
 kind: Service
 metadata:
@@ -47,8 +46,8 @@ metadata:
     app: nginx
 spec:
   ports:
-  - port: 80
-    name: web
+    - port: 80
+      name: web
   clusterIP: None
   selector:
     app: nginx
@@ -60,34 +59,34 @@ metadata:
 spec:
   selector:
     matchLabels:
-      app: nginx # has to match .spec.template.metadata.labels
+      app: nginx # Must match .spec.template.metadata.labels
   serviceName: "nginx"
-  replicas: 3 # by default is 1
-  minReadySeconds: 10 # by default is 0
+  replicas: 3 # Default is 1
+  minReadySeconds: 10 # Default is 0
   template:
     metadata:
       labels:
-        app: nginx # has to match .spec.selector.matchLabels
+        app: nginx # Must match .spec.selector.matchLabels
     spec:
       terminationGracePeriodSeconds: 10
       containers:
-      - name: nginx
-        image: registry.k8s.io/nginx-slim:0.24
-        ports:
-        - containerPort: 80
-          name: web
-        volumeMounts:
-        - name: www
-          mountPath: /usr/share/nginx/html
+        - name: nginx
+          image: registry.k8s.io/nginx-slim:0.24
+          ports:
+            - containerPort: 80
+              name: web
+          volumeMounts:
+            - name: www
+              mountPath: /usr/share/nginx/html
   volumeClaimTemplates:
-  - metadata:
-      name: www
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: "my-storage-class"
-      resources:
-        requests:
-          storage: 1Gi
+    - metadata:
+        name: www
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: "my-storage-class"
+        resources:
+          requests:
+            storage: 1Gi
 ```
 
-<br>
+Related: [Understanding ReplicaSet vs. StatefulSet vs. DaemonSet vs. Deployments — Semaphore](https://semaphoreci.com/blog/replicaset-statefulset-daemonset-deployments)

@@ -1,25 +1,27 @@
 # Hostname
 
+See [Amazon EC2 Instance Hostname Types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-naming.html).
+
+## Changing Hostname on Linux
+
 ```bash
 hostname
 
-##ensure your cloud init configuration will preserve host name changes
+# Ensure cloud-init preserves hostname changes across reboots (set preserve_hostname: true)
 sudo nano /etc/cloud/cloud.cfg
 
-sudo hostnamectl set-hostname abc.com
+sudo hostnamectl set-hostname my-host.example.com
 sudo reboot
 ```
 
-IPv4 only;
+## EC2 Private DNS Hostname Types
 
-Us-east-1 : private ipv4.ec2.internal       ip-10-24-34-0.ec2.internal
+### IP-Based Naming (IPv4)
 
-other regions: private ipv4.region name.compute.internal ip-10-24-34-0.ca-central-1.compute.internal
+- **`us-east-1`**: `ip-<private-ipv4>.ec2.internal` (e.g., `ip-10-24-34-0.ec2.internal`)
+- **Other Regions**: `ip-<private-ipv4>.<region>.compute.internal` (e.g., `ip-10-24-34-0.ca-central-1.compute.internal`)
 
-***
+### Resource-Based Naming (IPv6-only, or optional on IPv4 / dual-stack)
 
-If dual stack you can choose. If IPv6 uses this;
-
-Us-east-1: ec2-instance-id.ec2.internal
-
-other regions: private-ipv4-address.region name.compute.internal
+- **`us-east-1`**: `<instance-id>.ec2.internal` (e.g., `i-0123456789abcdef0.ec2.internal`)
+- **Other Regions**: `<instance-id>.<region>.compute.internal` (e.g., `i-0123456789abcdef0.ca-central-1.compute.internal`)

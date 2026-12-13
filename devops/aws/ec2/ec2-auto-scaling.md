@@ -1,102 +1,74 @@
 # EC2 Auto Scaling
 
-**Auto Scaling** in Amazon EC2 allows you to automatically scale the number of instances in your application up or down to meet changing traffic demands. It helps ensure that you have the right amount of compute capacity available at any time to meet the demands of your application, without over-provisioning or under-provisioning resources.
+**Amazon EC2 Auto Scaling** automatically scales the number of EC2 instances up or down to match traffic demand, ensuring availability without over- or under-provisioning.
 
-### **Auto Scaling Groups (ASG)**
+## Auto Scaling Groups (ASG)
 
-An **Auto Scaling group** contains a collection of EC2 instances that are treated as a group for the purposes of automatic scaling and management.&#x20;
+An **Auto Scaling group** manages a logical collection of EC2 instances for automated scaling and health replacement.
 
-Automatic scaling can occur via:
+> **Info:** ASGs scale EC2 instances (including ECS/EKS on EC2). **AWS Fargate does not use EC2 ASGs.**
 
-* **Capacity Settings :** set the expected range of capacity
-  * Manual Scaling
-* **Health Check Replacements :** replaces instances if they are determined unhealthy.
-  * EC2 or ELB health checks
-* **Scaling Policies** : set complex rules to determine when to scale up or down
-  * Simple Scaling
-  * Step Scaling
-  * Target Tracking Scaling
-  * Predictive Scaling : Triggers scaling by **analyzing historical load data** to detect **daily** or **weekly** patterns in traffic flows.&#x20;
-    * You need a forecast 24 hour CloudWatch data before you can create this.
-    * Use the last 14 days of data to tweak the policy
-    * Produces hourly forecast for capacity requirements for the next 48 hours
-    * Update every 6 hours using the latest CloudWatch data.
+Scaling triggers include:
 
-> ASGs are used to scale EC2 instances. ECS/EKS with EC2 will work. Fargate _**does not use**_ ASGs.
+- **Manual Scaling**: Adjusting capacity settings directly.
+- **Health Check Replacements**: Automatically terminating and replacing unhealthy instances.
+- **Dynamic Scaling Policies**: Simple, Step, and Target Tracking scaling.
+- **Predictive Scaling**: Analyzes historical CloudWatch load data to detect daily/weekly patterns and scale proactively:
+  - Requires at least **24 hours** of historical CloudWatch data (uses up to the last **14 days** to refine forecasts).
+  - Generates hourly capacity forecasts for the next **48 hours**, refreshed every **6 hours**.
 
-#### **Capacity Settings (manual scaling)**:
+### Capacity Settings
 
-* **Minimum Size**: The minimum number of instances that should always be running. If your Auto Scaling group goes below this number, Auto Scaling will automatically launch new instances.
-* **Maximum Size**: The maximum number of instances that can be launched in the Auto Scaling group. If your scaling policies request more instances than this maximum, Auto Scaling will cap the scaling action.
-* **Desired Capacity**: The number of instances that you want the Auto Scaling group to run. Auto Scaling will try to maintain this number of instances, scaling up or down based on the demand.
+- **Minimum Size**: Minimum number of instances always kept running (ASG automatically launches instances to maintain this floor).
+- **Maximum Size**: Upper bound on the number of instances the ASG can launch.
+- **Desired Capacity**: Target number of instances the ASG actively maintains.
 
-> ASG will always lunch instances to meet the minimum size capacity.
+### Health Check Replacements
 
-#### Health Check Replacements
+When an instance fails a health check, the ASG terminates and replaces it automatically:
 
-Health check replacements is when an ASG replaces if the instance is considered unhealthy. If an instance fails the health check, it will be **terminated** and replaced automatically.
+- **EC2 Health Check** *(default)*: Monitors EC2 system and instance status checks.
+- **ELB Health Check**: Monitors application-level health via Elastic Load Balancer probes (path, port, and status code).
 
-* **EC2 Health Check**: Checks the health status of the EC2 instance itself.
-* **ELB Health Check**: Checks the health of the instance based on Elastic Load Balancer (ELB) health checks. ELB pings an HTTP endpoint at a specific path, port and status code.
+### ELB Integration
 
-#### ELB Integration
-
-ELB can be attached to your ASG. For Classic LB you can directly associate but with ALB, NLB, GWLB are associated via their target groups. Main advantage is using ELB health checks.
+Attach an ELB to an ASG to distribute traffic and enable ELB health checks (CLB attaches directly; ALB, NLB, and GWLB attach via **Target Groups**):
 
 ```bash
 aws autoscaling attach-load-balancer-target-groups \
---auto-scaling-group-name my-asg \
---target-group-arns ...
+  --auto-scaling-group-name my-asg \
+  --target-group-arns arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/my-tg/1234567890abcdef
 ```
 
-#### [**Dynamic Scaling Policy**](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html)
+## [Dynamic Scaling Policies](https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html)
 
-Dynamic scaling policies are how much ASG should change capacity. Policies are triggered by based on CloudWatch Alarms.
+Triggered by **CloudWatch Alarms** to adjust ASG capacity:
 
-* **Target Tracking**:
-  * Automatically scales the capacity of your ASG based on a target metric value.
-  * Example: If the target CPU utilization is set to 50%, Auto Scaling will adjust the number of instances to maintain the target CPU utilization at that value. ASGAverageCPUUtilization etc.
-* **Step Scaling Policy**:
-  * Change capacity in either direction by a certain amount at **different thresholds (steps)** when a CloudWatch Alram is repeatedly triggered.
-* **Simple Scaling Policy**:
-  * Simply change capacity in either direction by a certain amount when a CloudWatch Alarm is triggered.
-  * Scale in and out different policies. You create an alarm for each policy.
-  * **It' recommended to not use this. If you are using this use it with cooldown period.**
-  * For example: If CPU utilization exceeds 80% for 5 minutes, increase the desired capacity by 1 instance.
+- **Target Tracking Scaling**: Automatically adjusts capacity to keep a metric near a target value (e.g., maintain `ASGAverageCPUUtilization` at 50%). Automatically creates 2 CloudWatch alarms (scale-out and scale-in).
+- **Step Scaling Policy**: Scales capacity in variable steps depending on the size of the alarm breach.
+- **Simple Scaling Policy**: Adds or removes a fixed capacity when an alarm triggers, then waits for a **cooldown period**. *(AWS recommends Target Tracking or Step Scaling over Simple Scaling.)*
 
-> Target tracking policy will create 2 cloudwatch alarm where as simple and step scaling policy you have to create those alarms yourself (unless you're using the AWS Management Console)
+> **Info:** Target Tracking automatically manages its 2 CloudWatch alarms; for Simple and Step Scaling, you create alarms yourself (unless configured through the AWS Console).
 
-Adjustment Types determine how capacity should change and is **only for Simple and Step scaling** policies:
+**Adjustment Types** *(Simple and Step Scaling only)*:
 
-* **ChangeInCapacity** : based on scaling adjustment
-* **ExactCapacity** : to an exact number
-* **PercentChangeInCapacity :** by a percentage
+- `ChangeInCapacity`: Add/remove a specific number of instances.
+- `ExactCapacity`: Set desired capacity to an exact number.
+- `PercentChangeInCapacity`: Adjust capacity by a percentage.
 
-***
+## [Termination Policies](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html)
 
-#### [**Termination Policies**](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html)
+Determine which instances the ASG terminates first when scaling in.
 
-When an Auto Scaling group needs to **scale down** (reduce capacity), it has to determine which instance to terminate. The **termination policy** defines this.
+> **Info:** You can also implement a **custom termination policy** using an AWS Lambda function.
 
-> **You can create a custom termination policy by invoking o Lambda Function.**
-
-Common termination policies include:
-
-* `Default` – Terminate instances according to the default termination policy.
-
-1. Determine whether any of the instances can be terminated to improve alignment with the specified [allocation strategy](https://docs.aws.amazon.com/autoscaling/ec2/userguide/allocation-strategies.html) for the Auto Scaling group. If no instances are identified for optimization, or there are multiple instances to choose from, the evaluation continues.
-2.  Determine whether any of the instances use outdated configurations, prioritizing in this order:
-
-    1. First, check for instances launched with a launch configuration.
-    2. Then, check for instances launched using a different launch template instead of the current launch template.
-    3. Finally, check for instances using the oldest version of the current launch template.
-
-    If no instances with outdated configurations are found, or there are multiple instances to choose from, the evaluation continues.
-3. Determine whether any of the instances are closest to the next billing hour. If multiple instances are equally close, choose one at random.
-
-* `AllocationStrategy` – Terminate instances in the Auto Scaling group to align the remaining instances to the allocation strategy for the type of instance that is terminating (either a Spot Instance or an On-Demand Instance).&#x20;
-* `OldestLaunchTemplate` – Terminate instances that have the oldest launch template. With this policy, instances that use the noncurrent launch template are terminated first, followed by instances that use the oldest version of the current launch template.
-* `OldestLaunchConfiguration` – Terminate instances that have the oldest launch configuration. This policy is useful when you're updating a group and phasing out the instances from a previous configuration. With this policy, instances that use the noncurrent launch configuration are terminated first.
-* `ClosestToNextInstanceHour` – Terminate instances that are closest to the next billing hour.&#x20;
-* `NewestInstance` – Terminate the newest instance in the group. This policy is useful when you're testing a new launch configuration but don't want to keep it in production.
-* `OldestInstance` – Terminate the oldest instance in the group. This option is useful when you're upgrading the instances in the Auto Scaling group to a new EC2 instance type.&#x20;
+- **`Default`**:
+  1. Checks if terminating an instance improves alignment with the group's [allocation strategy](https://docs.aws.amazon.com/autoscaling/ec2/userguide/allocation-strategies.html).
+  2. Prioritizes instances with outdated configurations: launch configuration → older launch template → older version of the current launch template.
+  3. Picks the instance closest to its next billing hour (or random if tied).
+- **`AllocationStrategy`**: Aligns remaining instances with the configured Spot/On-Demand allocation strategy.
+- **`OldestLaunchTemplate`**: Terminates instances using non-current or oldest launch template versions first.
+- **`OldestLaunchConfiguration`**: Terminates instances using the oldest launch configuration first.
+- **`ClosestToNextInstanceHour`**: Terminates instances closest to the next billing hour.
+- **`NewestInstance`**: Terminates the most recently launched instance (useful when testing new templates).
+- **`OldestInstance`**: Terminates the oldest instance first (useful when cycling to a newer instance type).

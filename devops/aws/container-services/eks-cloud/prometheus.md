@@ -1,56 +1,39 @@
-# Prometheus
+# Prometheus & Grafana
 
-is an open-source **systems monitoring and alerting toolkit** originally built at SoundCloud.
+## Prometheus
 
-Prometheus collects and stores its metrics as time series data. It's a **timeseries database**.
+**Prometheus** is an open-source systems monitoring and alerting toolkit (originally built at SoundCloud) that stores metrics as **time-series data**.
 
-Main features;
+### Key Features
 
-* a multi-dimensional data model with time series data identified by metric name and key/value pairs
-* PromQL, a flexible query language to leverage this dimensionality
-* no reliance on distributed storage; single server nodes are autonomous
-* time series collection happens via a pull model over HTTP
-* pushing time series is supported via an intermediary gateway
-* targets are discovered via service discovery or static configuration
-* multiple modes of graphing and dashboarding support
+* Multi-dimensional data model (metric name + key/value labels).
+* **PromQL**: Flexible query language for aggregating and alerting on time-series data.
+* Autonomous single-server nodes with no reliance on distributed storage.
+* Pull-based metric scraping over HTTP (with optional Pushgateway for short-lived batch jobs).
+* Target discovery via service discovery or static configuration.
 
-Prometheus values reliability.\
-You can always view what statistics are available about your system, even under failure conditions.
-
-**If you need 100% accuracy, such as for per-request billing, Prometheus is not a good choice as the collected data will likely not be detailed and complete enough.**
-
-In such a case you would be best off using some other system to collect and analyze the data for billing, and Prometheus for the rest of your monitoring.
+> **Info:** Prometheus prioritizes reliability and availability over 100% per-request completeness—it is not suited for exact per-request billing, where a dedicated transactional/billing system should be used.
 
 <figure><img src="../../../../.gitbook/assets/image (4).png" alt=""><figcaption></figcaption></figure>
 
-1. Prometheus scrapes metrics from **instrumented jobs**, either directly or via an intermediary push gateway for short-lived jobs.
-2. **Grafana** or other API consumers can be used to visualize.
-3. It stores all scraped samples locally and runs rules over this data to either aggregate and record new time series from existing data or generate alerts.
+1. Prometheus scrapes metrics from instrumented targets (or a Pushgateway).
+2. Scraped samples are stored locally and evaluated against recording and alerting rules.
+3. **Grafana** (or other API consumers) queries Prometheus to visualize dashboards.
 
-***
+---
 
-#### Amazon Managed Service for Prometheus(AMP)
+## Amazon Managed Service for Prometheus (AMP)
 
-Amazon Managed Service for Prometheus (AMP) is a Prometheus-compatible monitoring service for container infrastructure and application metrics.
+**AMP** is a fully managed, Prometheus-compatible monitoring service for container infrastructure and application metrics at scale.
 
-AMP is a fully-managed Prometheus Server Environment
-
-**AMP makes it easy for customers to securely monitor container environments at scale.**
-
-**You can use Amazon Managed Service for Grafana (AMSG)** to visualize data within AMP.
-
-**You can also use AWS Distro for OpenTelemetry (ADOT)** to ingest application metrics from your environment with AMP.
+* Integrates with **AWS Distro for OpenTelemetry (ADOT)** and Prometheus agents to ingest metrics.
+* Pairs seamlessly with **Amazon Managed Grafana (AMG)** for visualization.
 
 <figure><img src="../../../../.gitbook/assets/getting-started-blog.png" alt=""><figcaption></figcaption></figure>
 
-***
+---
 
-#### Grafana
+## Grafana & Amazon Managed Grafana (AMG)
 
-is an open source analytics and interactive visualization web app. Commonly used along with timeseries databases like; Prometheus, InfluxDB or graphite.
-
-***
-
-#### Amazon Managed Service for Grafana
-
-AMG is a fullt managed and secure data visualization service that you can use to instantly query, correlate and visualize operation metrics, logs and traces from multiple sources.
+* **Grafana**: Open-source analytics and visualization web application commonly used with time-series databases like Prometheus, InfluxDB, and Graphite.
+* **Amazon Managed Grafana (AMG)**: Fully managed, secure Grafana service on AWS for querying, correlating, and visualizing operational metrics, logs, and traces across multiple data sources.

@@ -1,5 +1,7 @@
 # ViewModel
 
-İdeally for every View you need to create a ViewModel. It's for not exposing more than necessary or the current model doesn't satisfy the necessary conditions for that view.
+Ideally, create a dedicated **ViewModel** for each view. It prevents over-exposing domain model properties and lets you shape or combine data from multiple models to match exactly what the view needs.
 
-[https://dotnettutorials.net/lesson/view-model-asp-net-core-mvc/](https://dotnettutorials.net/lesson/view-model-asp-net-core-mvc/)
+## Source
+
+- [ViewModel in ASP.NET Core MVC (Dot Net Tutorials)](https://dotnettutorials.net/lesson/view-model-asp-net-core-mvc/)

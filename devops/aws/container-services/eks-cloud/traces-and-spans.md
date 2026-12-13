@@ -1,9 +1,9 @@
 # Traces and Spans
 
-A trace is data/execution path through the system, and can be thought of asa a directed acyclic graph (DAG) of spans.
+In distributed tracing (such as OpenTelemetry, Jaeger, and AWS X-Ray), **traces** and **spans** model how a request flows through microservices.
+
+* **Trace**: The complete end-to-end execution path of a request through a system, represented as a **Directed Acyclic Graph (DAG)** of spans.
+* **Span**: A single logical unit of work within a trace (e.g., an HTTP request, database query, or function call), containing an operation name, start timestamp, duration, and optional attributes/events.
+* **Nesting & Context**: Spans can be nested (parent-child) and ordered to represent causal relationships and latency bottlenecks across services.
 
 <figure><img src="../../../../.gitbook/assets/spans-traces.png" alt=""><figcaption></figcaption></figure>
-
-A span represents a logical unit of work in Jaeger that has an operation name, the start time of the operation, and the duration.
-
-Spans may be nested and ordered to model causal relationships.

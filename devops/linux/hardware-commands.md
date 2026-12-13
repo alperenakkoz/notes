@@ -1,42 +1,49 @@
-# hardware commands
+# Hardware Commands
 
-<pre class="language-bash"><code class="lang-bash">#Interactive process viewer
+Common commands for monitoring CPU, memory, disk I/O, and system load.
+
+```bash
+# Interactive process viewer
 htop
 
-#reports on virtual memory statistics, system processes, and CPU activity
-vmstat 1 #for every second
+# Virtual memory, process, and CPU statistics (updated every 1 second)
+vmstat 1
 
-#provides a real-time view of disk I/O usage by processes
+# Real-time disk I/O usage by process
 sudo iotop
 
-#reports the disk usage of directories and their contents
+# Disk usage of a directory and its contents
 du -sh /path/to/directory
 
-# Memory Usage. also swap
+# Memory and swap usage (human-readable)
 free -h
 
-# Disk Usage
+# File system disk space usage
 df -h
 
-# Top processes by memory usage
+# Top 10 processes by memory usage
 ps aux --sort=-%mem | head -n 10
-# Top processes by CPU usage
+
+# Top 10 processes by CPU usage
 ps aux --sort=-%cpu | head -n 10
 
-# System Load and Uptime
+# Current time, uptime, logged-in users, and 1/5/15-minute load averages
 uptime
-# Current system time , up time, number of users logged in
-# Average CPU load for the past 1, 5, and 15 minutes.
 
-# Kernel Version
+# Kernel release version
 uname -r
 
-# (Input/Output Statistics) cpu and storage
+# CPU and storage I/O statistics
 iostat [options] [device...]
-#%usr: The percentage of CPU time spent in user space (non-kernel code).
-<strong>#%nice: The percentage of CPU time spent on user processes with a positive nice value (lower priority).
-</strong>#%sys: The percentage of CPU time spent in the kernel space (system code).
-#%iowait: The percentage of CPU time spent waiting for I/O operations to complete
-#%steal: The percentage of CPU time spent in involuntary wait by the virtual CPU while the hypervisor is servicing another virtual processor (relevant in virtualized environments).
-#%idle: The percentage of time the CPU is idle and not doing anything.
-</code></pre>
+```
+
+## `iostat` CPU Metrics
+
+| Metric | Meaning |
+| --- | --- |
+| `%user` | CPU time spent executing user-space (non-kernel) code. |
+| `%nice` | CPU time spent on user-space processes with a positive nice value (lower priority). |
+| `%system` | CPU time spent executing kernel-space (system) code. |
+| `%iowait` | CPU time spent idle while waiting for outstanding disk I/O operations. |
+| `%steal` | CPU time spent in involuntary wait while the hypervisor services another virtual CPU. |
+| `%idle` | CPU time spent idle with no pending disk I/O requests. |

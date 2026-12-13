@@ -1,77 +1,50 @@
 # User Data & Instance Metadata
 
-### **User Data**
+## User Data
 
-A set of **commands or** [**cloud-init directives**](https://cloudinit.readthedocs.io/en/latest/explanation/introduction.html) provided at **instance launch** to automate configuration tasks.
+Commands or [cloud-init directives](https://cloudinit.readthedocs.io/en/latest/explanation/introduction.html) passed at **instance launch** to automate bootstrap configuration (installing packages, configuring services, running startup scripts).
 
-* **Use Cases**:
-  * Install packages
-  * Configure services
-  * Run scripts at first boot
-*   **Delivery Endpoint**:
+- **Endpoint**: `http://169.254.169.254/latest/user-data`
+- **Accepted Formats**: Shell scripts (Linux), PowerShell/batch scripts (Windows), and `cloud-init` directives (`#cloud-config`, `#include`, etc.).
+- **Execution**: Runs as **`root`** on **first boot only** (unless reconfigured in `cloud-init` to run on every reboot).
+- **Logs & Config**:
+  - Execution logs: `/var/log/cloud-init.log`, `/var/log/cloud-init-output.log`
+  - Config directories: `/etc/cloud/`, `/var/lib/cloud/`
+- **Limitations & Best Practices**:
+  - Maximum size: **16 KB** (raw)
+  - Avoid hardcoding secrets—use **AWS Secrets Manager** or **SSM Parameter Store**
+  - Must be **Base64-encoded** when calling the API directly (the AWS Console and CLI encode it automatically)
 
-    ```
-    http://169.254.169.254/latest/user-data
-    ```
-* **Accepted Formats**:
-  * **Shell scripts** (for Linux)
-  * **PowerShell scripts** (for Windows)
-  * **Cloud-init directives** (`#cloud-config`, `#include`, etc.) cloud
-  * Cloud config yaml file
-* **Execution Details**:
-  * Runs as **root** at **first boot only** (unless reconfigured for running for every reboot)
-  * Processed by **cloud-init** on supported OSes
-* **Logs & Debugging**:
-  *   Execution logs:
+## Instance Metadata
 
-      ```
-      /var/log/cloud-init.log
-      /var/log/cloud-init-output.log
-      ```
-  *   Config directories:
+Read-only runtime information about a running EC2 instance, accessible only from **inside the instance**.
 
-      ```
-      /etc/cloud/
-      /var/lib/cloud/
-      ```
-* **Limitations**:
-  * Max size: **16 KB**
-  * Avoid including secrets (use Secrets Manager or SSM Parameter Store)
-  * Scripts must be base64 if you are using the API. CLI and Console will automatically convert.
+- **Endpoints**:
+  - IPv4: `http://169.254.169.254/latest/meta-data/`
+  - IPv6: `http://[fd00:ec2::254]/latest/meta-data/`
+  - Dynamic identity document: `http://169.254.169.254/latest/dynamic/instance-identity/`
 
-***
+### IMDSv1 vs. IMDSv2
 
-### **Instance Metadata**
+- **IMDSv1**: Simple request/response (`GET` with `curl`).
+- **IMDSv2** *(recommended)*: Session-oriented and more secure (protects against SSRF). Requires first requesting a session token via `PUT`, then passing it in `GET` requests (missing token returns HTTP `401`).
+- You can enforce IMDSv2, limit the IP hop count (e.g., `1` for host-only, `2` for containers), or disable the metadata endpoint completely.
 
-**Instance Metadata Service Version 1 and 2 (IMDSv1 and IMDSv2)**\
-Version 1 is request/response , 2 is session oriented. Version 2 is more secured.\
-In version 1 curl is enough but for version 2 you need token then curl.
+```bash
+# IMDSv2 example
+TOKEN=$(curl -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+curl -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id
+```
 
-* You can enforce the use of tokens with IMDSv2
-* You can turn off the endpoint alltogether
-* You can specify the amount of network hops allowed
-* If you get a 401 you need to get the token.
-* **Definition**: **Read-only information** about the **running EC2 instance**, accessible from **inside the instance**.
-*   **Access Endpoint**:
+### Common Metadata Categories
 
-    ```
-    http://169.254.169.254/latest/meta-data/
-    http://[fd00:ec2::254]/latest/meta-data/
-    ```
-*   **Common Categories**:
-
-    | Category                      | Example                 |
-    | ----------------------------- | ----------------------- |
-    | `instance-id`                 | `i-0123456789abcdef0`   |
-    | `ami-id`                      | `ami-0abcd1234efgh5678` |
-    | `instance-type`               | `t3.micro`              |
-    | `placement/availability-zone` | `us-east-1a`            |
-    | `public-ipv4`                 | `3.84.XXX.XXX`          |
-    | `local-ipv4`                  | `172.31.XX.XX`          |
-    | `iam/security-credentials/`   | IAM role credentials    |
-    | `security-groups`             | `web-sg`, `db-sg`       |
-*   **Advanced Info via**:
-
-    ```
-    http://169.254.169.254/latest/dynamic/instance-identity/
-    ```
+| Category | Example |
+| --- | --- |
+| `instance-id` | `i-0123456789abcdef0` |
+| `ami-id` | `ami-0abcd1234efgh5678` |
+| `instance-type` | `t3.micro` |
+| `placement/availability-zone` | `us-east-1a` |
+| `public-ipv4` | `3.84.XXX.XXX` |
+| `local-ipv4` | `172.31.XX.XX` |
+| `iam/security-credentials/` | Temporary IAM role credentials |
+| `security-groups` | `web-sg`, `db-sg` |

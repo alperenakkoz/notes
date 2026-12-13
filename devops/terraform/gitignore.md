@@ -1,19 +1,35 @@
-# gitignore
+# Terraform `.gitignore`
 
-Define a `.gitignore` file for your repository to exclude files that you should not publish to version control, such as your state file.
+Use a `.gitignore` file to prevent sensitive or generated Terraform files (such as state files and provider binaries) from being committed to version control.
 
-Do not commit:
+## Do Not Commit
 
-* Your `terraform.tfstate` state file, including `terraform.tfstate.*` backup state files.
-* Your `.terraform.tfstate.lock.info` file. Terraform creates and deletes this file automatically when you run a `terraform apply` command and contains info about your [state lock](https://developer.hashicorp.com/terraform/language/state/locking)
-* Your `.terraform` directory, where Terraform downloads providers and child modules. [Saved plan files](https://developer.hashicorp.com/terraform/cli/commands/plan#out-filename) that you create when you include the `-out` flag when you run `terraform plan`.
-* Any `.tfvars` files that contain sensitive information.
+* `terraform.tfstate` and backup files (`terraform.tfstate.*`)
+* `.terraform.tfstate.lock.info` (temporary local [state lock](https://developer.hashicorp.com/terraform/language/state/locking) file)
+* `.terraform/` directory (downloaded providers and modules)
+* [Saved plan files](https://developer.hashicorp.com/terraform/cli/commands/plan#out-filename) generated with `terraform plan -out=...`
+* `.tfvars` / `.tfvars.json` files containing secrets or sensitive values
 
-Always commit:
+## Always Commit
 
-* All Terraform code files
-* Your `.terraform.lock.hcl` [dependency lock file](https://developer.hashicorp.com/terraform/language/files/dependency-lock)
-* A `.gitignore` file that excludes the files listed above
-* A `README.md` to describe the code, input variables, and outputs
+* All Terraform configuration files (`.tf`)
+* `.terraform.lock.hcl` ([dependency lock file](https://developer.hashicorp.com/terraform/language/files/dependency-lock))
+* `.gitignore`
+* `README.md` documenting usage, inputs, and outputs
 
-<br>
+## Example `.gitignore`
+
+```gitignore
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+```

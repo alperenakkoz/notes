@@ -1,11 +1,13 @@
-# My Dockerize and k8s experience with MSSQL and .NET
+# My Docker and Kubernetes Experience with MSSQL and .NET
 
-[https://github.com/alperenakkoz/Library-Website/tree/master](https://github.com/alperenakkoz/Library-Website/tree/master)
+Repository: [alperenakkoz/Library-Website](https://github.com/alperenakkoz/Library-Website/tree/master)
 
-1-  Run docker init in the project. It will create a Dockerfile for the application. You can check it's details but it's probably going to be enough. For my case it wasn't. I needed to download icu-libs .
+## 1. Dockerizing the .NET App
+
+Run `docker init` in the project directory to generate a `Dockerfile` for the application. Review the generated file—for most projects it is enough, though in my case I also needed to install `icu-libs` for globalization/culture support on Alpine.
 
 ```docker
-# Created with docker init expect for RUN apk add --no-cache icu-libs
+# Created with docker init except for RUN apk add --no-cache icu-libs
 
 # Create a stage for building the application.
 # https://docs.docker.com/build/building/multi-platform/#cross-compilation
@@ -43,18 +45,20 @@ USER $APP_UID
 ENTRYPOINT ["dotnet", "Library.dll"]
 ```
 
-2- For database I want to start it with backup file because i didn't populate the database in the code and that created some problems.
+## 2. Dockerizing SQL Server with a `.bak` Backup
 
-First, I took the backup of the DB. The key problem here is that you cannot put and make it work. You need a few steps.
+For the database, I wanted to initialize it from a backup file because I didn't seed the database in code, which introduced a few extra steps.
 
-[https://learn.microsoft.com/en-us/sql/linux/tutorial-restore-backup-in-sql-server-container?view=sql-server-ver17&tabs=cli](https://learn.microsoft.com/en-us/sql/linux/tutorial-restore-backup-in-sql-server-container?view=sql-server-ver17&tabs=cli)
+First, I took a backup of the database. You cannot just drop a `.bak` file into the container and expect it to load—you have to restore it with `sqlcmd`.
 
-[https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-migrate-restore-database?view=sql-server-ver17](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-migrate-restore-database?view=sql-server-ver17)
+References:
+* [Microsoft Learn — Restore a SQL Server database in a Linux container](https://learn.microsoft.com/en-us/sql/linux/tutorial-restore-backup-in-sql-server-container?view=sql-server-ver17&tabs=cli)
+* [Microsoft Learn — Migrate a SQL Server database from Windows to Linux](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-migrate-restore-database?view=sql-server-ver17)
 
 ```sql
---inside mssql or using sqlcmd
-RESTORE FILELISTONLY FROM DISK = 'C:\PATHHERE\BACKUPNAME.bak'
-#you can see logicalnames and other info
+-- Inside SSMS or using sqlcmd
+RESTORE FILELISTONLY FROM DISK = 'C:\PATHHERE\BACKUPNAME.bak';
+-- Shows logical file names and other metadata
 ```
 
 ```bash
@@ -63,7 +67,7 @@ sudo docker exec -it sql1 /opt/mssql-tools18/bin/sqlcmd \
    -Q 'UPDATE WideWorldImporters.Warehouse.StockItems SET StockItemName="USB missile launcher (Dark Green)" WHERE StockItemID=1; SELECT StockItemID, StockItemName FROM WideWorldImporters.Warehouse.StockItems WHERE StockItemID=1'
 ```
 
-Based on these commands in the documents, I created a dockerfile for mssql too. You get the names from RESTORE FILELISTONLY.
+Based on these docs, I created a `Dockerfile` for MSSQL using the logical names returned by `RESTORE FILELISTONLY`:
 
 ```docker
 FROM mcr.microsoft.com/mssql/server:2022-latest
@@ -72,15 +76,14 @@ ENV MSSQL_SA_PASSWORD="YourStrong!Passw0rd" \
     ACCEPT_EULA="Y"
 
 # Create backup directory
-RUN mkdir -p /var/opt/mssql/backup 
+RUN mkdir -p /var/opt/mssql/backup
 
 # Copy backup file
 COPY backup/Library.bak /var/opt/mssql/backup/
 
-# Now is the tricky part. The server needs to be started for running sqlcmd commands
-# It needs to run in background because if it's in the foreground other commands won't run
-# Because it's in bg, I need to add an until loop to know when it'll actually starts to run
-# Finally run the backup command
+# The tricky part: SQL Server must be running before sqlcmd can restore the backup.
+# Start it in the background so subsequent commands can run, wait until it accepts
+# connections, restore the database, and keep the container alive.
 CMD /bin/bash -c " \
     /opt/mssql/bin/sqlservr & \
     echo 'Waiting for SQL Server to be ready...' && \
@@ -93,9 +96,11 @@ CMD /bin/bash -c " \
     tail -f /dev/null"
 ```
 
-3- Now, we need to combine them in  a compose file. I used volume for not to lose the data but WSL and Docker created some problems so i just deleted the volume.
+## 3. Combining Services with Docker Compose
 
-I used culture in the code, because of that i needed to install an extra package.  Also, needed to specify a environment variable.
+Next, I combined both services in a `compose.yaml` file. I initially tried using a volume to persist data, but WSL and Docker ran into permission/mount issues, so I removed the volume.
+
+Because my code uses .NET culture/globalization settings, I installed `icu-libs` in the `Dockerfile` and set `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0`.
 
 ```yaml
 services:
@@ -103,15 +108,15 @@ services:
   server:
     build:
       context: .
-      target: final #latest build
+      target: final # latest build stage
     ports:
-      - 40000:8080 #http://localhost:40000/
+      - 40000:8080 # http://localhost:40000/
     depends_on:
-      db: #now it's depend on the db.
-        condition: service_healthy 
+      db: # wait until the database is healthy
+        condition: service_healthy
     environment:
-    #because of the culture that i used in the code
-      - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0 
+      # Required for culture/globalization used in the app
+      - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0
 
   # SQL Server container
   db:
@@ -122,7 +127,7 @@ services:
     ports:
       - 1433:1433
     healthcheck:
-    #now the tricky part. We need to ensure that one of our tables is running in the database.
+      # Verify that one of our restored tables actually exists in the database
       test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-C", "-U", "sa", "-P", "YourStrong!Passw0rd", "-Q", "IF EXISTS (SELECT 1 FROM Library.sys.tables WHERE name = 'Hold') SELECT 1 ELSE RAISERROR('Database not ready', 16, 1)"]
       interval: 10s
       retries: 10
@@ -130,7 +135,9 @@ services:
       timeout: 5s
 ```
 
-4- The connection string was changed for docker container. That is the appsettings.json from .NET project. The name and port comes from compose.yaml
+## 4. Updating the Connection String
+
+I updated the connection string in `appsettings.json` to match the service name (`db`) and port (`1433`) defined in `compose.yaml`:
 
 ```json
 {
@@ -144,31 +151,38 @@ services:
   "ConnectionStrings": {
     "LibraryDB": "Data Source=db,1433;Initial Catalog=Library;User ID=sa;Password=YourStrong!Passw0rd;Encrypt=True;Trust Server Certificate=True;Application Intent=ReadWrite;Multi Subnet Failover=False"
   }
-  
 }
 ```
 
-5- There was two backups in .bak file. I needed to delete and create a new fresh one because it was using the old values. Below code shows how many backups inside the .bak file.
+## 5. Checking Multiple Backups Inside a `.bak` File
+
+My `.bak` file accidentally contained two backups, causing SQL Server to restore the older one by default. I deleted it and created a fresh backup. You can inspect how many backups are stored inside a `.bak` file with:
 
 ```sql
-RESTORE HEADERONLY 
+RESTORE HEADERONLY
 FROM DISK = 'C:\Users\alper\OneDrive\Desktop\Library-Website\backup\Library.bak';
 ```
 
-6- Now, I know it's working so I removed the password and put secret variable. Now connection string is here as an environment variable.
+## 6. Moving the Password to an Environment Variable
+
+Once everything worked, I removed the hardcoded password and passed the connection string via an environment variable in `compose.yaml`:
 
 ```yaml
- environment:
-    #because of the culture that i used in the code
-      - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0 
+    environment:
+      # Required for culture/globalization used in the app
+      - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0
       - ConnectionStrings__LibraryDB=Data Source=db,1433;Initial Catalog=Library;User ID=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;Trust Server Certificate=True;Application Intent=ReadWrite;Multi Subnet Failover=False
 ```
 
-7- It's time to integrate k8s. I created 2 deployments, 2 services, 1 configmap and 1 secret. The folder is below. I created secret without yaml file.
+## 7. Integrating Kubernetes
 
-[https://github.com/alperenakkoz/Library-Website/tree/master/k8s](https://github.com/alperenakkoz/Library-Website/tree/master/k8s)
+Next, I set up Kubernetes with 2 Deployments, 2 Services, 1 ConfigMap, and 1 Secret (created via CLI rather than committed as a YAML manifest).
 
-8- I tested it in local with minikube now it's time to put in Actions.
+Manifests folder: [alperenakkoz/Library-Website/k8s](https://github.com/alperenakkoz/Library-Website/tree/master/k8s)
+
+## 8. Testing with Minikube and GitHub Actions
+
+After testing locally with Minikube, I automated the build, test, and push workflow in GitHub Actions:
 
 ```yaml
 name: Dockerize and Test with Kubernetes
@@ -181,7 +195,7 @@ jobs:
     name: Build, Test, and Deploy using Docker & Kubernetes
     env:
       MSSQL_SA_PASSWORD: ${{ secrets.MSSQL_PASSWORD }}
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -194,7 +208,7 @@ jobs:
         id: minikube
         uses: medyagh/setup-minikube@latest
 
-      - name: To Load images into Minikube #minikube image load could also be used but it's slow
+      - name: Load images into Minikube # minikube image load works too, but it's slower
         run: |
           eval $(minikube docker-env)
 
@@ -234,11 +248,11 @@ jobs:
         run: |
           echo "Waiting for SQL Server deployment..."
           kubectl wait --for=condition=available --timeout=300s deployment/mssql-deployment
-          
+
           echo "Waiting for App deployment..."
           kubectl wait --for=condition=available --timeout=300s deployment/library-app-deployment
 
-      #port-forward creates some output than can hinder other commands > /dev/null 2>&1
+      # port-forward writes output that can interfere with other commands (can redirect with > /dev/null 2>&1)
       - name: Test Kubernetes deployment
         run: |
           kubectl port-forward service/library-app-service 8080:80 &

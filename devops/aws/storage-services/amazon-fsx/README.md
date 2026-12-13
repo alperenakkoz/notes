@@ -1,44 +1,21 @@
 # Amazon FSx
 
-**Amazon FSx** allows you deploy scale feature-rich, high-performance file systems in the cloud.\
-FSx supports a variety of file system protocols.
+**Amazon FSx** provides fully managed, high-performance, feature-rich third-party file systems in AWS supporting multiple protocols.
 
-**Amazon FSx for NetApp ONTAP**\
-Propriety enterprise storage platform known for handling petabytes of data.
+## Supported File Systems
 
-**Amazon FSx for OpenZFS**\
-Open-source storage platform originally developer by Sun Microsystems
+* **Amazon FSx for NetApp ONTAP**: Proprietary enterprise multi-protocol (NFS, SMB, iSCSI) storage platform built for petabyte-scale workloads.
+* **Amazon FSx for OpenZFS**: Open-source, high-performance Linux file system (NFS) originally derived from Sun Microsystems' ZFS.
+* **Amazon FSx for Windows File Server (WFS)**: Fully managed native Windows shared file storage supporting SMB and Windows features.
+* **Amazon FSx for Lustre**: Open-source parallel file system optimized for HPC, machine learning, and data processing (integrates natively with Amazon S3).
 
-**Amazon FSx for Windows File Server (WFS)**\
-File storage on a Windows server supporting native window features for Windows developers
+---
 
-**Amazon FSx for Lustre**\
-Open-source file system for parallel computing
+## Amazon FSx for Windows File Server (WFS)
 
-***
+* Native **SMB** protocol support and full Windows NTFS compatibility.
+* Consistent sub-millisecond latencies with **SSD** or **HDD** storage options.
+* Seamless integration with **Microsoft Active Directory** (AWS Managed Microsoft AD or self-managed AD).
+* Accessible from **Amazon EC2**, **Amazon WorkSpaces**, **Amazon AppStream 2.0**, and **VMware Cloud on AWS**.
 
-#### Amazon FSx for WFS
-
-**Amazon FSx for Windows Files Server (WFS)** is a fully managed shared storage built on Windows Server
-
-**Features:**
-
-* Native support for Windows file system e.g. SMB
-* Native Windows compatibility
-* Enterprise performance and features
-* Consistent sub-millisecond latencies
-* Tools that Windows developers and administrators use today can continue to work unchanged
-* Offers storage backed by SSD, HDD or both
-* FSx integrate with your Microsoft Active Directory
-
-**To run Amazon FSx you’ll need:**
-
-* EC2 Instance
-* Workspace Instance
-* AppStream 2.0\
-  or
-* VMWare Cloud on AWS
-
-***
-
-[https://aws.amazon.com/fsx/when-to-choose-fsx/](https://aws.amazon.com/fsx/when-to-choose-fsx/)
+Source: [Choosing an Amazon FSx File System](https://aws.amazon.com/fsx/when-to-choose-fsx/)

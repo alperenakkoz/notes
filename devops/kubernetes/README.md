@@ -1,92 +1,82 @@
 # Kubernetes
 
-Mainly from documents. I made this for personal use. You should read the documents
+Summary notes based on the [Official Kubernetes Documentation](https://kubernetes.io/docs/concepts/overview/).
 
-#### [Overview | Kubernetes](https://kubernetes.io/docs/concepts/overview/) <a href="#id-99a1" id="id-99a1"></a>
+## Why Kubernetes?
 
-#### Why you need Kubernetes and what it can do <a href="#id-4414" id="id-4414"></a>
+- **Service discovery and load balancing**
+- **Storage orchestration**
+- **Automated rollouts and rollbacks**
+- **Automatic bin packing**: Schedules containers onto nodes based on declared CPU and memory (RAM) requirements.
+- **Self-healing**: Restarts failed containers, replaces Pods, and kills containers that fail health checks.
+- **Secret and configuration management**
+- **Batch execution**: Manages batch and CI workloads, replacing failed containers as needed.
+- **Horizontal scaling**
+- **IPv4/IPv6 dual-stack**
+- **Designed for extensibility**
 
-* **Service discovery and load balancing**
-* **Storage orchestration**
-* **Automated rollouts and rollbacks**
-* **Automatic bin packing** : You tell Kubernetes how much CPU and memory (RAM) each container needs. Kubernetes can fit containers onto your nodes to make the best use of your resources.
-* **Self-healing**
-* **Secret and configuration management**
-* **Batch execution** : In addition to services, Kubernetes can manage your batch and CI workloads, replacing containers that fail, if desired.
-* **Horizontal scaling**
-* **IPv4/IPv6 dual-stack**
-* **Designed for extensibility**
+Related: [What Kubernetes is not](https://kubernetes.io/docs/concepts/overview/#what-kubernetes-is-not) | [Minikube](https://minikube.sigs.k8s.io/docs/start/) (for running Kubernetes locally)
 
-#### [What Kubernetes is not](https://kubernetes.io/docs/concepts/overview/#what-kubernetes-is-not) <a href="#b4c9" id="b4c9"></a>
+## Kubernetes Components
 
-#### [Minikube ](https://minikube.sigs.k8s.io/docs/start/)is used for running k8s locally <a href="#id-440f" id="id-440f"></a>
-
-### Kubernetes Components <a href="#id-98b6" id="id-98b6"></a>
-
-Each server in the cluster is called _**node**_. It can be physical or virtual. The cluster must have _at least one master and one worker node_. Worker nodes has one or more _**pods**_ which holds containers.
+Each machine in a cluster is a **node** (physical or virtual). A cluster consists of a **control plane** and one or more **worker nodes** that run **Pods** (which host containers).
 
 <figure><img src="https://miro.medium.com/v2/resize:fit:700/1*FpVqckHCG7BUX6bRYNojwg.png" alt="" height="326" width="700"><figcaption><p><a href="https://kubernetes.io/docs/concepts/overview/components/">Kubernetes Components | Kubernetes</a></p></figcaption></figure>
 
-#### Control Plane Components <a href="#bc03" id="bc03"></a>
+### Control Plane Components
 
-[**kube-apiserver**](https://kubernetes.io/docs/concepts/architecture/#kube-apiserver) : The core component server that exposes the Kubernetes **HTTP** API.
+- [**`kube-apiserver`**](https://kubernetes.io/docs/concepts/architecture/#kube-apiserver): Core component that exposes the Kubernetes HTTP API.
+- [**`etcd`**](https://kubernetes.io/docs/concepts/architecture/#etcd): Consistent, highly available key-value store backing all cluster data.
+- [**`kube-scheduler`**](https://kubernetes.io/docs/concepts/architecture/#kube-scheduler): Watches for unassigned Pods and schedules them onto suitable nodes.
+- [**`kube-controller-manager`**](https://kubernetes.io/docs/concepts/architecture/#kube-controller-manager): Runs [controllers](https://kubernetes.io/docs/concepts/architecture/controller/) (non-terminating reconciliation loops that regulate cluster state).
+- [**`cloud-controller-manager`**](https://kubernetes.io/docs/concepts/architecture/#cloud-controller-manager) *(optional)*: Integrates the cluster with the underlying cloud provider's API.
 
-[**etcd**](https://kubernetes.io/docs/concepts/architecture/#etcd) : Consistent and highly-available **key value store** for all API server data.
+### Node Components
 
-[**kube-scheduler**](https://kubernetes.io/docs/concepts/architecture/#kube-scheduler) : Looks for Pods not yet bound to a node, and assigns each Pod to a suitable node.
+- [**`kubelet`**](https://kubernetes.io/docs/concepts/architecture/#kubelet): Agent running on each node that ensures containers described in PodSpecs are running and healthy.
+- [**`kube-proxy`**](https://kubernetes.io/docs/concepts/architecture/#kube-proxy) *(optional)*: Maintains network rules on nodes to implement [Services](https://kubernetes.io/docs/concepts/services-networking/service/).
+- [**Container runtime**](https://kubernetes.io/docs/concepts/architecture/#container-runtime): Software responsible for running containers (e.g., `containerd`, `CRI-O`).
 
-[**kube-controller-manager**](https://kubernetes.io/docs/concepts/architecture/#kube-controller-manager) : Runs [**controllers**](https://kubernetes.io/docs/concepts/architecture/controller/) **(**&#x61; non-terminating loop that regulates the state of a syste&#x6D;**)** to implement Kubernetes API behavior.
+## Kubernetes API
 
-[cloud-controller-manager](https://kubernetes.io/docs/concepts/architecture/#cloud-controller-manager) (optional) : Integrates with underlying cloud provider(s).
+Source: [The Kubernetes API](https://kubernetes.io/docs/concepts/overview/kubernetes-api/) | [API Versioning](https://kubernetes.io/docs/reference/using-api/#api-versioning)
 
-#### Node Components <a href="#id-071f" id="id-071f"></a>
+The API server and its HTTP API form the core of the Kubernetes control plane. Users, cluster components, and external tools all query and manipulate object state through the API server.
 
-[**kubelet**](https://kubernetes.io/docs/concepts/architecture/#kubelet) **: Ensures** that Pods are **running**, including their containers.
-
-[**kube-proxy**](https://kubernetes.io/docs/concepts/architecture/#kube-proxy) (optional) : Maintains network rules on nodes to implement [Services](https://kubernetes.io/docs/concepts/services-networking/service/).
-
-[**Container runtime**](https://kubernetes.io/docs/concepts/architecture/#container-runtime) : Software responsible for running containers.
-
-### Kubernetes API <a href="#id-3bf2" id="id-3bf2"></a>
-
-[The Kubernetes API | Kubernetes](https://kubernetes.io/docs/concepts/overview/kubernetes-api/)
-
-The Kubernetes API lets you query and manipulate the state of objects in Kubernetes. _The core of Kubernetes’ control plane_ is the API server and the HTTP API that it exposes. Users, the different parts of your cluster, and external components all communicate with one another through the API server.
-
-#### [API Versioning | Kubernetes](https://kubernetes.io/docs/reference/using-api/#api-versioning) <a href="#b8e6" id="b8e6"></a>
+## Useful `kubectl` Commands
 
 ```bash
 kubectl get nodes -o wide
 ```
 
-[https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/)
+### [`kubectl port-forward`](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/)
 
 ```bash
-  # Listen on ports 5000 and 6000 locally, forwarding data to/from ports 5000 and 6000 in the pod
-  kubectl port-forward pod/mypod 5000 6000
-  
-  # Listen on ports 5000 and 6000 locally, forwarding data to/from ports 5000 and 6000 in a pod selected by the deployment
-  kubectl port-forward deployment/mydeployment 5000 6000
-  
-  # Listen on port 8443 locally, forwarding to the targetPort of the service's port named "https" in a pod selected by the service
-  kubectl port-forward service/myservice 8443:https
-  
-  # Listen on port 8888 locally, forwarding to 5000 in the pod
-  kubectl port-forward pod/mypod 8888:5000
-  
-  # Listen on port 8888 on all addresses, forwarding to 5000 in the pod
-  kubectl port-forward --address 0.0.0.0 pod/mypod 8888:5000
-  
-  # Listen on port 8888 on localhost and selected IP, forwarding to 5000 in the pod
-  kubectl port-forward --address localhost,10.19.21.23 pod/mypod 8888:5000
-  
-  # Listen on a random port locally, forwarding to 5000 in the pod
-  kubectl port-forward pod/mypod :5000
+# Forward local ports 5000 and 6000 to ports 5000 and 6000 in a Pod
+kubectl port-forward pod/mypod 5000 6000
+
+# Forward local ports 5000 and 6000 to a Pod selected by a Deployment
+kubectl port-forward deployment/mydeployment 5000 6000
+
+# Forward local port 8443 to the targetPort of the service's "https" port
+kubectl port-forward service/myservice 8443:https
+
+# Forward local port 8888 to port 5000 in the Pod
+kubectl port-forward pod/mypod 8888:5000
+
+# Listen on all interfaces (0.0.0.0) on port 8888
+kubectl port-forward --address 0.0.0.0 pod/mypod 8888:5000
+
+# Listen on localhost and a specific IP on port 8888
+kubectl port-forward --address localhost,10.19.21.23 pod/mypod 8888:5000
+
+# Listen on a random local port, forwarding to port 5000 in the Pod
+kubectl port-forward pod/mypod :5000
 ```
 
-[https://kubernetes.io/docs/reference/kubectl/generated/kubectl_wait/](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_wait/)
+### [`kubectl wait`](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_wait/)
 
 ```bash
-  # Wait for the pod "busybox1" to contain the status condition of type "Ready"
-  kubectl wait --for=condition=Ready pod/busybox1
+# Wait for Pod "busybox1" to reach the Ready condition
+kubectl wait --for=condition=Ready pod/busybox1
 ```

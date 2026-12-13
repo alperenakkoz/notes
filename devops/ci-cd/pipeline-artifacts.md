@@ -1,59 +1,53 @@
 # Pipeline Artifacts
 
-Pipeline artifacts are files created by a CI/CD tool **after a pipeline finishes**. An **artifact** is any document or deliverable related to a project.&#x20;
+**Pipeline artifacts** are files or packages produced by a CI/CD pipeline (such as compiled binaries, container images, test reports, or packages).
 
-#### Artifact Storage <a href="#id-0b35" id="id-0b35"></a>
+## Artifact Storage
 
-It serves as a source of artifacts required for a build and a destination for artifacts generated during the build process. An artifact repository stores the results of the CI/CD process and, at the same time, is a source of packages for deployment to different environments, including production.
+An **artifact repository** acts as both a source of dependencies needed during a build and a destination for build outputs ready to be deployed to testing, staging, or production environments.
 
-Using an artifact repository enables the following operations:
+Key capabilities:
+* Fully traceable builds
+* Artifact search and metadata lookup
+* Artifact promotion and lifecycle management
 
-* Creating fully traceable builds
-* Searching for artifacts
-* Manipulating artifacts
+Repository categories:
+* **Local repository**: Stores internally built packages and artifacts.
+* **Remote repository**: Proxies and caches external repositories (often split into immutable **Release** and mutable **Snapshot** repositories).
+* **Virtual repository**: Aggregates multiple local and remote repositories behind a single URL.
 
-According to the file location, artifact repositories fall into the following categories:
+## Artifact Management Tools
 
-* Local repository
-* Remote repository: Release Repository (immutable), Snapshot repository.
-* Virtual repository
+Artifact managers centralize storage, organization, and distribution of build outputs and dependencies. Core functions include:
+* **Versioning**: Tracks versions and build metadata.
+* **Retention**: Automatically cleans up old or unused artifacts.
+* **Access control**: Manages read/write permissions.
+* **License & security screening**: Restricts deployments to approved, compliant artifacts.
+* **Caching & performance**: Speeds up dependency downloads compared to fetching from public registries every time.
 
-#### Tools for Managing Artifacts <a href="#id-28a6" id="id-28a6"></a>
+### GAV Coordinates (Maven)
 
-Tools for managing artifacts are used to store, organize, and distribute artifacts in a **centralized** location. They help development teams find the right version of an artifact and download dependencies from public places faster.
+Tools like Maven identify dependencies using **GAV** coordinates:
+* `groupId`: Logical organization/namespace (e.g., `org.apache.maven`).
+* `artifactId`: Name of the library or application (unique within its `groupId`).
+* `version`: Specific release or snapshot version.
+* `packaging`: Artifact format (e.g., `jar`, `war`, `pom`).
 
-Each artifact management tool performs the following basic functions:
+### Common Tools
 
-* Versioning (stores metadata)
-* Retention: like garbage collector
-* Permission Configurations
-* License Screening : limit artifact deployment to approved objects only
-* Performance Enhancement
-
-Artifact tools such as Maven have the coordinate standard for managing dependencies called a **GAV** coordinate. This standard includes such properties;
-
-* **group id**: assembles artifacts into a logical group. Groups are created to indicate the organization that produces a specific software component. ex. org.apache.maven
-* **artifact id**: is a designation of a software component in the form of an application or a library. The combination of groupId and artifactId must be unique for a project.
-* Version
-* packaging
-
-Among the artifact management tools available, the following options are useful in the DevOps space:
-
-* Jfrog artifactory
-* Nexus repository OSS
-* Gitlab Package Registry
+Self-hosted / general-purpose:
+* JFrog Artifactory
+* Sonatype Nexus Repository
+* GitLab Package Registry
 * NuGet
 
-Cloud — based;
-
+Cloud-hosted:
 * AWS CodeArtifact
-* Github Package Registry
-* DockerHub
+* GitHub Packages
+* Docker Hub
 
-#### The Docker Registry <a href="#a954" id="a954"></a>
+## Docker Registry
 
-The Docker registry is organized into Docker repositories, where a repository holds all the versions of a specific image.
+A **Docker registry** stores container images organized into repositories, where each repository holds tagged versions of an image.
 
-Your own registry can be integrated with the CI/CD system. A commitment to your source revision control system initiates a build on the CI system and pushes a new image to the registry. From there, you can quickly deploy a new image across a group of servers and within an isolated network.
-
-<br>
+Integrated with CI/CD, a commit to version control triggers the pipeline to build and push a new image to the registry, making it immediately available for deployment across servers or clusters.

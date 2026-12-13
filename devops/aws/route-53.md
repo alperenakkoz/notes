@@ -1,180 +1,156 @@
 # Route 53
 
-**Amazon Route 53** is a **scalable and highly available Domain Name System (DNS)** web service offered by AWS. Think of it like GoDaddy but with integrations with AWS Services.
+**Amazon Route 53** is a scalable, highly available **Domain Name System (DNS)** web service offered by AWS—similar to a domain registrar/DNS provider like GoDaddy, with native integrations across AWS services.
 
-You can:
+With Route 53 you can:
 
-* **Register** and manage domains
-* Create various record sets on a domain
-* Implement complex traffic flows eg. blue/green deployment, failovers
-* Continuously monitor record via health checks
-* Resolve VPC's outside of AWS
+- **Register** and manage domain names
+- Create DNS record sets for domains and subdomains
+- Implement complex traffic flows (e.g., blue/green deployments, failovers)
+- Continuously monitor endpoints via **health checks**
+- Resolve private VPC DNS names from outside AWS
 
-**Key Features of Amazon Route 53:**
+## Key Features
 
-1. [**Routing Policies**](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html):
-   * Route 53 supports several **routing policies** to control how traffic is directed to your resources. Some of the popular routing policies are:
-     * **Simple Routing**: Default routing policy.
-       * 1 record and provide multiple IP addresses.
-       * When multiple values specified for a record, will return all values back to user in a **random order**. Picks one at random.
-     * **Weighted Routing**: Distributes traffic across multiple resources based on weights (e.g., 70% to one resource, 30% to another).
-     * **Latency-Based Routing**: Routes traffic to the resource that provides the lowest latency to the user **based on region**. Requires a latency resource record to be set for the EC2 or ELB resource that hosts your application in each region.
-     * **Failover Routing**: Directs traffic to a backup resource when the primary resource is unavailable. Active / Passive , Primary/ Secondary.
-     * **Geolocation Routing**: Routes traffic based on the geographic location of the requestor (e.g., send traffic from Europe to servers in Europe).
-     * **Geoproximity Routing**: Routes traffic based on the location of your resources and, optionally, shift traffic from resources in one location to resources in another.
-       * You can route more or less traffic to a specific resource by specifying a **Bias** value.
-       * Y**ou must use Route 53 Traffic flow for geoproximity.**
-     * **Multi-value Answer Routing:** responds to DNS queries with up to eight healthy records selected at random.
-       * Multiple values can be specified for almost any record. Route 53 automatically performs health checks on resources and only returns values of ones deemed healthy.
-       * Similar to simple routing but has health check for record set resources.
-     * **IP-based routing policy** – Use when you want to route traffic based on the location of your users, and have the IP addresses that the traffic originates from.
-2. **Health Checks**:
-   * By default every 30s. Can be reduced to 10s.
-   * A CloudWatch Alarm can be created to alert you of status unhealthy.
-   * A health check can **monitor other health checks** to create a chain of reactions.
-   * Can create up to 50 health checks for AWS endpoints within or linked to the same AWS account.
-   * Non-AWS endpoint more expensive.
-3. **Integration with Other AWS Services**:
-   * Route 53 integrates seamlessly with AWS resources like **Elastic Load Balancers (ELB)**, **S3 buckets**, **CloudFront**, and **EC2 instances**. This makes it simple to set up DNS records that point to your AWS services.
-4. **Traffic Flow**:
-   * Amazon Route 53 Traffic Flow allows you to create and manage sophisticated routing configurations for your DNS records. It provides a visual editor for creating **traffic policies** based on routing rules and health checks, simplifying traffic management across multiple regions and resources. It's supports versioning. Not free and expensive.
-5. **DNSSEC (DNS Security Extensions)**:
-   * DNSSEC are a suite of extension specifications by the IETF for **securing data exchanged in the DNS in IP networks.**
-   * DNSSEC signing lets DNS resolvers validate that a DNS response came from Route 53 and has not been tampered with.
+### 1. [Routing Policies](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html)
 
-[https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-ksk.html](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-ksk.html)
+- **Simple Routing**: Default policy. Maps a single record to one or more IP addresses; if multiple values are specified, all are returned in random order and the client picks one.
+- **Weighted Routing**: Distributes traffic across resources based on assigned weights (e.g., 70% / 30%).
+- **Latency-Based Routing**: Routes traffic to the AWS Region that provides the lowest latency to the user.
+- **Failover Routing**: Active/passive (primary/secondary) setup that directs traffic to a backup resource when the primary fails its health check.
+- **Geolocation Routing**: Routes traffic based on the geographic location of the requestor (e.g., Europe users to EU servers).
+- **Geoproximity Routing**: Routes traffic based on the geographic location of your resources and optionally shifts traffic using a **bias** value. Supported in both standard Route 53 records and Route 53 Traffic Flow.
+- **Multivalue Answer Routing**: Returns up to **8 healthy records** selected at random. Similar to simple routing, but checks resource health.
+- **IP-Based Routing**: Routes traffic based on the source IP address blocks (CIDRs) of incoming requests.
 
-***
+### 2. Health Checks
 
-#### **Common Use Cases for Route 53**:
+- Default interval is **30 seconds** (can be reduced to **10 seconds**).
+- Integrates with **CloudWatch Alarms** to alert on unhealthy endpoints.
+- Supports **calculated health checks** that monitor other health checks.
+- Up to **50 health checks for AWS endpoints** per month are included at no charge (default account quota is 200 health checks); non-AWS endpoints and optional features (fast intervals, HTTPS, string matching) incur additional charges.
 
-1. **Website Hosting**:
-2. **Load Balancing**
-3. **Hybrid Cloud**:
-   * Route 53 enables hybrid cloud architectures by routing traffic between **on-premises resources** and AWS services. It can be used to facilitate **VPN-based** or **Direct Connect-based** connectivity.
-4. **Disaster Recovery**
-5. **Global Applications**:
-   * For global applications, you can use **geolocation** or **geoproximity routing** to route users to the closest AWS region, ensuring better performance and lower latency.
+### 3. Integration with AWS Services
 
-***
+Seamlessly routes traffic to **Elastic Load Balancers (ELB)**, **S3 buckets**, **CloudFront**, **API Gateway**, and **EC2 instances**.
 
-#### **Amazon Route 53 Pricing**:
+### 4. Traffic Flow
 
-Route 53 pricing is based on the following key components:
+Visual editor for building complex, versioned **traffic policies** combining routing rules and health checks across regions. Paid feature (\$50/month per policy record).
 
-1. **DNS Queries**:
-   * You're charged based on the number of DNS queries Route 53 handles for your domain. There are different price tiers based on the volume of queries.
-2. **Domain Registration**:
-   * Route 53 charges an annual fee for domain name registration, which varies depending on the domain's top-level domain (TLD).
-3. **Health Checks**:
-   * You incur a cost for each health check that you configure. Additionally, there is a charge for checking the health of resources such as EC2 instances or load balancers.
-4. **Traffic Flow**:
-   * If you use Route 53 Traffic Flow for advanced routing, there are charges based on the number of policies and rule evaluations. 50 USD per policy record / month
+### 5. [DNSSEC (DNS Security Extensions)](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-ksk.html)
 
-***
+IETF extension suite that cryptographically signs DNS responses so resolvers can verify they came from Route 53 and were not tampered with.
 
-#### Hosted Zone
+## Common Use Cases
 
-A hosted zone is a **container for record sets,** scoped to route traffic for a specific domain or **subdomains**.
+- **Website Hosting** & **Load Balancing**
+- **Hybrid Cloud**: Routes DNS between on-premises networks and AWS over VPN or Direct Connect.
+- **Disaster Recovery**: Automated active/passive or active/active failover.
+- **Global Applications**: Low-latency routing via latency, geolocation, or geoproximity policies.
 
-* Public hosted zones : How you want to route traffic inbound from the Internet
-* Private hosted zones: How you want to route traffic inbound within an Amazon VPC.
+## Pricing Components
 
-#### Record Sets
+1. **Hosted Zones & DNS Queries**: Monthly fee per hosted zone plus per-million query charges.
+2. **Domain Registration**: Annual fee depending on the top-level domain (TLD).
+3. **Health Checks**: Charged per health check (first 50 AWS endpoint checks/month are free).
+4. **Traffic Flow**: \$50 per policy record per month.
 
-Record sets are a collection of records which determine where to send traffic. Changed in batch.
+## Hosted Zones
 
-Supported ones;
+A **hosted zone** is a container for record sets scoped to a specific domain or subdomain:
 
-* **A record type:** Maps a domain name to an IPv4 address.
-* **AAAA record type:** Maps a domain name to an IPv6 address.
-* **CAA record type:** Specifies which certificate authorities (CAs) are allowed to issue SSL/TLS certificates for the domain.
-* **CNAME record type:** Points one domain name to another domain name (an alias).
-* **DS record type:** Provides the Delegation Signer info used for DNSSEC validation between parent and child zones.
-* **MX record type:** Specifies the mail servers responsible for receiving email for the domain.
-* **NAPTR record type:** Supports more complex rewriting rules for applications like VoIP or SIP-based services.
-* **NS record type:** Specifies the authoritative name servers for the domain.
-* **PTR record type:** Maps an IP address to a domain name (used for reverse DNS lookups).
-* **SOA record type:** Contains administrative information about the zone, including the primary name server and refresh settings.
-* **SPF record type:** Lists which mail servers are permitted to send email on behalf of the domain (now typically stored in TXT records).
-* **SRV record type:** Defines the location (host and port) of specific services, such as SIP or LDAP servers.
-* **TXT record type:** Holds arbitrary text data, commonly used for verification, SPF, DKIM, and security policies.
+- **Public Hosted Zones**: Route traffic from the internet.
+- **Private Hosted Zones**: Route traffic within one or more Amazon VPCs.
 
-#### Alias Record
+## Record Sets
 
-AWS has its own special Alias Record which extends DNS functionality. It will route traffic to specific AWS resources. Alias Records are smart where they can detect the change of an IP address and continuously keep that endpoint pointed to the correct resource.
+A collection of DNS records (updated in batches) that determine where to send traffic:
 
-Alias records are type a records with the Alias Target configured. Alias target can point to:
+| Type | Purpose |
+| --- | --- |
+| **A** | Maps a domain name to an IPv4 address |
+| **AAAA** | Maps a domain name to an IPv6 address |
+| **CAA** | Specifies which certificate authorities (CAs) can issue SSL/TLS certificates for the domain |
+| **CNAME** | Points one domain name to another domain name (cannot be used at zone apex) |
+| **DS** | Delegation Signer record used for DNSSEC validation between parent and child zones |
+| **MX** | Specifies mail servers for receiving email |
+| **NAPTR** | Supports complex rewriting rules (e.g., VoIP, SIP) |
+| **NS** | Authoritative name servers for the hosted zone |
+| **PTR** | Maps an IP address to a domain name (reverse DNS) |
+| **SOA** | Administrative info about the zone (primary NS, refresh settings) |
+| **SPF** | Authorized mail senders (deprecated as a standalone type; use `TXT` records) |
+| **SRV** | Host and port for specific services (e.g., SIP, LDAP) |
+| **TXT** | Arbitrary text data (domain verification, SPF, DKIM, DMARC) |
 
-* CloudFront
-* Elastic Beanstalk
-* ELB
-* S3 website endpoint
-* Resource record set
-* VPC endpoint
-* API gateway endpoint custom regional API
+## Alias Records
 
-**Failover Alias Syntax**:
+Route 53 **Alias records** extend DNS by routing directly to AWS resources (and automatically tracking underlying IP changes). Unlike `CNAME`, Alias records work at the **zone apex** (e.g., `example.com`) and queries to AWS resources are free.
+
+Common Alias targets (typically `A` or `AAAA` records):
+
+- CloudFront distributions
+- Elastic Beanstalk environments
+- Elastic Load Balancers (ALB, NLB, CLB)
+- S3 website endpoints
+- Another record set in the same hosted zone
+- VPC interface endpoints
+- API Gateway custom regional endpoints
+
+**Failover Alias Example:**
 
 ```json
 {
-  "Comment": "optional comment about the changes in this change batch request",
+  "Comment": "Create primary failover alias record",
   "Changes": [
     {
-      "Action": "CREATE"|"DELETE"|"UPSERT",
+      "Action": "UPSERT",
       "ResourceRecordSet": {
-        "Name": "DNS domain name",
-        "Type": "SOA"|"A"|"TXT"|"NS"|"CNAME"|"MX"|"PTR"|"SRV"|"SPF"|"AAAA",
-        "SetIdentifier": "unique description for this resource record set",
-        "Failover": "PRIMARY" | "SECONDARY",
+        "Name": "app.example.com",
+        "Type": "A",
+        "SetIdentifier": "primary-region",
+        "Failover": "PRIMARY",
         "AliasTarget": {
-          "HostedZoneId": "hosted zone ID for your CloudFront distribution, Amazon S3 bucket, Elastic Load Balancing load balancer, or Amazon Route 53 hosted zone",
-          "DNSName": "DNS domain name for your CloudFront distribution, Amazon S3 bucket, Elastic Load Balancing load balancer, or another resource record set in this hosted zone",
-          "EvaluateTargetHealth": true|false
+          "HostedZoneId": "Z35SXDOTRQ7X7K",
+          "DNSName": "my-alb-1234567890.us-east-1.elb.amazonaws.com",
+          "EvaluateTargetHealth": true
         },
-        "HealthCheckId": "optional ID of an Amazon Route 53 health check"
+        "HealthCheckId": "optional-health-check-id"
       }
-    },
-    {...}
+    }
   ]
 }
-
 ```
 
 ```bash
 aws route53 change-resource-record-sets \
---hosted-zone-id Z1R8UBAEXAMPLE \
---change-batch file://C:\awscli\route53\change-resource-record-sets.json
+  --hosted-zone-id Z1R8UBAEXAMPLE \
+  --change-batch file://change-resource-record-sets.json
 ```
 
-***
+## Route 53 Resolver
 
-#### Route 53 Resolver
+**Amazon Route 53 Resolver** provides bidirectional DNS resolution between your VPCs and on-premises networks.
 
-Amazon Route 53 Resolver is a DNS server that allows you to resolve DNS queries between your on-premise network and your VPC.&#x20;
+> **Info:** Previously referred to as the **.2 resolver** or **Amazon DNS server**.
 
-> other names previously: **.2 resolver** and **Amazon DNS server**
+<figure><img src="../../.gitbook/assets/image (8).png" alt="Route 53 Resolver"><figcaption></figcaption></figure>
 
-<figure><img src="../../.gitbook/assets/image (8).png" alt=""><figcaption></figcaption></figure>
+- **Inbound Resolver Endpoints**: Allow DNS queries from your on-premises network or another VPC into your VPC.
+- **Outbound Resolver Endpoints**: Forward DNS queries from your VPC to your on-premises network or another VPC.
 
-**Inbound Resolver Endpoints :** Allow DNS queries to your VPC from your on-premises network or another VPC.
+## Zonal Shift
 
-**Outbound Resolver Endpoints :** Allow DNS queries from your VPC to your on-premises network or another VPC.
+Part of **Route 53 Application Recovery Controller (Route 53 ARC)** that shifts traffic away from an impaired Availability Zone to healthy AZs with a single action.
 
-#### Zonal Shift
+- Supported on **ALB** and **NLB** (with cross-zone load balancing disabled), **EC2 Auto Scaling groups**, and **Amazon EKS**.
+- Not supported when an ALB is used as an endpoint in AWS Global Accelerator.
+- A zonal shift for a load balancer targets a **single AZ** at a time.
 
-is a capability in Route 53 Application Recovery Controller (Route 53 ARC)
+## Route 53 Profiles
 
-> Shifts a load balancer resource away from **an impaired Availability Zone to healthy AZ** with a single action.
+**Route 53 Profiles** let you define and share DNS configurations across multiple VPCs and AWS accounts, including:
 
-* Zonal shifts are only supported on ALB and NLB with cross-zone load balancing turned off.
-* Zonal shifts isn't supported when you use ALB as an accelerator endpoint in AWS Global Accelerator.
-* You can start a zonal shift for a specific load balancer only for a single AZ. You can't start a zonal shift for multiple AZs.
-
-#### Route 53 Profiles
-
-Route 53 Profiles, lets you apply and manage DNS-related Route 53 configurations across many VPCs and in different AWS account. Resources;
-
-* Private hosted zones
-* Route 53 resolver rules
-* DNS Firewall rule groups
+- Private hosted zones
+- Route 53 Resolver rules
+- DNS Firewall rule groups
