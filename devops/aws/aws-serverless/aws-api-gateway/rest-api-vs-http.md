@@ -44,5 +44,5 @@
 | | AWS service integrations | ✅ | ✅ |
 | | AWS Lambda functions | ✅ | ✅ |
 | | Private integration with NLB | ✅ | ✅ |
-| | Private integration with ALB | ❌ | ✅ |
+| | Private integration with ALB | ✅ *(VPC Link V2)* | ✅ *(VPC Link V2)* |
 | | Mock integrations | ✅ | ❌ |

@@ -9,8 +9,8 @@
 
 ## Data Streaming & Transfer
 
-* **Amazon Kinesis**: Collects, processes, and analyzes real-time video and data streams at scale. ([Docs](https://aws.amazon.com/kinesis/))
-* **AWS Snowball / Snowball Edge**: Rugged, secure physical appliances for offline data migration (terabytes to petabytes) and edge computing when network transfer is impractical. ([Overview](https://aws.amazon.com/snowball/) | [Snowball Edge Docs](https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html))
+* **Amazon Kinesis**: Collects, processes, and analyzes real-time video and data streams at scale (pair with **Amazon Data Firehose**, formerly Kinesis Data Firehose, for serverless delivery to S3/Redshift/OpenSearch). ([Docs](https://aws.amazon.com/kinesis/))
+* **AWS Snowball Edge**: Rugged, secure physical appliances for offline data migration (terabytes to petabytes) and edge computing when network transfer is impractical. *(Note: **AWS Snowmobile** was discontinued in 2024 and **AWS Snowcone** has been phased out; AWS recommends **AWS DataSync** and **AWS Direct Connect** for large online transfers.)* ([Snowball Edge Docs](https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html))
 * **AWS Storage Gateway**: Hybrid cloud storage service giving on-premises applications seamless access to AWS cloud storage (File, Volume, and Tape Gateways). ([Docs](https://docs.aws.amazon.com/storagegateway/latest/vgw/WhatIsStorageGateway.html))
 * **AWS DataSync**: Automated online data transfer service for moving large datasets between on-premises storage and AWS storage services (S3, EFS, FSx). ([Docs](https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html))
 * **AWS Application Migration Service (MGN)**: Automates lift-and-shift (*rehost*) migrations of physical, virtual, or cloud servers to Amazon EC2 with minimal downtime. ([Docs](https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html))
@@ -22,3 +22,4 @@
 * **AWS Security Hub**: Aggregates security findings across AWS services and checks your environment against security standards (e.g., CIS, AWS Foundational Security Best Practices). ([Docs](https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html))
 * **AWS Control Tower**: Sets up, governs, and manages a secure, compliant multi-account AWS Landing Zone using guardrails. ([Docs](https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html))
 * **AWS Service Catalog**: Enables IT administrators to create, govern, and distribute portfolios of approved CloudFormation-based IT products for self-service provisioning. ([Docs](https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html))
+* **AWS Proton**: Automated infrastructure provisioning and deployment management for container and serverless applications using standardized templates. *(Listed in SAA-C03 in-scope services; note that AWS ended service support for AWS Proton in October 2026.)*

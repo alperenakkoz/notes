@@ -35,7 +35,8 @@ Ideal for web applications, HTTP/HTTPS traffic, and advanced content-based routi
 - **Request Routing**: Route by URL path, hostname, HTTP headers, query strings, or source IP.
 - **Protocols**: Supports HTTP/HTTPS, WebSockets, HTTP/2, and gRPC.
 - **Authentication**: Integrates with **Amazon Cognito** and OIDC providers to authenticate users at the load balancer.
-- **Hostname Only**: Accessed via DNS hostname. If you need static IP addresses, place an **NLB** or [AWS Global Accelerator](https://aws.amazon.com/global-accelerator/) in front of the ALB.
+- **Mutual TLS (mTLS)**: Supports client X.509 certificate authentication in **passthrough** mode (forwards certificate to targets) or **verify** mode (validates against a trust store and forwards `X-Amzn-Mtls-*` headers).
+- **Hostname Only**: Accessed via DNS hostname. If you need static IP addresses, place an **NLB** (with an ALB target group) or [AWS Global Accelerator](https://aws.amazon.com/global-accelerator/) in front of the ALB.
 - **Security & Caching**: Integrates with **AWS WAF** (OWASP protection), **AWS Certificate Manager (ACM)** for SSL/TLS certificates, and **Amazon CloudFront** for global caching.
 - **Routing Algorithm**: Uses **round-robin** by default (also supports least outstanding requests and weighted random).
 - **Sticky Sessions**: Supported via **cookies** (load balancer-generated or application-generated).
@@ -48,6 +49,9 @@ Built for ultra-low latency and high throughput—capable of handling **millions
 
 - **Static IP**: Provides a static IP per Availability Zone (and supports assigning Elastic IPs).
 - **Client IP Preservation**: Preserves the original client source IP address.
+- **Security Groups**: Supports attaching **Security Groups** (must be associated at creation time).
+- **Mutual TLS (mTLS)**: Supports native mTLS verification on TLS listeners against a trust store.
+- **Target Types**: Instance IDs, IP addresses, or an **Application Load Balancer** (for static IPs + L7 routing).
 - **Global Availability**: Can be paired with [AWS Global Accelerator](https://aws.amazon.com/global-accelerator/).
 - **Cross-Zone Load Balancing**: Supported, but **disabled by default**.
 - **Health Checks**: Lightweight TCP, HTTP, or HTTPS health checks.
@@ -68,3 +72,11 @@ The previous-generation load balancer. AWS recommends using **ALB** or **NLB** f
 **Layer: Network Layer (OSI Layer 3) + Layer 4**
 
 Designed to deploy, scale, and manage third-party **virtual network appliances** such as **firewalls**, **intrusion detection/prevention systems (IDS/IPS)**, and **deep packet inspection** tools using the GENEVE protocol (port `6081`).
+
+## Connection Draining / Deregistration Delay
+
+Prevents dropping active in-flight requests when a target is deregistered or becomes unhealthy:
+
+- **ALB & NLB**: Configured per target group as **Deregistration Delay** (default **300 seconds**; configurable from `0` to `3,600` seconds).
+- **CLB**: Called **Connection Draining**.
+- Setting it lower speeds up deployments/scale-in; setting `0` disables draining immediately.

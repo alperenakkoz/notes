@@ -18,6 +18,7 @@
 * **AWS Health**: Delivers personalized, real-time alerts about AWS service disruptions, scheduled maintenance, and account-specific operational events.
 * **AWS Trusted Advisor**: Evaluates your AWS account against best practices across cost optimization, performance, security, fault tolerance, service limits, and operational excellence.
 * **AWS CloudTrail**: Records API calls and account activity for governance, security auditing, and compliance.
+* **AWS X-Ray**: Distributed tracing service that analyzes and debugs microservices and serverless applications (API Gateway, Lambda, ECS/EKS, EC2) by generating an end-to-end **service map** of latency bottlenecks and errors using segments, subsegments, and sampling rules (instrumented via X-Ray SDK or OpenTelemetry / ADOT).
 
 ---
 

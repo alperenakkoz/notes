@@ -35,10 +35,16 @@
 
 ## 3. AWS Key Management Service (KMS)
 
-**AWS KMS** manages the encryption keys that protect secrets in Secrets Manager and Parameter Store.
+**AWS KMS** manages the cryptographic keys that protect secrets in Secrets Manager, Parameter Store, and encrypted AWS storage/databases.
 
-* **Encryption & Key Rotation**: Encrypts sensitive data at rest and supports automatic annual key rotation for customer managed keys.
-* **Access Control & Auditing**: Uses key policies and **IAM** for access control, with all key usage logged in **AWS CloudTrail**.
+* **Encryption & Key Rotation**: Encrypts sensitive data at rest and supports automatic key rotation for customer managed symmetric keys—defaulting to **365 days** with a customizable rotation period between **90 and 2,560 days**.
+* **Key Types**:
+  * **AWS Owned Keys**: Free, managed by AWS across accounts (cannot be viewed or audited by you).
+  * **AWS Managed Keys** (`aws/<service>`): Automatically created for your account; free to create, rotate automatically every year, policies cannot be modified.
+  * **Customer Managed Keys (CMK)**: Full control over key policies, IAM access, rotation schedule, and multi-Region keys (\$1/month per key).
+* **Access Control & Auditing**: Uses **key policies** (required resource-based policy on every KMS key), **IAM policies**, and **KMS Grants** (programmatic, temporary delegation of key permissions used by AWS services like EBS/RDS), with all key usage logged in **AWS CloudTrail**.
+* **Envelope Encryption**: KMS encrypts payloads directly up to **4 KB**. For larger data (e.g., files, EBS volumes, RDS databases), KMS calls `GenerateDataKey` to create a plaintext **Data Encryption Key (DEK)** and an encrypted copy of that DEK. The application encrypts the data locally with the plaintext DEK, stores the ciphertext alongside the encrypted DEK, and immediately discards the plaintext DEK from memory.
+* **Multi-Region Keys**: Replicated KMS keys with the same key ID and key material across Regions so data encrypted in one Region can be decrypted in another without cross-Region KMS API calls (useful for DynamoDB Global Tables and Aurora Global Databases).
 
 ---
 

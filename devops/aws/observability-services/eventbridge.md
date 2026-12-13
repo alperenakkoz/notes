@@ -37,12 +37,18 @@ Every EventBridge event shares a standard top-level JSON envelope, while the `de
 
 ---
 
-## Scheduled Expressions
+## Scheduled Expressions & EventBridge Scheduler
 
-Trigger targets on a schedule (serverless cron jobs; all schedules run in **UTC** with **1-minute** minimum precision; use **EventBridge Scheduler** for time-zone-aware and one-time schedules):
+* **EventBridge Rules (Cron/Rate)**: Serverless schedules running in **UTC** with **1-minute** minimum precision (up to 300 rules per event bus):
+  * **Cron Expressions**: 6 fields (`Minutes`, `Hours`, `Day-of-month`, `Month`, `Day-of-week`, `Year`).
+  * **Rate Expressions**: Simple fixed intervals (`minute(s)`, `hour(s)`, or `day(s)`).
+* **EventBridge Scheduler**: Purpose-built serverless scheduler supporting **millions** of one-time or recurring schedules, **time zone** and daylight-saving awareness, flexible time windows, and direct invocation of 270+ AWS services.
 
-* **Cron Expressions**: Fine-grained control using 6 fields: `Minutes`, `Hours`, `Day-of-month`, `Month`, `Day-of-week`, `Year`.
-* **Rate Expressions**: Simple fixed intervals using a single unit (`minute(s)`, `hour(s)`, or `day(s)`).
+---
+
+## EventBridge Pipes
+
+Point-to-point integration connecting event producers (**SQS**, **Kinesis Data Streams**, **DynamoDB Streams**, **Amazon MSK**, **Amazon MQ**) directly to targets with optional **filtering**, **batching**, and **enrichment** (Lambda, Step Functions, API Gateway, API Destinations) without writing glue code.
 
 ---
 

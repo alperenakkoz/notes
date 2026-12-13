@@ -73,13 +73,13 @@ A **Lambda Layer** is a ZIP archive containing shared libraries, custom runtimes
 
 ## Runtimes
 
-A **Lambda Runtime** is a fully managed, security-hardened execution environment for a specific programming language, defined by a **named version** (e.g., Node.js 20), an **identifier** (e.g., `nodejs20.x`), and an **OS** (e.g., Amazon Linux 2023). Deprecated runtimes must be upgraded to supported versions.
+A **Lambda Runtime** is a fully managed, security-hardened execution environment for a specific programming language, defined by a **named version** (e.g., Python 3.13, Node.js 22), an **identifier** (e.g., `python3.13`, `nodejs22.x`), and an **OS** (e.g., Amazon Linux 2023). Deprecated runtimes are blocked from new function creation and eventually from updates.
 
 ```bash
 aws lambda create-function \
-  --function-name MyRubyFunction \
+  --function-name MyPythonFunction \
   --handler lambda_function.lambda_handler \
-  --runtime ruby3.2 \
+  --runtime python3.13 \
   --role arn:aws:iam::123456789012:role/execution_role \
   --zip-file fileb://function.zip
 ```
@@ -104,7 +104,7 @@ Lambda supports two deployment package formats:
 * **ZIP Archive**: Code and dependencies zipped together. Upload directly (up to **50 MB** zipped) or via **Amazon S3** (up to **250 MB** unzipped).
 * **Container Image**: Build a container image (up to **10 GB**), push it to **Amazon ECR**, and reference the image URI in Lambda.
 
-For building and deploying serverless applications as code, see [AWS SAM (Serverless Application Model)](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html).
+For building and deploying serverless applications as code, see [AWS SAM (Serverless Application Model)](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html). Use the **AWS Serverless Application Repository** to discover, deploy, and share pre-built reusable serverless applications (packaged as SAM templates) across teams or publicly.
 
 ---
 
@@ -124,3 +124,16 @@ Example URL:
 ```text
 https://abcdef1234.lambda-url.us-east-1.on.aws/
 ```
+
+---
+
+## Concurrency, Cold Starts & VPC Integration (SAA-C03)
+
+* **Concurrency**:
+  * **Unreserved Concurrency**: Shared account-level pool (default **1,000** concurrent executions per Region, adjustable).
+  * **Reserved Concurrency**: Guarantees a dedicated concurrency slice for a function and caps its maximum concurrent executions (prevents one function from exhausting account concurrency or overwhelming a downstream DB; setting `0` throttles all invocations).
+  * **Provisioned Concurrency**: Keeps a specified number of execution environments pre-initialized and warm to eliminate **cold starts** (billed continuously while active).
+* **Lambda SnapStart**: Reduces cold-start latency (sub-second startup) by taking an encrypted Firecracker microVM snapshot after initialization and resuming from it. Supported on **Java 11+**, **Python 3.12+**, and **.NET 8+**.
+* **Event Source Mapping**: Polls event-streaming or queue services (**Amazon SQS**, **Amazon Kinesis Data Streams**, **Amazon DynamoDB Streams**, **Amazon MSK**) in batches and invokes Lambda synchronously.
+* **Lambda in a VPC**: Uses **Hyperplane ENIs** shared across execution environments in the same subnet/security group. A VPC-attached Lambda has **no public IP** and no internet access by default—route outbound traffic through a **NAT Gateway** or use **VPC Endpoints** (Gateway/Interface) for private AWS API access.
+* **Response Streaming**: Progressively streams response payloads (up to **20 MB**) via Function URLs or SDK, improving Time to First Byte (TTFB) compared to the standard 6 MB synchronous payload limit.

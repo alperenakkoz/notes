@@ -52,6 +52,19 @@ EFS supports **Regional** (Multi-AZ) and **One Zone** (single-AZ, lower cost for
 
 ---
 
+## Performance Modes, Throughput Modes & Access Points (SAA-C03)
+
+* **Throughput Modes**:
+  * **Elastic** *(recommended default)*: Automatically scales throughput up and down to match workload spikes—pay only for data read/written (best for unpredictable workloads).
+  * **Bursting**: Throughput scales proportionally with file system storage size (uses burst credits).
+  * **Provisioned**: Explicitly specify fixed throughput (MiB/s) independent of stored data size.
+* **Performance Modes** *(set at creation)*:
+  * **General Purpose** *(default)*: Lowest per-operation latency (web servers, CMS, home directories).
+  * **Max I/O**: Higher aggregate IOPS/throughput for tens to thousands of concurrent EC2 instances, with slightly higher latency (big data, media processing).
+* **EFS Access Points**: Application-specific entry points into an EFS file system that enforce a specific POSIX user/group identity and root directory—ideal for isolating **ECS**, **EKS**, and **AWS Lambda** workloads sharing one file system.
+
+---
+
 ## Encryption & Backup
 
 * **Encryption at Rest**: Enabled at file system creation using **AWS KMS** (AWS managed or customer managed keys).

@@ -72,3 +72,11 @@ Determine which instances the ASG terminates first when scaling in.
 - **`ClosestToNextInstanceHour`**: Terminates instances closest to the next billing hour.
 - **`NewestInstance`**: Terminates the most recently launched instance (useful when testing new templates).
 - **`OldestInstance`**: Terminates the oldest instance first (useful when cycling to a newer instance type).
+
+## Additional Scaling Features (SAA-C03)
+
+- **Default Cooldown & Instance Warm-up**: Cooldown (default **300 seconds**) prevents Simple Scaling from launching/terminating again before metrics stabilize; **Default Instance Warm-up** tells Target Tracking/Step Scaling how long newly launched instances take before contributing to metrics.
+- **Warm Pools**: Maintain a pool of pre-initialized EC2 instances (in `Stopped`, `Running`, or `Hibernated` state) ready to attach rapidly during traffic spikes—great for applications with slow bootstrap/initialization times.
+- **Instance Refresh**: Performs automated rolling replacements of instances in an ASG (e.g., when updating an AMI or Launch Template) while preserving a minimum healthy percentage.
+- **Lifecycle Hooks**: Pause instances during launch (`Pending:Wait`) or termination (`Terminating:Wait`) to run custom scripts, install software, or drain connections/ship logs before entering or leaving service.
+- **AWS Auto Scaling vs. Amazon EC2 Auto Scaling**: **Amazon EC2 Auto Scaling** manages EC2 Auto Scaling Groups specifically, whereas **AWS Auto Scaling** provides unified scaling plans across multiple AWS resources simultaneously (**EC2 ASGs**, **EC2 Spot Fleets**, **Amazon ECS** tasks, **DynamoDB** tables/GSIs, and **Amazon Aurora** Replicas) to optimize for availability, cost, or a balance of both.

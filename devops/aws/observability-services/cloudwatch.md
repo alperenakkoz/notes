@@ -22,6 +22,9 @@
 Centralized log management service to ingest, store, filter, and query logs.
 
 * **Storage & Export**: Export logs to **Amazon S3** for archival/Athena analysis, or stream in near real time to **Amazon OpenSearch Service**, Lambda, or Kinesis via subscription filters.
+* **Log Classes**:
+  * **Standard**: Full capabilities including **Live Tail** (real-time streaming log viewer), metric filters, alarms, subscription filters, and sensitive data protection.
+  * **Infrequent Access (IA)**: ~50% lower ingestion cost for forensic/ad-hoc querying via **CloudWatch Logs Insights**; does **not** support Live Tail, metric filters, alarms, or data protection.
 * **CloudTrail Integration**: Stream CloudTrail events to a CloudWatch Log Group for real-time metric filters and alarms.
 * **Encryption**: Encrypted at rest by default; optionally encrypt with a customer managed **AWS KMS** key.
 * **Retention**: Kept **indefinitely** by default; configurable from **1 day to 10 years**.

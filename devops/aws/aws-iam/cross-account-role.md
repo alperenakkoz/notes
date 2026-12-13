@@ -21,3 +21,8 @@ Cross-account role assumption uses `sts:AssumeRole` with a trust policy in the t
   ]
 }
 ```
+
+## Confused Deputy & Organization Conditions (SAA-C03)
+
+- **`sts:ExternalId` (Confused Deputy Prevention)**: When granting a **third-party vendor** access to your AWS account via an IAM role, require a unique `sts:ExternalId` condition in the role's trust policy so another customer of that vendor cannot trick the vendor into assuming your role.
+- **`aws:PrincipalOrgID`**: Restrict a resource-based policy or trust policy so only principals belonging to accounts inside your **AWS Organization** (e.g., `o-xxxxxxxxxx`) can access the resource.

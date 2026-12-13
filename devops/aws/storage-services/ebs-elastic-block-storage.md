@@ -57,6 +57,8 @@ Point-in-time, **incremental** backups of EBS volumes stored durably in Amazon S
 * **AMI Creation**: Create Amazon Machine Images (AMIs) from snapshots to launch identical EC2 instances.
 * **Cross-Region & Cross-AZ Copy**: Copy snapshots to other Regions for disaster recovery or migration, or restore volumes in any AZ.
 * **Volume Initialization (Pre-Warming)**: Blocks on volumes restored from snapshots load lazily from S3 on first read; use **EBS Fast Snapshot Restore (FSR)** or read all blocks to pre-warm for immediate full performance.
+* **EBS Snapshot Archive**: Moves full snapshots rarely needed to a cold archive tier (**up to 75% cheaper**); minimum **90-day** retention, and restoring takes **24 to 72 hours**.
+* **Recycle Bin for EBS Snapshots & AMIs**: Retention rules that move deleted snapshots/AMIs into a Recycle Bin (1 day to 1 year) instead of permanently deleting them immediately—protecting against accidental deletion.
 * **Amazon Data Lifecycle Manager (DLM)**: Automates scheduled creation, retention, and deletion of EBS snapshots and EBS-backed AMIs.
 
 ---

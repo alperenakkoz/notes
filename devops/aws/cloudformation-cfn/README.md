@@ -21,9 +21,14 @@ CloudFormation templates define the resources you want to provision (EC2, S3, VP
 
 * **Change Sets**: Preview exact additions, modifications, and replacements CloudFormation will perform before applying a stack update.
 * **Drift Detection**: Identifies configuration changes made to stack resources outside of CloudFormation (e.g., manual console edits).
-* **AWS Infrastructure Composer**: Visual canvas for designing, connecting, and generating CloudFormation/SAM architecture templates (superseding legacy CloudFormation Designer).
+* **AWS Infrastructure Composer**: Visual canvas for designing, connecting, and generating CloudFormation/SAM architecture templates (superseding legacy CloudFormation Designer). *(Note: Standalone web console support ends in December 2026; visual authoring continues in the **AWS Toolkit for Visual Studio Code**.)*
 * **IaC Generator**: Scans existing resources in your AWS account and automatically generates CloudFormation templates to bring them under IaC management.
-* **Stacks**: A collection of AWS resources provisioned and managed together as a single unit.
+* **Stacks & Nested Stacks**: A **Stack** manages a collection of AWS resources as a single unit; **Nested Stacks** compose reusable sub-templates inside a parent stack.
+* **CloudFormation StackSets**: Deploys, updates, or deletes stacks across **multiple AWS accounts and Regions** in a single operation (integrates with AWS Organizations).
+* **DeletionPolicy & Termination Protection**:
+  * **`DeletionPolicy`** (`Delete` default, `Retain`, `Snapshot` for supported resources like EBS/RDS): Controls what happens to a resource if it is removed from a template or the stack is deleted.
+  * **Termination Protection**: Prevents accidental stack deletion until explicitly disabled.
+* **Rollback & Custom Resources**: Automatically rolls back failed stack creations/updates (disable rollback for debugging). **Custom Resources** (`AWS::CloudFormation::CustomResource`) invoke a Lambda function or SNS topic during stack operations for non-native provisioning logic.
 * **Modules & Registry**: **Modules** encapsulate reusable resource configurations; the **CloudFormation Registry** manages public and private resource types, modules, and hooks.
 
 ### Validation Tools: `cfn-lint` & Rain

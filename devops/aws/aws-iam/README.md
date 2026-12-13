@@ -94,6 +94,17 @@ An advanced IAM feature that sets the **maximum permissions** an IAM user or rol
 
 Temporary policies passed when assuming a role via **AWS STS** to further narrow the permissions of that specific session.
 
+### IAM Policy Evaluation Logic (SAA-C03)
+
+Every AWS request starts with an **Implicit Deny** and is evaluated in this order:
+
+1. **Explicit Deny** *(any policy)*: An explicit `Deny` in an SCP, RCP, resource-based policy, identity-based policy, permissions boundary, or session policy **always wins**.
+2. **Organizations Guardrails (SCPs & RCPs)**: Must allow the action (evaluated by **intersection**; applies only to member accounts).
+3. **Resource-Based & Identity-Based Policies**:
+   - **Same account**: Combined via **union**—an explicit `Allow` in *either* the identity-based policy or the resource-based policy grants access (unless blocked by a boundary/session policy).
+   - **Cross-account**: Requires an explicit `Allow` in **both** the caller's identity-based policy and the target's resource-based policy.
+4. **Permissions Boundaries & Session Policies**: Restrict effective permissions via **intersection** (they set a maximum ceiling and never grant permissions on their own).
+
 ## Role Assumption & Passing
 
 ### Role Assumption
@@ -141,7 +152,10 @@ Allows a user or principal to pass an IAM role to an AWS service (such as EC2, L
 
 ## Related Services & Concepts
 
-- **AWS Directory Service**: Managed directory options for connecting AWS resources to **Microsoft Active Directory** (AWS Managed Microsoft AD, AD Connector) or **Simple AD** (a low-cost, managed Samba-compatible directory). Commonly used for SSO and AD integration.
+- **AWS Directory Service**: Managed directory options for Microsoft Active Directory integration:
+  - **AWS Managed Microsoft AD**: Full managed AD in AWS; supports **one-way/two-way forest trusts** with on-premises AD, MFA, SSO, RDS/FSx/WorkSpaces integration, and user management in AWS.
+  - **AD Connector**: Directory gateway/proxy that forwards authentication requests directly to your **on-premises AD** (no cloud user storage or caching).
+  - **Simple AD**: Low-cost, standalone Samba-compatible directory for small workloads (does **not** support trust relationships with on-premises AD).
 - **Identity Federation**: Uses external identity providers (e.g., Active Directory, Okta, Google) to authenticate users and issue temporary AWS credentials.
 - **Instance Profile**: A container for an IAM role attached to an **EC2 instance**, enabling it to assume the role and obtain temporary credentials.
 - **Amazon Cognito**: Managed authentication, authorization, and user management for web and mobile apps, supporting both direct sign-up/sign-in and federated identities.

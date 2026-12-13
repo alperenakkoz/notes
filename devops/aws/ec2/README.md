@@ -70,3 +70,10 @@ Common bootstrap log paths:
 /var/log/cloud-init.log
 /var/log/cloud-init-output.log
 ```
+
+## EC2 Hibernation & High-Performance Networking (SAA-C03)
+
+- **EC2 Hibernation**: Preserves in-memory **RAM state** by writing it to the **EBS root volume** before stopping, enabling much faster boot times for apps with long warm-up/initialization periods.
+  - Requirements: EBS root volume must be **encrypted** and large enough to hold RAM; supported instance RAM <= **150 GB**; cannot hibernate for more than **60 days**; not supported for bare metal or instance store-backed instances.
+- **Enhanced Networking (ENA)**: Elastic Network Adapter delivers higher bandwidth (up to 100+ Gbps), higher packets-per-second (PPS), and consistently lower inter-instance latency on Nitro instances.
+- **Elastic Fabric Adapter (EFA)**: Network interface for **Linux** EC2 instances providing **OS-bypass** hardware access for tightly coupled **HPC** (MPI) and distributed **Machine Learning** workloads requiring ultra-low latency (typically paired with a Cluster Placement Group).

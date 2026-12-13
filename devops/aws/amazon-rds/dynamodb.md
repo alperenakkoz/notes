@@ -63,3 +63,18 @@
 
 * Provides continuous backups of your table data, allowing you to restore to any **second** within the preceding **35 days**.
 * Protects against accidental writes, deletions, or application bugs.
+
+---
+
+## Keys, Indexes & Event Features (SAA-C03)
+
+* **Primary Keys**:
+  * **Simple Primary Key**: Partition Key (Hash Key) only—must be unique per item.
+  * **Composite Primary Key**: Partition Key + Sort Key (Range Key)—items with the same Partition Key are stored together, sorted by Sort Key.
+* **Secondary Indexes**:
+  * **Local Secondary Index (LSI)**: Same Partition Key as base table, different Sort Key. **Must be created at table creation** (up to 5 per table); shares table RCU/WCU; supports strongly consistent reads.
+  * **Global Secondary Index (GSI)**: Different Partition Key (and optional Sort Key). Can be **added or modified anytime**; has its own RCU/WCU; **eventually consistent reads only**.
+* **DynamoDB Streams**: Time-ordered, 24-hour log of item-level modifications (insert, update, delete) that triggers **AWS Lambda** or **Kinesis Data Streams** for event-driven workflows and cross-Region replication.
+* **Time to Live (TTL)**: Automatically deletes expired items based on a Unix epoch timestamp attribute—consumes **zero WCUs** (free).
+* **DynamoDB Transactions**: Supports all-or-nothing **ACID** operations (`TransactWriteItems`, `TransactGetItems`) across multiple items/tables (consumes 2x RCUs/WCUs).
+* **Export to S3**: Exports table data to Amazon S3 (JSON or Ion) without consuming table read capacity (requires PITR enabled).

@@ -349,3 +349,17 @@ aws rds create-blue-green-deployment \
 * Provides up to **3 years** of additional time to upgrade.
 * Supplies patches for Critical and High CVEs (per NVD CVSS ratings).
 * After Extended Support ends, AWS automatically upgrades the DB instance to a supported major version.
+
+---
+
+## Amazon Aurora Highlights (SAA-C03)
+
+* **Storage Architecture**: Distributed, fault-tolerant storage that automatically scales from **10 GB to 128 TiB** in 10 GB increments, replicated **6 ways across 3 Availability Zones** (survives loss of 2 copies without affecting writes and 3 copies without affecting reads).
+* **Aurora Replicas & Endpoints**: Up to **15 read replicas** (with **Aurora Auto Scaling**), plus built-in **Writer Endpoint**, **Reader Endpoint** (load-balances reads across replicas), and **Custom Endpoints**.
+* **Aurora Serverless v2**: Scales compute capacity (**ACUs**) instantaneously in fine-grained increments to match workload demand, and supports **scaling down to 0 ACUs** (auto-pause/resume) on supported Aurora MySQL (3.08+) and Aurora PostgreSQL (13.15+, 14.12+, 15.7+, 16.3+) versions.
+* **Aurora Global Database**: Cross-Region replication with typical **< 1 second** RPO lag and **< 1 minute** RTO promotion for disaster recovery and low-latency local reads across up to **5 secondary Regions** (or **10 secondary Regions** in newer configurations).
+* **Aurora Write Forwarding**: Allows applications in secondary Regions (or connected to read replicas) to send write queries to a local reader endpoint, which transparently forwards them to the primary writer instance.
+* **Aurora Parallel Query** *(Aurora MySQL)*: Pushes analytical query processing down directly to the distributed Aurora storage layer for faster queries without degrading transactional workloads.
+* **Database Cloning & Backtrack**:
+  * **Fast Cloning**: Creates a copy-on-write clone of a database in minutes for staging/testing without duplicating storage initially.
+  * **Backtrack** *(Aurora MySQL only)*: Rewinds the database to a prior point in time in place without restoring a new cluster from a snapshot.

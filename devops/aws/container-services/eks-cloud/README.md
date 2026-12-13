@@ -8,6 +8,7 @@ Route HTTP/HTTPS traffic to pods via an ALB or NLB using the **AWS Load Balancer
 
 ## Compute Node Options
 
+* **Amazon EKS Auto Mode**: Fully manages Kubernetes cluster infrastructure (compute, storage, and networking) with built-in Karpenter-based dynamic EC2 node provisioning, automatic OS patching, and workload resource optimization—eliminating manual Node Group management.
 * **Amazon EC2**:
   * **Managed Node Groups**: AWS provisions and manages EC2 node lifecycle and upgrades.
   * **Self-Managed Node Groups**: You manage EC2 Auto Scaling Groups directly.

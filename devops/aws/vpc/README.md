@@ -119,7 +119,7 @@ An EC2 instance configured to route outbound internet traffic from private subne
 
 A **fully managed**, highly available AWS service that lets instances in private subnets initiate outbound connections while blocking unsolicited inbound connections.
 
-- Redundant within a single **Availability Zone**—deploy one NAT Gateway per AZ (in a public subnet) for AZ-level high availability.
+- Redundant within a single **Availability Zone**—deploy one NAT Gateway per AZ (in a public subnet) for AZ-level high availability and to avoid cross-AZ data transfer charges. *(For non-production or strict cost-optimization scenarios where AZ-level HA is not required, a **single shared NAT Gateway** saves hourly gateway charges at the cost of a single point of failure and cross-AZ transfer fees.)*
 - Charged **per hour** plus **per GB processed** (can get expensive at high volume).
 - Supports [NAT64 and DNS64](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html) for IPv6-to-IPv4 communication.
 
@@ -128,9 +128,15 @@ A **fully managed**, highly available AWS service that lets instances in private
 - **Public (default)**: Requires an Elastic IP; routes outbound traffic from private subnets to the internet via an IGW.
 - **[Private](https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/private-nat-gateway.html)**: No Elastic IP; routes private subnet traffic to other VPCs or on-premises networks via a Transit Gateway or Virtual Private Gateway.
 
-## Cost & Deletion Notes
+## Cost, Diagnostics & Deletion Notes
 
 - **Billable VPC components**: NAT Gateways, Site-to-Site VPN connections, Interface VPC Endpoints, Public IPv4 / Elastic IPs, Transit Gateways, etc.
+- **Data Transfer Cost Rules (SAA-C03)**:
+  - **Inbound** data transfer from the internet is **free**.
+  - **Same-AZ** traffic over private IPs is **free**; **Cross-AZ** and **Cross-Region** transfers incur per-GB charges.
+  - Replace **NAT Gateway** traffic to S3/DynamoDB with a free **Gateway VPC Endpoint** to eliminate NAT per-GB processing charges.
+- **VPC Reachability Analyzer**: Static configuration analysis tool that traces and diagnoses network connectivity between two VPC resources (checking SGs, NACLs, route tables) **without sending live packets**.
+- **VPC Network Access Analyzer**: Audits your VPC network configuration to identify unintended network access paths (e.g., verify no route from an IGW to sensitive database subnets).
 - **Deleting a VPC**: Requires removing attached dependencies (IGWs, subnets, route tables, ENIs); the AWS Management Console can automatically clean up most dependencies when deleting a VPC.
 
 ## Amazon VPC Lattice

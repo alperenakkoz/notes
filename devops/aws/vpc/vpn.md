@@ -28,6 +28,7 @@ Creates an encrypted IPsec connection between your **on-premises network** and a
   - Encryption options: AES-256, SHA-2 hashing, etc.
   - IPv6 traffic supported when attached to a **Transit Gateway**
   - **Accelerated Site-to-Site VPN** via AWS Global Accelerator
+  - **Bandwidth & ECMP**: Each Site-to-Site VPN connection includes 2 redundant tunnels (up to **1.25 Gbps** per tunnel). To exceed 1.25 Gbps, attach multiple Site-to-Site VPN connections to an **AWS Transit Gateway** with **ECMP (Equal-Cost Multi-Path)** routing enabled to aggregate bandwidth across tunnels.
   - Integrates with **AWS Cloud WAN**
 - **Pricing**: Charged per VPN connection-hour plus standard AWS data transfer out charges.
 - **Limitations**:

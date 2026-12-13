@@ -21,7 +21,7 @@ The **AWS 7Rs** is a framework for planning cloud migration strategies. It outli
    * **Example**: Breaking a monolithic application into serverless microservices.
 5. **Relocate** (*Hypervisor-Level Lift and Shift*):
    * Move infrastructure to the cloud without purchasing new hardware, rewriting applications, or modifying existing operations.
-   * **Example**: Migrating VMware workloads to VMware Cloud on AWS, or moving Kubernetes workloads to Amazon EKS.
+   * **Example**: Migrating existing VMware workloads to a VMware cloud environment (note: AWS stopped reselling VMware Cloud on AWS in April 2024; Broadcom manages it directly) or moving Kubernetes workloads to Amazon EKS.
 6. **Retain** (*Revisit*):
    * Keep certain workloads on-premises or in their current environment for now, and revisit migrating them later.
    * Common when workloads have strict compliance requirements, low ROI for migration, or depend on other systems not yet ready to move.

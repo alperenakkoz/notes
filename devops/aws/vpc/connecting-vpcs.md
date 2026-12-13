@@ -21,9 +21,11 @@ Privately connect your VPC to supported AWS services and partner services **with
 
 There are **three** types of VPC endpoints:
 
-1. **Interface VPC Endpoints (AWS PrivateLink)**: Provisions **Elastic Network Interfaces (ENIs)** with private IPs in your subnets as entry points to supported AWS or partner services. Billed per AZ-hour and per GB processed.
+1. **Interface VPC Endpoints (AWS PrivateLink)**: Provisions **Elastic Network Interfaces (ENIs)** with private IPs in your subnets as entry points to supported AWS or partner services. Billed per AZ-hour and per GB processed. Enable **Private DNS** so standard AWS SDK hostnames resolve automatically to the private endpoint IP.
 2. **Gateway VPC Endpoints *(Free)***: Specifically for **Amazon S3** and **Amazon DynamoDB** (not powered by PrivateLink). Adds a prefix-list route to your VPC route table directing traffic privately to the service.
 3. **Gateway Load Balancer Endpoints (AWS PrivateLink)**: Routes traffic transparently to a fleet of third-party network appliances (firewalls, IDS/IPS) behind a Gateway Load Balancer.
+
+> **Info:** **VPC Endpoint Policies** are resource-based policies attached to Gateway or Interface VPC Endpoints to restrict which IAM principals, S3 buckets, or services can be accessed through that endpoint (e.g., preventing data exfiltration to external S3 buckets).
 
 <figure><img src="../../../.gitbook/assets/image (5).png" alt="VPC Endpoints overview"><figcaption></figcaption></figure>
 
@@ -56,8 +58,16 @@ A fully managed, regional **hub-and-spoke** network router that connects multipl
 
 A **dedicated, private physical fiber connection** between your on-premises data center/office and an AWS Direct Connect location, bypassing the public internet for consistent, lower-latency, high-throughput connectivity.
 
-- Uses a **Private Virtual Interface (VIF)** to connect directly to a VPC (via VGW) or a Direct Connect Gateway.
-- **Limitations**: Higher setup cost and lead time for physical fiber/hardware; requires proximity to a Direct Connect location or partner.
+* **Virtual Interfaces (VIFs)**:
+  * **Private VIF**: Connects to private resources inside a VPC (via a Virtual Private Gateway or Direct Connect Gateway).
+  * **Public VIF**: Connects to AWS public service endpoints (e.g., Amazon S3, DynamoDB, Glacier, public VPN endpoints).
+  * **Transit VIF**: Connects to a **Direct Connect Gateway** linked to one or more **AWS Transit Gateways** across Regions.
+* **Encryption** *(Direct Connect is **not** encrypted by default)*:
+  * **MACsec (Layer 2)**: Native line-rate hardware encryption on 10, 100, and 400 Gbps dedicated connections (protects all VIF types).
+  * **Site-to-Site VPN over Public VIF (IPsec)**: End-to-end IPsec encryption over Direct Connect using public IP endpoints.
+  * **Private IP VPN over Transit VIF (IPsec)**: End-to-end IPsec encryption to a Transit Gateway using entirely private IP addresses.
+* **Resiliency & Scaling**: Use **Link Aggregation Groups (LAG)** to bundle multiple connections (up to 4) into a single logical link; deploy redundant Direct Connect connections across separate DX locations (or add an **AWS Site-to-Site VPN** backup) for high availability.
+* **Limitations**: Higher setup cost and lead time (weeks to months) for physical fiber/hardware; requires proximity to a Direct Connect location or partner.
 
 ## 6. AWS Direct Connect Gateway
 
