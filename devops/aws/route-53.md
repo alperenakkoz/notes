@@ -97,6 +97,16 @@ Common Alias targets (typically `A` or `AAAA` records):
 - VPC interface endpoints
 - API Gateway custom regional endpoints
 
+### Alias vs. CNAME & TTL (SAA-C03)
+
+| Feature | Alias Record *(AWS-specific)* | CNAME Record *(Standard DNS)* |
+| --- | --- | --- |
+| **Zone Apex (`example.com`)** | **Yes** | **No** (subdomains only, e.g., `www.example.com`) |
+| **Target** | Supported AWS resources (ELB, CloudFront, S3 website, API GW, Global Accelerator, another record in same zone) — **cannot** target an EC2 DNS name directly | Any hostname (AWS or external) |
+| **Query Cost** | **Free** for AWS targets | Billed as standard DNS queries |
+| **Health Checking** | Native `EvaluateTargetHealth` | Requires explicit Route 53 health check |
+| **TTL** | Automatically managed by AWS | Configurable (lower TTL = faster failover propagation, higher DNS query volume/cost) |
+
 **Failover Alias Example:**
 
 ```json

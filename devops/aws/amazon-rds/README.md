@@ -139,6 +139,7 @@ RDS uses **Amazon EBS** volumes for database and log storage:
 * **Magnetic (HDD)**: Legacy, not recommended
 * Maximum storage is up to **64 TiB** for most engines (16 TiB for SQL Server).
 * Storage can be scaled **up** (including via Storage Autoscaling), but **cannot be reduced** directly—shrinking requires creating a smaller instance and migrating data.
+* **Stopping an RDS Instance**: You can temporarily stop a DB instance (for dev/test cost savings; storage is still billed), and AWS **automatically restarts it after 7 days**.
 
 ---
 

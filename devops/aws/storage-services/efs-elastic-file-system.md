@@ -69,7 +69,8 @@ EFS supports **Regional** (Multi-AZ) and **One Zone** (single-AZ, lower cost for
 
 * **Encryption at Rest**: Enabled at file system creation using **AWS KMS** (AWS managed or customer managed keys).
 * **Encryption in Transit**: Enforced via **TLS** when mounting with `-o tls` (via `amazon-efs-utils`).
-* **Backups**:
+* **Backups & Replication**:
+  * **EFS Replication**: Managed, continuous asynchronous replication to a read-only destination EFS file system in the **same or another AWS Region** (typical RPO < 15 minutes) for disaster recovery.
   * **AWS Backup** *(recommended)*: Fully managed automated schedules, cross-Region/cross-account copies, and item-level or full restores.
   * **AWS DataSync / EFS-to-EFS / Amazon S3**: Sync or archive EFS data to another EFS file system or Amazon S3 / S3 Glacier.
 

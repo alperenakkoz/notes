@@ -19,5 +19,21 @@
 * Consistent sub-millisecond latencies with **SSD** or **HDD** storage options.
 * Seamless integration with **Microsoft Active Directory** (AWS Managed Microsoft AD or self-managed AD).
 * Accessible from **Amazon EC2**, **Amazon WorkSpaces**, **Amazon AppStream 2.0**, and existing **VMware Cloud on AWS** environments *(note: VMware Cloud on AWS is no longer resold by AWS since April 2024 and is managed through Broadcom)*.
+* Supports **Single-AZ** (dev/test, lower cost) and **Multi-AZ** (production HA with automatic failover and synchronous replication across AZs).
+
+## FSx for Lustre + S3 Integration
+
+* Links directly to an **Amazon S3 bucket** via **Data Repository Associations**: lazy-loads S3 objects into the Lustre file system on first access and writes processed HPC/ML output back to S3.
+
+## Quick Storage Decision Guide (SAA-C03)
+
+| Requirement | Choose |
+| --- | --- |
+| Single EC2 instance block storage / OS boot / DB disk | **Amazon EBS** (or Instance Store for ephemeral scratch) |
+| Shared Linux NFS storage across Multi-AZ EC2 / ECS / EKS / Lambda | **Amazon EFS** |
+| Shared Windows SMB file server with Active Directory & NTFS | **Amazon FSx for Windows File Server** |
+| Ultra-fast HPC / ML parallel file system synced with S3 | **Amazon FSx for Lustre** |
+| Multi-protocol (NFS/SMB/iSCSI) enterprise SAN/NAS migration | **Amazon FSx for NetApp ONTAP** |
+| Global object storage, static websites, backups, data lakes | **Amazon S3** |
 
 Source: [Choosing an Amazon FSx File System](https://aws.amazon.com/fsx/when-to-choose-fsx/)

@@ -4,9 +4,12 @@ description: Identity and Access Management
 
 # AWS IAM
 
-**AWS Identity and Access Management (IAM)** securely controls access to AWS resources by managing **users, groups, roles, and policies**. It follows the principle of **least privilege**, supports **multi-factor authentication (MFA)**, and enables temporary role assumption for both human and programmatic access.
+**AWS Identity and Access Management (IAM)** securely controls access to AWS resources by managing **users, groups, roles, and policies**. It follows the principle of **least privilege**, supports **multi-factor authentication (MFA)**, and enables temporary role assumption for both human and programmatic access. IAM is a **global** service (no Region selection).
 
-See [IAM Entity Quotas](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities) for service limits.
+**Key Default IAM Quotas** ([IAM Entity Quotas](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entities)):
+- Up to **5,000 IAM users**, **300 groups**, and **1,000 roles** per account (roles adjustable).
+- Up to **10 managed policies** per user, group, or role; a user can belong to up to **10 groups** (groups cannot be nested).
+- Up to **2 active access keys** per IAM user.
 
 ## IAM Identities
 
@@ -28,7 +31,9 @@ An identity with permission policies that is **assumable** by trusted users, app
 
 ## [IAM Access Analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html)
 
-Identifies and helps review resources shared with external entities so you can detect unintended public or cross-account access.
+- **External Access Findings**: Uses automated reasoning to detect resources (S3 buckets, KMS keys, IAM roles, SQS queues, Lambda functions, Secrets Manager secrets) shared outside your account or AWS Organization (zone of trust).
+- **Unused Access Analysis**: Identifies unused IAM roles, unused access keys, and overly permissive policies.
+- **Policy Generation**: Generates least-privilege IAM policies automatically based on actual **AWS CloudTrail** activity.
 
 ## IAM Policies
 
@@ -56,7 +61,10 @@ Attached to an IAM user, group, or role to define what that identity can do. Can
 
 ### Resource-Based Policies
 
-Attached directly to a resource (e.g., S3 buckets, SQS queues, VPC endpoints, KMS keys, DynamoDB tables). Always **inline** and must include a [`Principal`](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html) element. See [AWS services that work with IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-services-that-work-with-iam.html).
+Attached directly to a resource. Always **inline** and must include a [`Principal`](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html) element.
+
+- **Key Services Supporting Resource-Based Policies**: **S3** (bucket policies), **SQS**, **SNS**, **KMS** (key policies—required), **Lambda**, **API Gateway**, **ECR**, **Secrets Manager**, **VPC Endpoints**, **DynamoDB**, **EventBridge**, and **IAM Role Trust Policies**.
+- **Services Without Resource-Based Policies**: **EC2 instances**, **RDS DB instances**, and **EBS volumes** (use IAM Roles + cross-account `sts:AssumeRole` instead). See [AWS services that work with IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-services-that-work-with-iam.html).
 
 ```json
 {

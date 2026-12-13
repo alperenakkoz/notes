@@ -44,3 +44,14 @@ Tools for managing compute instances and enforcing patching, access, and configu
 ## 5. Shared Resources
 
 Reusable building blocks shared across Systems Manager capabilities—most notably **SSM Documents** (JSON or YAML templates that define actions for Run Command, Automation, and State Manager).
+
+## Prerequisites for Managed EC2 Nodes (SAA-C03)
+
+For an EC2 instance to be managed by Systems Manager (Session Manager, Patch Manager, Run Command):
+
+1. **SSM Agent**: Installed and running on the instance (pre-installed on Amazon Linux 2/2023, Ubuntu, and Windows Server AMIs).
+2. **IAM Instance Profile**: Attach an IAM role with the **`AmazonSSMManagedInstanceCore`** managed policy.
+3. **Outbound HTTPS (`443`) Connectivity**: Needs outbound internet access (via IGW or NAT Gateway), **or**—for fully private/air-gapped subnets with no internet access—create **Interface VPC Endpoints** for:
+   * `com.amazonaws.<region>.ssm`
+   * `com.amazonaws.<region>.ssmmessages`
+   * `com.amazonaws.<region>.ec2messages`

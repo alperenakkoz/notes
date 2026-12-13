@@ -40,6 +40,7 @@ Ideal for web applications, HTTP/HTTPS traffic, and advanced content-based routi
 - **Security & Caching**: Integrates with **AWS WAF** (OWASP protection), **AWS Certificate Manager (ACM)** for SSL/TLS certificates, and **Amazon CloudFront** for global caching.
 - **Routing Algorithm**: Uses **round-robin** by default (also supports least outstanding requests and weighted random).
 - **Sticky Sessions**: Supported via **cookies** (load balancer-generated or application-generated).
+- **Client IP & SNI**: Passes the original client IP, protocol, and port to targets via **`X-Forwarded-For`**, `X-Forwarded-Proto`, and `X-Forwarded-Port` headers (targets see the ALB's private IP at Layer 4). Supports **SNI (Server Name Indication)** to serve **multiple SSL/TLS certificates** for different domains on a single HTTPS listener.
 
 ## 2. Network Load Balancer (NLB)
 
@@ -48,7 +49,7 @@ Ideal for web applications, HTTP/HTTPS traffic, and advanced content-based routi
 Built for ultra-low latency and high throughput—capable of handling **millions of requests per second** for **TCP, UDP, and TLS** traffic.
 
 - **Static IP**: Provides a static IP per Availability Zone (and supports assigning Elastic IPs).
-- **Client IP Preservation**: Preserves the original client source IP address.
+- **Client IP Preservation**: Preserves the original client source IP address natively (instance targets) or via **PROXY Protocol v2** (optional for IP/ALB targets). Also supports **SNI** on TLS listeners.
 - **Security Groups**: Supports attaching **Security Groups** (must be associated at creation time).
 - **Mutual TLS (mTLS)**: Supports native mTLS verification on TLS listeners against a trust store.
 - **Target Types**: Instance IDs, IP addresses, or an **Application Load Balancer** (for static IPs + L7 routing).

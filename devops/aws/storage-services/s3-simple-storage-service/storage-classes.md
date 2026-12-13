@@ -15,3 +15,27 @@ Source: [Using Amazon S3 Storage Classes](https://docs.aws.amazon.com/AmazonS3/l
 | **Reduced Redundancy** (`REDUCED_REDUNDANCY`) *(not recommended)* | Noncritical, reproducible data | 99.99% | 99.99% | >= 3 | None | None | Legacy; use S3 Standard instead |
 
 *\*For S3 Glacier Flexible Retrieval and S3 Glacier Deep Archive, each archived object incurs 40 KB of metadata overhead (8 KB billed at S3 Standard + 32 KB billed at the Glacier class).*
+
+---
+
+## S3 Intelligent-Tiering Tiers
+
+Automatically moves objects across access tiers with **no retrieval fees** (charges a small monthly monitoring fee per object >= 128 KB; objects < 128 KB stay in Frequent Access and are not monitored):
+
+* **Frequent Access** (default) → **Infrequent Access** (after **30** consecutive days without access) → **Archive Instant Access** (after **90** days).
+* **Optional asynchronous opt-in tiers**: **Archive Access** (90–730 days) and **Deep Archive Access** (180–730 days).
+
+## Restoring Archived Glacier Objects
+
+* Objects in **Glacier Flexible Retrieval** and **Glacier Deep Archive** cannot be read directly—you must submit a restore request (`RestoreObject`).
+* Restoring creates a **temporary copy** in S3 Standard (or Reduced Redundancy) for your specified number of days while the archived copy remains in Glacier.
+* **Retrieval speeds**:
+  * **Glacier Flexible Retrieval**: Expedited (**1–5 min**), Standard (**3–5 hours**), Bulk (**5–12 hours**, free).
+  * **Glacier Deep Archive**: Standard (**12 hours**), Bulk (**48 hours**).
+
+## S3 Lifecycle Rules
+
+Automate cost optimization at the bucket or prefix/tag level:
+
+* **Transition Actions**: Move objects to cheaper storage classes over time (objects must stay in S3 Standard for at least **30 days** before transitioning to Standard-IA or One Zone-IA).
+* **Expiration Actions**: Permanently delete current versions, noncurrent object versions, expired delete markers, or **incomplete multipart uploads** (e.g., abort after 7 days to eliminate orphaned storage charges).

@@ -27,8 +27,8 @@
     * **DSSE-KMS**: Dual-layer server-side encryption with two independent KMS encryption layers for strict regulatory compliance.
     * **SSE-C**: Customer-provided encryption keys sent in HTTPS headers with every request (AWS never stores the key).
   * **Encryption in Transit**: HTTPS (**SSL/TLS**) — enforce via a bucket policy denying `aws:SecureTransport: false`.
-  * **Access Control**: **IAM policies**, **S3 Bucket Policies**, **Block Public Access**, and legacy **ACLs** (disabled by default).
-* **Monitoring & Auditing**: Integrates with **AWS CloudTrail** (management and object-level data events), **Amazon CloudWatch**, and **S3 Server Access Logs**.
+  * **Access Control**: **IAM policies**, **S3 Bucket Policies**, **Block Public Access**, and **S3 Object Ownership** (**`Bucket Owner Enforced`** is the recommended default—disables legacy **ACLs** so the bucket owner automatically owns all objects uploaded by other accounts).
+* **Monitoring & Auditing**: Integrates with **AWS CloudTrail** (management and object-level data events), **Amazon CloudWatch**, and **S3 Server Access Logs** *(never store access logs in the **same bucket** being logged—it causes an infinite logging loop)*.
 
 ---
 

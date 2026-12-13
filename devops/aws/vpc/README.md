@@ -4,6 +4,7 @@ A **Virtual Private Cloud (VPC)** is a logically isolated virtual network within
 
 - **Region-scoped**: A VPC lives in a single AWS Region and spans all **Availability Zones (AZs)** in that Region.
 - **Quota**: Default limit is **5 VPCs per Region** (adjustable).
+- **VPC DNS Attributes**: Both **`enableDnsSupport`** (Amazon DNS `.2` resolver) and **`enableDnsHostnames`** must be enabled for **Route 53 Private Hosted Zones** and **Interface VPC Endpoint Private DNS** names to resolve inside the VPC.
 
 ## Default VPC
 
@@ -56,6 +57,7 @@ A **route table** contains **routes** that direct network traffic leaving a subn
 - **Main Route Table**: Created automatically with the VPC, cannot be deleted, and applies implicitly to any subnet without an explicit association.
 - **Destination**: Where traffic is headed (IPv4/IPv6 CIDR block or managed prefix list).
 - **Target**: Where to send matching traffic—e.g., `local`, IGW, Virtual Private Gateway, NAT Gateway, Egress-Only IGW, EC2 Instance, ENI, Carrier Gateway, Core Network (AWS Cloud WAN), Gateway Load Balancer Endpoint, VPC Peering Connection, or Transit Gateway.
+- **Longest Prefix Match**: When multiple routes match a packet's destination IP, AWS always chooses the **most specific route** (longest CIDR prefix, e.g., `/24` beats `/16`, which beats `0.0.0.0/0`). The `local` route cannot be deleted or overridden for intra-VPC traffic.
 
 ## VPC Flow Logs
 
@@ -76,7 +78,7 @@ Captures metadata about **IP traffic** going to and from network interfaces in y
 | Feature | Security Group (SG) | Network ACL (NACL) |
 | --- | --- | --- |
 | **Scope** | Instance / ENI level (EC2, RDS, Lambda, etc.); scoped to a VPC | Subnet level; controls traffic entering/leaving associated subnets |
-| **Statefulness** | **Stateful**: return traffic is automatically allowed | **Stateless**: both inbound and outbound rules must explicitly allow traffic |
+| **Statefulness** | **Stateful**: return traffic is automatically allowed | **Stateless**: both inbound and outbound rules must explicitly allow traffic (remember to allow **ephemeral ports `1024–65535`** for return traffic) |
 | **Default Behavior** | Denies all inbound, allows all outbound (for newly created SGs) | Default NACL allows all inbound & outbound; custom NACLs deny all by default |
 | **Rule Types** | **Allow** rules only (implicit deny) | Both **Allow** and **Deny** rules |
 | **Rule Evaluation** | Evaluates **all rules** before deciding (any matching Allow permits traffic) | Evaluates rules **in ascending numerical order**; first matching rule wins (max rule number `32766`) |
@@ -121,12 +123,12 @@ A **fully managed**, highly available AWS service that lets instances in private
 
 - Redundant within a single **Availability Zone**—deploy one NAT Gateway per AZ (in a public subnet) for AZ-level high availability and to avoid cross-AZ data transfer charges. *(For non-production or strict cost-optimization scenarios where AZ-level HA is not required, a **single shared NAT Gateway** saves hourly gateway charges at the cost of a single point of failure and cross-AZ transfer fees.)*
 - Charged **per hour** plus **per GB processed** (can get expensive at high volume).
-- Supports [NAT64 and DNS64](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html) for IPv6-to-IPv4 communication.
+- Supports [NAT64 and DNS64](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-nat64-dns64.html): lets **IPv6-only** workloads in private subnets connect to **IPv4-only** services (AWS or internet) by synthesizing IPv6 addresses (DNS64) and translating IPv6 packets to IPv4 (NAT64).
 
 **Connectivity types:**
 
 - **Public (default)**: Requires an Elastic IP; routes outbound traffic from private subnets to the internet via an IGW.
-- **[Private](https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/private-nat-gateway.html)**: No Elastic IP; routes private subnet traffic to other VPCs or on-premises networks via a Transit Gateway or Virtual Private Gateway.
+- **[Private](https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/private-nat-gateway.html)**: No Elastic IP and no IGW needed; translates source IPs to route private subnet traffic to other VPCs or on-premises networks via a Transit Gateway or Virtual Private Gateway—ideal for connecting VPCs with **overlapping IPv4 CIDR blocks**.
 
 ## Cost, Diagnostics & Deletion Notes
 

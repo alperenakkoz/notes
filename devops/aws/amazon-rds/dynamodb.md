@@ -3,7 +3,7 @@
 **Amazon DynamoDB** is a fully managed, serverless NoSQL database service built for high-performance applications at any scale. It uses a **key-value and document** data model organized into **tables**, **items**, and **attributes**.
 
 * **Table**: Top-level container that holds a collection of items.
-* **Item**: A group of attributes uniquely identified by a primary key (similar to a row).
+* **Item**: A group of attributes uniquely identified by a primary key (similar to a row). **Maximum item size is `400 KB`**—for larger payloads (images, PDFs, videos), store the object in **Amazon S3** and save its S3 URL/metadata in DynamoDB.
 * **Attribute**: A fundamental data element within an item (similar to a column).
 
 ---

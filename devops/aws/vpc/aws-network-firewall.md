@@ -9,7 +9,13 @@ Filters inbound and outbound traffic at the perimeter of your VPC across:
 - AWS Site-to-Site VPN
 - AWS Direct Connect
 
-Supports stateful rule groups using [Suricata](https://suricata.io/)-compatible IPS rules.
+Supports both **stateless** (fast 5-tuple packet filtering) and **stateful** ([Suricata](https://suricata.io/)-compatible IPS, domain list, and protocol inspection) rule groups.
+
+## Architecture & Deployment Pattern (SAA-C03)
+
+- Built on **Gateway Load Balancer (GWLB)** under the hood—provisions firewall endpoints in dedicated **firewall subnets** (one per AZ for high availability).
+- Traffic is steered through the firewall endpoints using **VPC route tables** (including **IGW Ingress Routing** for inbound traffic) or centrally across multiple VPCs via an **Inspection VPC** attached to an **AWS Transit Gateway**.
+- Managed across multiple accounts in an Organization using **AWS Firewall Manager**.
 
 ## Common Use Cases
 

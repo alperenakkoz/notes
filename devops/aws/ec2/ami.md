@@ -60,7 +60,11 @@ An AMI includes:
 | **Explicit** | Owner grants launch permissions to specific AWS accounts, organizations, or OUs |
 | **Implicit *(default)*** | Owner implicitly has launch permissions for their own AMI |
 
-> **Info:** Sharing AMIs containing **paid Marketplace software** or **encrypted EBS volumes** has additional restrictions (e.g., KMS key sharing is required for encrypted snapshots).
+> **Info:** Sharing AMIs containing **paid Marketplace software** or **encrypted EBS volumes** has additional restrictions: you **cannot** share an AMI encrypted with the default AWS-managed KMS key (`aws/ebs`). To share an encrypted AMI across accounts, encrypt the backing snapshot with a **Customer Managed KMS Key (CMK)** and grant the target account permission in both the AMI launch permissions and the KMS key policy.
+
+## EC2 Image Builder
+
+A managed, **free** service (pay only for underlying EC2/EBS/S3 resources) that automates building, patching, testing, and distributing golden **AMIs** and **container images** across Regions and accounts on a schedule.
 
 ## Creating, Copying, and Storing AMIs
 

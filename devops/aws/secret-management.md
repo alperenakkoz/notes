@@ -45,6 +45,7 @@
 * **Access Control & Auditing**: Uses **key policies** (required resource-based policy on every KMS key), **IAM policies**, and **KMS Grants** (programmatic, temporary delegation of key permissions used by AWS services like EBS/RDS), with all key usage logged in **AWS CloudTrail**.
 * **Envelope Encryption**: KMS encrypts payloads directly up to **4 KB**. For larger data (e.g., files, EBS volumes, RDS databases), KMS calls `GenerateDataKey` to create a plaintext **Data Encryption Key (DEK)** and an encrypted copy of that DEK. The application encrypts the data locally with the plaintext DEK, stores the ciphertext alongside the encrypted DEK, and immediately discards the plaintext DEK from memory.
 * **Multi-Region Keys**: Replicated KMS keys with the same key ID and key material across Regions so data encrypted in one Region can be decrypted in another without cross-Region KMS API calls (useful for DynamoDB Global Tables and Aurora Global Databases).
+* **Key Deletion**: Customer managed keys cannot be deleted immediately—you must schedule deletion with a mandatory **7 to 30-day** waiting period (default 30 days) to prevent accidental, irreversible loss of encrypted data.
 
 ---
 
