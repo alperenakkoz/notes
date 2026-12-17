@@ -1,4 +1,21 @@
-# Database Types
+# AWS Database Types
+
+AWS provides purpose-built databases optimized for different data models, access patterns, and scalability requirements.
+
+## Quick Comparison
+
+| Database Type | Data Model | AWS Service(s) | Best Use Cases |
+| --- | --- | --- | --- |
+| **Relational (RDBMS)** | Structured tables (rows & columns, SQL) | **Amazon RDS**, **Amazon Aurora** | Complex joins, ACID transactions, strict schema integrity |
+| **Key-Value** | Schema-less key-value & document pairs | **Amazon DynamoDB** | Single-digit ms lookups at massive scale, serverless apps |
+| **In-Memory** | Data stored primarily in RAM | **Amazon ElastiCache**, **Amazon MemoryDB** | Caching, sessions, leaderboards, microsecond reads |
+| **Document** | Semi-structured JSON/BSON documents | **Amazon DocumentDB** | Content management, product catalogs, user profiles |
+| **Wide-Column** | Tables with variable columns per row | **Amazon Keyspaces** | Massive write throughput, sparse datasets, IoT telemetry |
+| **Graph** | Nodes (entities) & edges (relationships) | **Amazon Neptune** | Social networks, recommendation engines, fraud detection |
+| **Time-Series** | Timestamped measurements over time | **Amazon Timestream** | IoT sensor readings, DevOps metrics, application telemetry |
+| **Ledger** | Immutable, cryptographically verifiable log | **Amazon QLDB** *(EOL — see note below)* | Audit trails, financial records, supply chains |
+
+---
 
 ## 1. Relational Databases (RDBMS)
 
@@ -21,8 +38,10 @@ Schema-less NoSQL databases that store data as key-value pairs for fast, single-
 
 Store data primarily in RAM for microsecond-to-millisecond latency. Ideal for caching, session management, leaderboards, and real-time analytics.
 
-* **Amazon ElastiCache (Valkey, Redis OSS, Memcached)**: Managed in-memory caching service. Valkey and Redis OSS support rich data structures and replication; Memcached offers simple, multithreaded key-value caching.
-* **[Amazon MemoryDB](https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html)**: Durable, Redis- and Valkey-compatible in-memory database with a Multi-AZ transactional log for microservices needing both durability and microsecond reads.
+| Service | Primary Role | Durability | Engines |
+| --- | --- | --- | --- |
+| **Amazon ElastiCache** | Managed in-memory **cache** | Ephemeral (Memcached) or snapshot/AOF persistence (Valkey/Redis OSS) | Valkey, Redis OSS, Memcached |
+| **[Amazon MemoryDB](https://docs.aws.amazon.com/memorydb/latest/devguide/what-is-memorydb.html)** | Durable in-memory **primary database** | Multi-AZ transactional log for high durability | Valkey, Redis-compatible |
 
 ---
 
@@ -62,4 +81,6 @@ Optimized for ingesting, storing, and querying timestamped data over time, such 
 
 Maintain an immutable, cryptographically verifiable history of all data changes for audit trails, financial records, and supply chains.
 
-* **Amazon QLDB (Quantum Ledger Database)**: Managed ledger database service (*note: reached end of support in July 2025; AWS recommends Amazon Aurora PostgreSQL with audit extensions for new workloads*).
+* **Amazon QLDB (Quantum Ledger Database)**: Managed ledger database service.
+
+> **Warning:** **Amazon QLDB** reached end of support in **July 2025**. For new workloads requiring verifiable audit trails, AWS recommends **Amazon Aurora PostgreSQL** with audit extensions.

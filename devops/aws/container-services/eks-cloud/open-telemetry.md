@@ -3,14 +3,36 @@
 **OpenTelemetry (OTel)** is an open-source collection of APIs, SDKs, and tools that **standardizes** how telemetry data—**metrics, logs, and traces**—is instrumented, collected, and exported.
 
 ```text
-OTel Library -> OTel Collector (Agent) -> OTel Collector (Gateway/Service) -> Backend
+Application (OTel Library)
+        │  OTLP (gRPC / HTTP)
+        ▼
+OTel Collector (Agent)
+        │  OTLP
+        ▼
+OTel Collector (Gateway / Service)
+        │  Vendor / Open-Source Exporters
+        ▼
+Observability Backend (AMP, CloudWatch, X-Ray, OpenSearch, Third-Party)
 ```
 
-## Core Concepts
+---
 
-* **Instrumentation**: Embedding OTel libraries into an application to capture metrics, logs, and traces. Supports C++, .NET, Go, Java, JavaScript, PHP, Python, Ruby, Rust, Swift, Elixir, and auto-instrumentation for frameworks like ASP.NET Core, Spring, Express, and Quarkus.
-* **OTLP (OpenTelemetry Protocol)**: The standard wire protocol (over gRPC or HTTP) used to transmit telemetry data from point to point.
-* **OTel Collector**: A vendor-agnostic agent or standalone gateway that receives, processes, and exports telemetry data (supporting formats like OTLP, Prometheus, Jaeger, and Fluent Bit) to one or more open-source or commercial backends—eliminating the need to run multiple vendor-specific agents.
+## Core Components
+
+| Component | Role | Details |
+| --- | --- | --- |
+| **Instrumentation (APIs & SDKs)** | Captures metrics, logs, and traces from application code | Supports C++, .NET, Go, Java, JavaScript, PHP, Python, Ruby, Rust, Swift, Elixir, plus auto-instrumentation for frameworks like ASP.NET Core, Spring, Express, and Quarkus. |
+| **OTLP (OpenTelemetry Protocol)** | Standard wire protocol for telemetry transport | Transmits telemetry data point-to-point over **gRPC** or **HTTP**. |
+| **OTel Collector** | Vendor-agnostic telemetry pipeline (receive, process, export) | Runs as an **Agent** (sidecar/daemon) or standalone **Gateway**. Supports formats such as OTLP, Prometheus, Jaeger, and Fluent Bit—eliminating the need to run multiple vendor-specific agents. |
+
+---
+
+## OpenTelemetry vs. AWS Distro for OpenTelemetry (ADOT)
+
+| Aspect | Upstream OpenTelemetry (OTel) | AWS Distro for OpenTelemetry (ADOT) |
+| --- | --- | --- |
+| **Maintainer** | CNCF open-source community | AWS-supported, production-ready distribution of OpenTelemetry |
+| **Key Advantage** | Vendor-neutral standard across any cloud or backend | Pre-packaged, security-tested, and natively integrated with AWS services and EKS add-ons |
 
 ---
 
@@ -24,12 +46,10 @@ Source: [AWS Distro for OpenTelemetry](https://aws-otel.github.io/)
 
 ### Supported Backends
 
-* Amazon Managed Service for Prometheus (AMP)
-* Amazon CloudWatch
-* AWS X-Ray
-* Amazon OpenSearch Service
-* Amazon MSK (Managed Streaming for Apache Kafka)
-* Any OTLP-compliant third-party backend
+* **Metrics**: Amazon Managed Service for Prometheus (AMP), Amazon CloudWatch
+* **Traces**: AWS X-Ray
+* **Logs & Analytics**: Amazon CloudWatch, Amazon OpenSearch Service
+* **Streaming & Third-Party**: Amazon MSK (Managed Streaming for Apache Kafka), any OTLP-compliant third-party backend
 
 ### Supported Compute Environments
 

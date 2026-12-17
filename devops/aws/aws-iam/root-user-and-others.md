@@ -1,11 +1,28 @@
 # Root User and Others
 
+## Account, Root User & IAM User Comparison
+
+| Feature | AWS Account | AWS Account Root User | IAM User |
+| --- | --- | --- | --- |
+| **Definition** | Top-level container created when signing up for AWS | Initial super-user created automatically with the account | Identity created within an account with specific permissions |
+| **Permissions** | Container for resources and identities (no permissions itself) | **Unrestricted access** to all services, resources, and settings | Defined by attached IAM policies |
+| **Creation** | Created at AWS sign-up | Created automatically with the account | Created by an administrator in IAM |
+| **Usage** | Billing boundary and resource isolation | Account-level administration and root-only tasks | Day-to-day resource access (when federation isn't used) |
+| **Modify Account Settings** | Controlled by IAM/root identities | Yes | Only if explicitly permitted by IAM policy |
+| **Billing Access** | Managed via root or delegated IAM permissions | Full access | Only if IAM billing access is enabled and granted |
+| **Close AWS Account** | No | Yes | No |
+
+---
+
 ## AWS Account Root User
 
 - Signs in with the account's email address and password.
-- Cannot be deleted.
-- Cannot be restricted by IAM policies—only by **Service Control Policies (SCPs)** in member accounts of an AWS Organization.
-- **Best practice**: Never create root access keys, always enable **MFA**, and lock away root credentials for emergency/root-only tasks.
+- **Cannot be deleted.**
+- **Cannot be restricted by IAM policies**—only by **Service Control Policies (SCPs)** in member accounts of an AWS Organization.
+
+> **Warning:** Never create root access keys, always enable **MFA**, and lock away root credentials for emergency or root-only tasks.
+
+---
 
 ## [Tasks That Require the Root User](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-tasks.html)
 
@@ -18,16 +35,17 @@
 - Editing or deleting an S3 bucket policy (or SQS queue policy) that locks out all other principals
 - Configuring an AWS Organizations management account or closing member accounts outside Centralized Root Access
 
-> **Info:** CloudFront key pairs are legacy; AWS recommends **CloudFront key groups** with public keys managed via IAM/API. With **Centralized Root Access** in AWS Organizations, administrators in the management account (or a delegated administrator) can delete member account root credentials and run short-term, task-scoped privileged sessions via `sts:AssumeRoot` (up to 15 minutes) to recover locked S3/SQS policies.
+---
 
-## Comparison
+## Modern Alternatives to Root Credentials
 
-| Feature | AWS Account | IAM User | AWS Account Root User |
-| --- | --- | --- | --- |
-| **Definition** | Top-level container created when signing up for AWS | Identity created within an account with specific permissions | Initial super-user created automatically with the account |
-| **Permissions** | Container for resources and identities (no permissions itself) | Defined by attached IAM policies | **Unrestricted access** to all services, resources, and settings |
-| **Creation** | Created at AWS sign-up | Created by an administrator in IAM | Created automatically with the account |
-| **Usage** | Billing boundary and resource isolation | Day-to-day resource access (when federation isn't used) | Account-level administration and root-only tasks |
-| **Modify Account Settings** | Controlled by IAM/root identities | Only if explicitly permitted by IAM policy | Yes |
-| **Billing Access** | Managed via root or delegated IAM permissions | Only if IAM billing access is enabled and granted | Full access |
-| **Close AWS Account** | No | No | Yes |
+### Centralized Root Access (AWS Organizations)
+
+With **Centralized Root Access**, administrators in the management account (or a delegated administrator) can:
+
+- Delete member account root credentials centrally.
+- Run short-term, task-scoped privileged sessions via `sts:AssumeRoot` (up to **15 minutes**) to perform root-only recovery tasks such as unlocking S3 bucket or SQS queue policies.
+
+### CloudFront Key Groups
+
+> **Note:** CloudFront key pairs (which historically required the root user) are legacy. AWS recommends **CloudFront key groups** with public keys managed via IAM/API instead.

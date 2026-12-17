@@ -2,30 +2,27 @@
 
 Source: [Kubernetes Docs — Service](https://kubernetes.io/docs/concepts/services-networking/service/)
 
-A **Service** exposes a logical set of Pods behind a single stable network endpoint, decoupling clients from ephemeral Pod IPs. Target Pods are typically chosen via a [label selector](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/) (see also [Services *without* selectors](https://kubernetes.io/docs/concepts/services-networking/service/#services-without-selectors)).
+A **Service** (`v1`) exposes a logical set of [Pods](./pods.md) behind a single stable virtual IP and DNS name, decoupling clients from ephemeral Pod IPs. Target Pods are typically selected via a [label selector](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/) (see also [Services *without* selectors](https://kubernetes.io/docs/concepts/services-networking/service/#services-without-selectors)).
+
+Kubernetes tracks Service backend Pod IPs using **`EndpointSlice`** objects (`discovery.k8s.io/v1`), which replaced the legacy `Endpoints` API for better scalability and dual-stack IPv4/IPv6 support.
 
 ## Service Types
 
-- [**`ClusterIP`**](https://kubernetes.io/docs/concepts/services-networking/service/#type-clusterip) *(default)*: Exposes the Service on a cluster-internal IP, reachable only from inside the cluster. Pair with an [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) or [Gateway](https://gateway-api.sigs.k8s.io/) for external HTTP(S) access.
-- [**`NodePort`**](https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport): Exposes the Service on each node's IP at a static port (backed by a `ClusterIP`).
-- [**`LoadBalancer`**](https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer): Exposes the Service externally via an external/cloud load balancer.
-- [**`ExternalName`**](https://kubernetes.io/docs/concepts/services-networking/service/#externalname): Maps the Service to an external hostname via a DNS `CNAME` record (no proxying).
+| Type | Reachability | Behavior & Typical Use Case |
+| --- | --- | --- |
+| [**`ClusterIP`**](https://kubernetes.io/docs/concepts/services-networking/service/#type-clusterip) *(default)* | Internal to the cluster | Assigns a cluster-internal virtual IP. Pair with [Gateway API](https://gateway-api.sigs.k8s.io/) or [Ingress](./ingress.md) for external HTTP(S) access. |
+| [**`NodePort`**](https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport) | External via `<NodeIP>:<NodePort>` | Opens a static port (default range `30000–32767`) on every node, forwarding to a backing `ClusterIP`. |
+| [**`LoadBalancer`**](https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer) | External via cloud/external LB | Provisions an external load balancer (via `cloud-controller-manager` or MetalLB/Cilium on bare metal). |
+| [**`ExternalName`**](https://kubernetes.io/docs/concepts/services-networking/service/#externalname) | Internal DNS alias | Maps the Service to an external hostname via a DNS `CNAME` record (no proxying or selectors). |
 
 ## Headless Services
 
-When you don't need load balancing or a single Service IP, create a **headless Service** by setting `.spec.clusterIP: None` (with `type: ClusterIP`).
+When you do not need load balancing or a single virtual IP (for example, with [StatefulSets](./statefulsets.md) or peer-to-peer service discovery), create a **headless Service** by setting `.spec.clusterIP: None` (with `type: ClusterIP`).
 
-### With Selectors
+- **With selectors**: The controller creates **EndpointSlices** and Cluster DNS returns `A`/`AAAA` records pointing **directly** to each ready backing Pod's IP.
+- **Without selectors**: `port` must match `targetPort`. DNS returns `CNAME` records for `ExternalName` Services, or `A`/`AAAA` records for manually created `EndpointSlice` IPs.
 
-The endpoints controller creates **EndpointSlices** and configures DNS to return `A`/`AAAA` records pointing **directly** to the backing Pods.
-
-### Without Selectors
-
-`port` must match `targetPort`. DNS returns:
-- `CNAME` records for [`type: ExternalName`](https://kubernetes.io/docs/concepts/services-networking/service/#externalname) Services.
-- `A`/`AAAA` records for all ready endpoint IPs for other Service types.
-
-## Manifest
+## Manifest Example
 
 ```yaml
 apiVersion: v1
@@ -37,7 +34,7 @@ metadata:
 spec:
   containers:
     - name: nginx
-      image: nginx:stable
+      image: nginx:1.27
       ports:
         - containerPort: 80
           name: http-web-svc
@@ -47,10 +44,11 @@ kind: Service
 metadata:
   name: nginx-service
 spec:
+  type: ClusterIP
   selector:
     app.kubernetes.io/name: proxy
   ports:
-    - name: name-of-service-port
+    - name: http
       protocol: TCP
       port: 80
       targetPort: http-web-svc
@@ -60,6 +58,17 @@ spec:
 
 ```text
 <service-name>.<namespace>.svc.cluster.local:<service-port>
+```
+
+## Common Commands
+
+```bash
+# List Services and their EndpointSlices
+kubectl get svc
+kubectl get endpointslices -l kubernetes.io/service-name=nginx-service
+
+# Inspect Service routing and backend endpoints
+kubectl describe svc nginx-service
 ```
 
 Related: [How to find the URL of a Service in Kubernetes — Stack Overflow](https://stackoverflow.com/questions/59558303/how-to-find-the-url-of-a-service-in-kubernetes)

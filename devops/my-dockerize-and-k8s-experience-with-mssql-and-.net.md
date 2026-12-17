@@ -1,12 +1,16 @@
 # My Docker and Kubernetes Experience with MSSQL and .NET
 
+A hands-on walkthrough of containerizing an ASP.NET Core web application alongside a SQL Server database restored from a `.bak` file, running them locally with Docker Compose, and deploying/testing them on Kubernetes with GitHub Actions.
+
 Repository: [alperenakkoz/Library-Website](https://github.com/alperenakkoz/Library-Website/tree/master)
+
+> **Note:** This project was originally built with **.NET 8 (LTS)**, **SQL Server 2022** (`mcr.microsoft.com/mssql/server:2022-latest`), and GitHub Actions (`checkout@v4`, `setup-buildx-action@v3`, `login-action@v3`). For new projects, consider targeting **.NET 10 (LTS, supported through Nov 2028)**, **SQL Server 2025** (`mcr.microsoft.com/mssql/server:2025-latest`), and current action major versions (`actions/checkout@v7`, `docker/setup-buildx-action@v4`, `docker/login-action@v4`).
 
 ## 1. Dockerizing the .NET App
 
 Run `docker init` in the project directory to generate a `Dockerfile` for the application. Review the generated file—for most projects it is enough, though in my case I also needed to install `icu-libs` for globalization/culture support on Alpine.
 
-```docker
+```dockerfile
 # Created with docker init except for RUN apk add --no-cache icu-libs
 
 # Create a stage for building the application.
@@ -69,7 +73,9 @@ sudo docker exec -it sql1 /opt/mssql-tools18/bin/sqlcmd \
 
 Based on these docs, I created a `Dockerfile` for MSSQL using the logical names returned by `RESTORE FILELISTONLY`:
 
-```docker
+> **Warning:** The `Dockerfile` and initial `compose.yaml` below hardcode `MSSQL_SA_PASSWORD` for early local testing. Never commit real credentials—see [Section 6](#6-moving-the-password-to-an-environment-variable) for moving the password to an environment variable and Kubernetes Secret.
+
+```dockerfile
 FROM mcr.microsoft.com/mssql/server:2022-latest
 
 ENV MSSQL_SA_PASSWORD="YourStrong!Passw0rd" \

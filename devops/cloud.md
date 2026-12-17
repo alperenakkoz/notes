@@ -1,22 +1,14 @@
 # Cloud Computing
 
+**Cloud computing** delivers on-demand compute, storage, networking, and managed software over a network—built on top of virtualization, pooled hardware resources, and automated orchestration.
+
 ## Deployment Models
 
-1. **Public Cloud:**
-   * Resources are owned and operated by third-party cloud providers and shared across customers over the internet.
-   * Examples: AWS, Microsoft Azure, Google Cloud.
-   * **Pros**: Cost-effective, elastic scalability, minimal hardware maintenance.
-   * **Cons**: Less control over underlying infrastructure; shared-responsibility compliance considerations.
-2. **Private Cloud:**
-   * Infrastructure dedicated exclusively to a single organization, hosted either on-premises or by a third-party provider.
-   * Examples: VMware Private Cloud, AWS Outposts.
-   * **Pros**: Greater control, enhanced security, deep customization.
-   * **Cons**: Higher cost, more complex to manage, requires dedicated infrastructure.
-3. **Hybrid Cloud:**
-   * Combines public and private clouds so data and applications can move between them.
-   * Examples: AWS Outposts + AWS Cloud, Azure Arc / Azure Stack.
-   * **Pros**: Flexibility, workload optimization, balanced cost and control.
-   * **Cons**: Integration complexity and cross-environment management overhead.
+| Model | Infrastructure Ownership | Examples | Pros | Cons |
+| --- | --- | --- | --- | --- |
+| **Public Cloud** | Owned and operated by third-party providers; shared across tenants over the internet. | AWS, Microsoft Azure, Google Cloud | Cost-effective, elastic scalability, minimal hardware maintenance. | Less control over underlying infrastructure; shared-responsibility compliance model. |
+| **Private Cloud** | Dedicated exclusively to a single organization (on-premises or hosted). | VMware Cloud Foundation (VCF), OpenStack, AWS Outposts | Greater control, enhanced security, deep customization. | Higher cost, operational complexity, requires dedicated hardware. |
+| **Hybrid Cloud** | Combines public and private clouds so data and workloads can span both. | AWS Outposts + AWS, Azure Arc / Azure Local *(formerly Azure Stack HCI)* | Flexibility, workload optimization, balanced cost and control. | Integration complexity and cross-environment management overhead. |
 
 ## Virtualization & Hypervisors
 
@@ -24,16 +16,10 @@
 
 A **hypervisor** is the software layer that creates, isolates, and manages VMs on a physical host.
 
-1. **Type 1 Hypervisor (Bare Metal):**
-   * Runs directly on physical hardware without an underlying host OS.
-   * Examples: VMware ESXi, Microsoft Hyper-V, Xen, KVM.
-   * **Pros**: Higher performance, stronger isolation and security.
-   * **Cons**: More complex to install and manage.
-2. **Type 2 Hypervisor (Hosted):**
-   * Runs as an application on top of an existing host operating system.
-   * Examples: VMware Workstation, Oracle VirtualBox.
-   * **Pros**: Easy to set up; well suited for desktop testing and development.
-   * **Cons**: Higher overhead and lower performance than Type 1.
+| Hypervisor Type | Where It Runs | Examples | Pros | Cons |
+| --- | --- | --- | --- | --- |
+| **Type 1 (Bare Metal)** | Directly on physical hardware without a general-purpose host OS. | VMware ESXi, Microsoft Hyper-V, Xen, KVM | Higher performance, stronger isolation and security. | More complex to install and manage. |
+| **Type 2 (Hosted)** | As an application on top of an existing host operating system. | VMware Workstation, Oracle VirtualBox | Easy to set up; ideal for desktop testing and development. | Higher overhead and lower performance than Type 1. |
 
 ### Common Hypervisors
 
@@ -45,7 +31,7 @@ A **hypervisor** is the software layer that creates, isolates, and manages VMs o
 
 * **CPU**: The hypervisor assigns virtual CPUs (vCPUs) to each VM and handles scheduling and load balancing across physical cores.
 * **RAM**: The hypervisor allocates physical memory to each VM and enforces isolation so VMs cannot access each other's memory.
-* **Storage**: Each VM uses one or more virtual disks (e.g., VMDK, VHD, QCOW2) stored as files or block volumes on physical storage.
+* **Storage**: Each VM uses one or more virtual disks (e.g., VMDK, VHDX, QCOW2) stored as files or block volumes on physical storage.
 
 ## Resource Pools
 
@@ -61,6 +47,12 @@ Grouping physical and virtual infrastructure into pools simplifies provisioning,
 2. **Virtualization Layer**: Hypervisors abstracting physical hardware into isolated VMs and virtual resources.
 3. **Cloud Management Platform**: Software that automates provisioning, scaling, monitoring, and billing (e.g., OpenStack, VMware vSphere, Huawei Cloud Stack).
 4. **Services**: User-facing cloud models—**IaaS**, **PaaS**, and **SaaS**—delivering compute, platforms, and applications.
+
+| Service Model | What You Manage | What the Provider Manages | Examples |
+| --- | --- | --- | --- |
+| **IaaS** (Infrastructure as a Service) | OS, runtime, middleware, applications, data | Physical hardware, virtualization, networking | AWS EC2, Azure VMs, Compute Engine |
+| **PaaS** (Platform as a Service) | Applications and data | Hardware, OS, runtime, scaling, patching | Azure App Service, Google App Engine, Heroku |
+| **SaaS** (Software as a Service) | User access and configuration | Entire application and underlying stack | Microsoft 365, Google Workspace, Salesforce |
 
 ## Where OpenStack Fits
 

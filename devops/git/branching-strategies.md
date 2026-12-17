@@ -16,6 +16,8 @@ A structured model built around long-lived `main` (or `master`) and `develop` br
 
 **Best for:** Larger teams or products with scheduled, versioned releases (e.g., mobile apps, enterprise software) and multiple maintained versions.
 
+> **Note:** In 2020, Git Flow creator Vincent Driessen updated his original post to recommend simpler workflows—such as **GitHub Flow** or **Trunk-Based Development**—for web applications and teams practicing continuous delivery, reserving Git Flow for software that must support multiple versioned releases simultaneously.
+
 ## 2. GitHub Flow
 
 A lightweight model designed for continuous delivery with a single long-lived branch.
@@ -49,4 +51,13 @@ Developers integrate small, frequent changes into a single shared branch (`main`
 | `feature/<name>` | Very short-lived branches (1–2 days max). | Small increments merged quickly with automated CI checks. |
 
 **Best for:** High-velocity teams with strong automated testing and CI/CD pipelines practicing Continuous Integration and Continuous Delivery.
+
+## Comparison Summary
+
+| Strategy | Long-Lived Branches | Release Model | Complexity | Best Fit |
+| --- | --- | --- | --- | --- |
+| **Git Flow** | `main`, `develop` | Scheduled, versioned releases | High | Software maintaining multiple production versions |
+| **GitHub Flow** | `main` | Continuous deployment from `main` | Low | Web apps and small-to-medium teams |
+| **GitLab Flow** | `main` + environment/release branches | Staged promotion via CI/CD | Medium | Teams with multi-stage deployment pipelines |
+| **Trunk-Based Development** | `main` (trunk) | Continuous integration & delivery (often with feature flags) | Low–Medium | High-velocity teams with strong automated CI/CD |
 

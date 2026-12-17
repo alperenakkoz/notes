@@ -1,5 +1,16 @@
 # User Data & Instance Metadata
 
+## Quick Comparison: User Data vs. Instance Metadata
+
+| Feature | User Data | Instance Metadata (IMDS) |
+| --- | --- | --- |
+| **Purpose** | Bootstrap scripts and `cloud-init` directives passed at launch | Read-only runtime attributes about the running instance |
+| **Provided By** | You (at launch time) | AWS platform |
+| **Endpoint** | `http://169.254.169.254/latest/user-data` | `http://169.254.169.254/latest/meta-data/` |
+| **Scope of Access** | Inside the instance (and readable via EC2 API/Console) | Accessible **only from inside the instance** |
+
+---
+
 ## User Data
 
 Commands or [cloud-init directives](https://cloudinit.readthedocs.io/en/latest/explanation/introduction.html) passed at **instance launch** to automate bootstrap configuration (installing packages, configuring services, running startup scripts).
@@ -10,25 +21,41 @@ Commands or [cloud-init directives](https://cloudinit.readthedocs.io/en/latest/e
 - **Logs & Config**:
   - Execution logs: `/var/log/cloud-init.log`, `/var/log/cloud-init-output.log`
   - Config directories: `/etc/cloud/`, `/var/lib/cloud/`
-- **Limitations & Best Practices**:
-  - Maximum size: **16 KB** (raw)
-  - Avoid hardcoding secrets—use **AWS Secrets Manager** or **SSM Parameter Store**
-  - Must be **Base64-encoded** when calling the API directly (the AWS Console and CLI encode it automatically)
 
-## Instance Metadata
+### Limits & Best Practices
+
+- **Maximum size**: **16 KB** (raw).
+- **Encoding**: Must be **Base64-encoded** when calling the API directly (the AWS Console and CLI encode it automatically).
+
+> **Warning:** Never hardcode secrets or credentials in User Data—fetch them dynamically from **AWS Secrets Manager** or **SSM Parameter Store**.
+
+---
+
+## Instance Metadata Service (IMDS)
 
 Read-only runtime information about a running EC2 instance, accessible only from **inside the instance**.
 
-- **Endpoints**:
-  - IPv4: `http://169.254.169.254/latest/meta-data/`
-  - IPv6: `http://[fd00:ec2::254]/latest/meta-data/`
-  - Dynamic identity document: `http://169.254.169.254/latest/dynamic/instance-identity/`
+### Metadata Endpoints
+
+| Endpoint Type | URL |
+| --- | --- |
+| **IPv4 Metadata** | `http://169.254.169.254/latest/meta-data/` |
+| **IPv6 Metadata** | `http://[fd00:ec2::254]/latest/meta-data/` |
+| **Dynamic Identity Document** | `http://169.254.169.254/latest/dynamic/instance-identity/` |
 
 ### IMDSv1 vs. IMDSv2
 
-- **IMDSv1**: Simple request/response (`GET` with `curl`).
-- **IMDSv2** *(recommended)*: Session-oriented and more secure (protects against SSRF). Requires first requesting a session token via `PUT`, then passing it in `GET` requests (missing token returns HTTP `401`).
-- You can enforce IMDSv2, limit the IP hop count (e.g., `1` for host-only, `2` for containers), or disable the metadata endpoint completely.
+| Feature | IMDSv1 | IMDSv2 *(Recommended)* |
+| --- | --- | --- |
+| **Request Model** | Simple request/response (`GET`) | **Session-oriented** (`PUT` to fetch token, then `GET` with token header) |
+| **Security (SSRF Protection)** | Vulnerable to SSRF and open reverse proxies | Protects against **SSRF** (missing/invalid token returns HTTP `401`) |
+| **Hardening Options** | Can be disabled by enforcing IMDSv2 | Enforce IMDSv2, limit IP hop count (`1` for host-only, `2` for containers), or disable IMDS completely |
+
+```text
+IMDSv2 Flow:
+1. PUT /latest/api/token (with TTL header) ──► Returns Session Token
+2. GET /latest/meta-data/... (with Token header) ──► Returns Metadata (or HTTP 401 without token)
+```
 
 ```bash
 # IMDSv2 example

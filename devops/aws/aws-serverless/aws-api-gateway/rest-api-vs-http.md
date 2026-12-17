@@ -1,7 +1,16 @@
 # REST API vs. HTTP API
 
-* **HTTP APIs** are designed for low-latency, cost-effective (up to ~70% cheaper) proxy APIs with built-in JWT/OIDC authorization.
-* **REST APIs** offer the full API management feature set, including caching, AWS WAF, API keys/usage plans, request/response transformation, private endpoints, and AWS X-Ray tracing.
+## Summary: When to Choose Which
+
+| Dimension | REST API | HTTP API |
+| --- | --- | --- |
+| **Primary Goal** | Full-featured API management and governance | Low-latency, cost-effective proxy APIs |
+| **Cost** | Standard API Gateway pricing | **Up to ~70% cheaper** than REST APIs |
+| **Standout Capabilities** | Response caching, **AWS WAF**, API keys & usage plans, request/response body transformation, **Private** & **Edge-optimized** endpoints, **AWS X-Ray** tracing | Lower latency, built-in **native JWT / OIDC** authorization, **automatic deployments** |
+
+> **Tip:** Default to **HTTP API** for simple, high-throughput, cost-sensitive proxy APIs. Choose **REST API** when you need AWS WAF, response caching, API keys/usage plans, Private endpoints, request validation/body transformation, or AWS X-Ray tracing.
+
+---
 
 ## Endpoints, Security & API Management
 
@@ -21,6 +30,8 @@
 | **API Management** | Custom domains | ✅ | ✅ |
 | | API keys & usage plans | ✅ | ❌ |
 | | Per-client rate limiting & throttling | ✅ | ❌ |
+
+---
 
 ## Development, Monitoring & Integrations
 

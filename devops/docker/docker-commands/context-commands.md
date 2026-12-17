@@ -1,38 +1,48 @@
 # Context Commands
 
-`docker context` manages **Docker environments (contexts)**. A context defines the CLI connection settings for a Docker daemon (local or remote), making it easy to switch between multiple Docker hosts or endpoints.
+`docker context` manages **Docker environments (contexts)**. A context stores CLI connection settings for a local or remote Docker daemon, making it easy to switch between multiple hosts without manually exporting `DOCKER_HOST`.
 
 Source: [Docker Docs — `docker context`](https://docs.docker.com/reference/cli/docker/context/)
 
+## Command Reference
+
+| Command | Description |
+| --- | --- |
+| `docker context ls` | List available contexts (active context is marked with `*`). |
+| `docker context show` | Print the name of the active context. |
+| `docker context create <name>` | Create a new context targeting a local, SSH, or TLS endpoint. |
+| `docker context use <name>` | Switch the CLI to use the specified context. |
+| `docker context update <name>` | Update an existing context's endpoint or description. |
+| `docker context inspect <name>` | Display detailed JSON configuration for one or more contexts. |
+| `docker context export <name>` | Export a context to a tar archive (or `STDOUT`). |
+| `docker context import <name>` | Import a context from a tar or zip file. |
+| `docker context rm <name>` | Remove one or more contexts. |
+
+## Examples
+
 ```bash
-# List available contexts
+# List contexts and show the active one
 docker context ls
-
-# Create a context from the current one (or use --from <old-context>)
-docker context create my-context
-
-# Export a context to a tar archive (or STDOUT)
-docker context export my-context my-context.tar
-
-# Import a context from a tar or zip file
-docker context import my-context my-context.tar
-
-# Display detailed information on one or more contexts
-docker context inspect my-context
-
-# Remove a context
-docker context rm my-context
-
-# Print the current active context name
 docker context show
 
-# Update a context's configuration
-docker context update \
-    --description "some description" \
-    --docker "host=tcp://myserver:2376,ca=~/ca-file,cert=~/cert-file,key=~/key-file" \
-    my-context
+# Create a remote context over SSH (recommended over raw TCP)
+docker context create remote-prod --docker "host=ssh://user@prod.example.com"
 
-# Switch to another context
+# Create a context from the current one (or pass --from <old-context>)
+docker context create my-context
+
+# Switch active context
 docker context use my-context
-```
 
+# Update a context to use a TLS-secured TCP endpoint
+docker context update \
+  --description "Production Docker host" \
+  --docker "host=tcp://myserver:2376,ca=~/ca-file,cert=~/cert-file,key=~/key-file" \
+  my-context
+
+# Export, import, inspect, and remove
+docker context export my-context my-context.tar
+docker context import my-context my-context.tar
+docker context inspect my-context
+docker context rm my-context
+```

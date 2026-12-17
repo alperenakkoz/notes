@@ -1,5 +1,7 @@
 # Terraform Style Guide
 
+Conventions for writing clean, consistent, and maintainable HCL configurations.
+
 Reference: [HashiCorp Developer — Terraform Style Guide](https://developer.hashicorp.com/terraform/language/style)
 
 ## HCL Syntax Basics
@@ -26,28 +28,33 @@ resource "aws_instance" "example" {
 /* Multi-line comment */
 ```
 
-## Code Style
+## Naming & Code Style
 
-* Run `terraform fmt` and `terraform validate` before committing.
-* Use a linter such as [TFLint](https://github.com/terraform-linters/tflint) to enforce team conventions.
-* Use nouns for resource names and **do not repeat the resource type in the name** (e.g., `aws_instance.web`, not `aws_instance.web_instance`).
-* **Use underscores** (`snake_case`) to separate words in identifiers.
-* Include a `type` and `description` on every variable, and a `description` on every output.
-* Avoid overusing variables and local values.
-* Always include a default (unaliased) provider configuration.
-* Use `count` and `for_each` judiciously.
+| Practice | Good | Avoid |
+| --- | --- | --- |
+| Use `snake_case` for identifiers | `aws_instance.web_server` | `aws_instance.webServer` or `web-server` |
+| Use nouns; don't repeat the resource type | `aws_instance.web` | `aws_instance.web_instance` |
+| Document variables and outputs | `type` + `description` on every variable | Undocumented or untyped inputs |
+| Always include a default provider | One unaliased `provider "aws" {}` | Only aliased providers |
 
-## Code Formatting
+Additional guidelines:
+
+* Run `terraform fmt` and `terraform validate` before committing (or `tofu fmt` / `tofu validate` when using OpenTofu).
+* Use a linter such as [TFLint](https://github.com/terraform-linters/tflint) to catch provider-specific issues and enforce team conventions.
+* Avoid overusing variables and `locals` when a clear literal or direct reference is simpler.
+* Use `count` and `for_each` judiciously, preferring `for_each` over `count` for collections.
+
+## Code Formatting & Block Ordering
 
 * Indent with **two spaces** per nesting level.
 * Align `=` signs for consecutive single-line arguments at the same level:
 
 ```hcl
 ami           = "abc123"
-instance_type = "t2.micro"
+instance_type = "t3.micro"
 ```
 
-* Place meta-arguments like `count`/`for_each` at the **top** of a resource block and `lifecycle` at the **bottom**:
+* Place meta-arguments like `count` / `for_each` at the **top** of a resource block, and `depends_on` / `lifecycle` at the **bottom**:
 
 ```hcl
 resource "aws_instance" "example" {
@@ -55,20 +62,26 @@ resource "aws_instance" "example" {
   count = 2
 
   ami           = "abc123"
-  instance_type = "t2.micro"
+  instance_type = "t3.micro"
 
   network_interface {
     # ...
   }
 
-  # Meta-argument block last
+  # Meta-argument blocks last
   lifecycle {
     create_before_destroy = true
   }
 }
 ```
 
-## Formatting & Validation
+## Formatting, Validation & Testing
 
-* `terraform fmt`: Automatically formats `.tf` files to canonical style. Runs in the current directory by default; pass `-recursive` to format subdirectories.
-* `terraform validate`: Verifies syntax, internal consistency, and argument types without accessing remote state or provider APIs (it does not verify whether provider-specific values like an AMI ID exist).
+| Command | Purpose |
+| --- | --- |
+| `terraform fmt -recursive` | Automatically formats `.tf` files across the directory tree to canonical style |
+| `terraform fmt -recursive -check` | Checks formatting without modifying files (exits non-zero in CI if unformatted) |
+| `terraform validate` | Verifies syntax, internal consistency, and argument types without accessing remote state or provider APIs |
+| `terraform test` | Executes native module tests in `*.tftest.hcl` *(Terraform 1.6+)* |
+
+> **Note:** `terraform validate` checks syntax and type safety locally—it does **not** verify whether provider-specific values (like an AMI ID or IAM role ARN) exist in your cloud account.

@@ -19,5 +19,5 @@
 ## Sections
 
 - [CI/CD](devops/ci-cd/README.md) · [Docker](devops/docker/README.md) · [Kubernetes](devops/kubernetes/README.md) · [Terraform](devops/terraform/README.md) · [Linux](devops/linux/README.md) · [Git](devops/git/README.md) · [AWS](devops/aws/README.md) · [Networking](devops/networking/README.md)
-- [.NET](.net/README.md) · [SQL](sql/README.md) · [PL/SQL](pl-sql/README.md) · [Design Patterns](design-patterns/README.md)
+- [.NET](.net/README.md) · [SQL](sql/README.md) · [Design Patterns](design-patterns/README.md)
 

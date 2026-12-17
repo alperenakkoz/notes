@@ -1,8 +1,45 @@
 # Real CloudFormation Example
 
-This example provisions a complete web application stack for **Gitea** on AWS: a VPC with public and private subnets across two AZs, an Internet Gateway and NAT Gateway, an Application Load Balancer, an Auto Scaling Group running Docker Compose, an Amazon EFS file system, an Amazon RDS MySQL instance, and an Amazon CloudWatch Dashboard.
+This example provisions a complete web application stack for **Gitea** on AWS: a VPC with public and private subnets across two Availability Zones, an Internet Gateway and NAT Gateway, an Application Load Balancer, an Auto Scaling Group running Docker Compose, an Amazon EFS file system, an Amazon RDS MySQL instance, and an Amazon CloudWatch Dashboard.
 
-> **Info:** This is a lab/study template. For production use, never hardcode database passwords, avoid `0.0.0.0/0` ingress on SSH/RDS/EFS security groups, and replace `AdministratorAccess` with least-privilege IAM policies.
+> **Warning:** This is a lab/study template. For production use, never hardcode database passwords, avoid `0.0.0.0/0` ingress on SSH/RDS/EFS security groups, and replace `AdministratorAccess` with least-privilege IAM policies.
+
+---
+
+## Architecture Overview
+
+```text
+Internet
+   |
+   v
+[ Internet Gateway ]
+   |
+   v
+[ Application Load Balancer (HTTP :80) ]  <-- Public Subnets (AZ-a, AZ-b)
+   |
+   v
+[ Auto Scaling Group (2-4x EC2 t2.micro, Docker Compose: Gitea) ]
+   |                        |
+   v                        v
+[ Amazon EFS (:2049) ]   [ Amazon RDS MySQL (:3306) ]  <-- Private Subnets (AZ-a, AZ-b)
+
+[ CloudWatch Dashboard ] <-- Monitors RDS, ALB, and EFS metrics
+```
+
+### Provisioned Resources by Tier
+
+| Tier | CloudFormation Resources |
+| --- | --- |
+| **Networking** | `VPC` (`10.0.0.0/16`), `PubSubnet1`/`2`, `PrivSubnet1`/`2`, `Igw`, `VpcGatewayAttachment`, `EIP`, `NatGateway`, Route Tables & Subnet Associations |
+| **Security** | `AlbSg` (:80), `Ec2Sg` (:80, :22), `RdsSg` (:3306), `EfsSg` (:2049), `Ec2IamRole`, `IamInstanceProfile` |
+| **Load Balancing** | `Alb` (internet-facing), `TargetGroup` (HTTP :80), `AlbListener` |
+| **Compute & Scaling** | `LaunchTemplate` (UserData installs Docker, mounts EFS, runs Gitea), `AutoScalingGroup` (Min 2 / Max 4), `ScalePolicy` (`ALBRequestCountPerTarget = 10`) |
+| **Data & Storage** | `RdsSubnetGroup`, `GiteaRds` (MySQL `db.t3.micro`, private), `Efs`, `EfsMountTarget1`/`2` |
+| **Observability** | `CloudWatchDashboard` (RDS CPU/Connections, ALB HealthyHostCount/RequestCount, EFS ClientConnections) |
+
+---
+
+## Full CloudFormation Template
 
 ```yaml
 AWSTemplateFormatVersion: "2010-09-09"

@@ -17,13 +17,17 @@ Git provides built-in **merge strategies** (`-s <strategy>`) and **strategy opti
 
 ## Common Strategy Options (`-X`)
 
-Used with `ort` (or `recursive`) to fine-tune conflict resolution:
+Used with `ort` (or legacy `recursive`) to fine-tune conflict resolution:
 
-* `-X ours`: Automatically resolves conflicting hunks by favoring the current branch, while still merging non-conflicting changes from the incoming branch.
-* `-X theirs`: Automatically resolves conflicting hunks by favoring the incoming branch, while still merging non-conflicting changes from the current branch.
-* `-X ignore-space-change` / `-X ignore-all-space`: Ignores whitespace differences when resolving conflicting hunks.
+| Option | Behavior |
+| --- | --- |
+| `-X ours` | Automatically resolves conflicting hunks in favor of the current branch while still merging non-conflicting incoming changes. |
+| `-X theirs` | Automatically resolves conflicting hunks in favor of the incoming branch while still merging non-conflicting current changes. |
+| `-X ignore-space-change` | Ignores changes in the amount of whitespace when resolving conflicting hunks. |
+| `-X ignore-all-space` | Ignores all whitespace differences when resolving conflicting hunks. |
+| `-X patience` / `-X histogram` | Uses an alternative diff algorithm that often produces cleaner merges around moved or refactored blocks. |
 
-> **Info:** Do not confuse `-s ours` with `-X ours`. `-s ours` discards **every** change from the incoming branch, whereas `-X ours` merges clean changes from both sides and only prefers yours on conflicting lines. There is no `-s theirs` strategy—use `-X theirs` instead.
+> **Note:** Do not confuse `-s ours` with `-X ours`. `-s ours` discards **every** change from the incoming branch, whereas `-X ours` merges clean changes from both sides and only prefers yours on conflicting lines. There is no `-s theirs` strategy—use `-X theirs` instead.
 
 ## Examples
 

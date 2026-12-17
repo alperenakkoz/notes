@@ -58,18 +58,21 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
+          python-version: '3.13'
 
       - name: Install dependencies
         run: |
@@ -79,6 +82,14 @@ jobs:
       - name: Run tests
         run: pytest
 ```
+
+> **Note:** Keep official action major versions up to date (`actions/checkout@v6`/`v7`, `actions/setup-python@v6`/`v7`)—older versions (`v4` and earlier, and `setup-python@v5`) are deprecated due to Node.js runner runtime updates and newer fork-PR security defaults.
+
+## Security Best Practices
+
+* **Least-privilege `permissions:`**: Explicitly scope `GITHUB_TOKEN` permissions (e.g., `contents: read`) at the workflow or job level.
+* **Pin third-party actions by commit SHA**: Use full 40-character commit SHAs instead of mutable tags for third-party actions to guard against supply-chain tampering.
+* **Prefer OIDC over static secrets**: Use OpenID Connect (`id-token: write`) for short-lived cloud credentials (AWS, Azure, GCP) instead of long-lived API keys.
 
 ## Benefits
 

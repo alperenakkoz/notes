@@ -2,30 +2,57 @@
 
 Source: [Kubernetes Docs — Secrets](https://kubernetes.io/docs/concepts/configuration/secret/) | [Good Practices for Kubernetes Secrets](https://kubernetes.io/docs/concepts/security/secrets-good-practices/)
 
-A **Secret** stores small amounts of sensitive data (passwords, tokens, keys) so confidential data is kept out of application code and container images. Secrets are similar to [ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/), but intended for confidential data.
+A **Secret** (`v1`) stores small amounts of sensitive data (passwords, tokens, TLS keys) so confidential data is kept out of application code and container images. Secrets are similar to [ConfigMaps](./configmaps.md), but intended for confidential data (max size **1 MiB**).
 
-> **Info:** By default, Secrets are stored **unencrypted (base64-encoded, not encrypted)** in `etcd`. Anyone authorized to create a Pod (or Deployment) in a namespace can read any Secret in that namespace.
+> **Warning:** By default, Secrets are stored **unencrypted (base64-encoded, not encrypted)** in `etcd`. Anyone authorized to create a Pod (or Deployment) in a namespace can read any Secret in that namespace.
 
-Recommended hardening steps:
-1. [Enable Encryption at Rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/) for Secrets.
-2. [Configure least-privilege RBAC rules](https://kubernetes.io/docs/reference/access-authn-authz/authorization/) for Secret access.
-3. Restrict Secret access to only the containers that need it.
-4. [Consider external Secret store providers](https://secrets-store-csi-driver.sigs.k8s.io/concepts.html#provider-for-the-secrets-store-csi-driver) (e.g., Vault, AWS/GCP/Azure Secret Manager).
+## Recommended Hardening Steps
 
-## Common Uses
+1. [Enable Encryption at Rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/) for Secrets in `etcd` (ideally with KMS v2).
+2. [Configure least-privilege RBAC rules](./rbac.md) for Secret access (`get`, `list`, `watch`).
+3. Restrict Secret access to only the containers that need it, and set `immutable: true` when values do not change.
+4. Consider external secret managers with [Secrets Store CSI Driver](https://secrets-store-csi-driver.sigs.k8s.io/) or [External Secrets Operator](https://external-secrets.io/) (Vault, AWS/GCP/Azure Secret Manager).
 
-- [Set environment variables for a container](https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#define-container-environment-variables-using-secret-data)
-- [Provide credentials (SSH keys, passwords) to Pods](https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#provide-prod-test-creds)
-- [Pull container images from private registries](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/) (`imagePullSecrets`)
-- Mount dotfiles in a Secret volume:
+## Secret Types
+
+| Type | Purpose |
+| --- | --- |
+| **`Opaque`** *(default)* | Arbitrary user-defined key-value data. |
+| **`kubernetes.io/tls`** | TLS certificate (`tls.crt`) and private key (`tls.key`). |
+| **`kubernetes.io/dockerconfigjson`** | Serialized `~/.docker/config.json` for private container registries (`imagePullSecrets`). |
+| **`kubernetes.io/basic-auth`** | Basic authentication credentials (`username`, `password`). |
+| **`kubernetes.io/ssh-auth`** | SSH private key (`ssh-privatekey`). |
+| **`kubernetes.io/service-account-token`** | Long-lived ServiceAccount token *(legacy—no longer auto-created since K8s 1.24; prefer projected tokens via `TokenRequest`)*. |
+| **`bootstrap.kubernetes.io/token`** | Node bootstrap token data. |
+| **`kubernetes.io/dockercfg`** | Legacy serialized `~/.dockercfg` file. |
+
+You can also define custom types using a domain prefix (e.g., `cloud-hosting.example.net/cloud-api-credentials`).
+
+## Manifest Examples
+
+You can populate a Secret with either `data` (base64-encoded) or `stringData` (write-only convenience field for plaintext that Kubernetes automatically base64-encodes when stored):
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mysecret
+type: Opaque
+immutable: true
+data:
+  username: YWRtaW4=         # base64-encoded "admin" (echo -n "admin" | base64)
+  password: MWYyZDFlMmU2N2Rm # base64-encoded value
+```
+
+### Mounting a Secret as a Volume in a Pod
 
 ```yaml
 apiVersion: v1
 kind: Secret
 metadata:
   name: dotfile-secret
-data:
-  .secret-file: dmFsdWUtMg0KDQo=
+stringData:
+  .secret-file: "secret-value"
 ---
 apiVersion: v1
 kind: Pod
@@ -38,53 +65,26 @@ spec:
         secretName: dotfile-secret
   containers:
     - name: dotfile-test-container
-      image: registry.k8s.io/busybox
-      command:
-        - ls
-        - "-l"
-        - "/etc/secret-volume"
+      image: busybox:1.36
+      command: ["ls", "-la", "/etc/secret-volume"]
       volumeMounts:
         - name: secret-volume
           readOnly: true
           mountPath: "/etc/secret-volume"
 ```
 
-## Secret Types
-
-- `Opaque` *(default)*: Arbitrary user-defined key-value data.
-- `kubernetes.io/service-account-token`: ServiceAccount token.
-- `kubernetes.io/dockercfg`: Serialized `~/.dockercfg` file (legacy).
-- `kubernetes.io/dockerconfigjson`: Serialized `~/.docker/config.json` for private registries.
-- `kubernetes.io/basic-auth`: Credentials for basic authentication.
-- `kubernetes.io/ssh-auth`: Credentials for SSH authentication.
-- `kubernetes.io/tls`: TLS certificate and private key.
-- `bootstrap.kubernetes.io/token`: Bootstrap token data.
-
-You can also define custom types using a domain prefix (e.g., `cloud-hosting.example.net/cloud-api-credentials`).
+## Common Commands
 
 ```bash
-# Create an Opaque Secret (use `generic` subcommand)
+# Encode a value without a trailing newline (-n)
+echo -n "admin" | base64
+
+# Create an Opaque Secret
 kubectl create secret generic my-secret --from-literal=key1=value1 --from-literal=key2=value2
 
+# Create a TLS Secret
+kubectl create secret tls my-tls --cert=tls.crt --key=tls.key
+
 # Decode a Secret key
-kubectl get secret my-secret -o jsonpath="{.data.key1}" | base64 -d && echo
-```
-
-## Manifest Example
-
-Encode values without a trailing newline (`-n`):
-
-```bash
-echo -n "admin" | base64
-```
-
-```yaml
-apiVersion: v1
-kind: Secret
-metadata:
-  name: mysecret
-type: Opaque
-data:
-  username: YWRtaW4=         # base64-encoded "admin"
-  password: MWYyZDFlMmU2N2Rm # base64-encoded value
+kubectl get secret my-secret -o jsonpath="{.data.key1}" | base64 -d; echo
 ```

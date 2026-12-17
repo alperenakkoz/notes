@@ -1,25 +1,24 @@
 # Password Policy
 
-See [Account Password Policy for IAM Users](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html).
+Reference: [Account Password Policy for IAM Users](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html)
 
-## Default AWS Password Policy
+## Default vs. Custom Password Policy
 
-If an administrator does not configure a custom policy, IAM user passwords must meet the AWS default:
+| Setting | Default AWS Password Policy | Custom Password Policy Options |
+| --- | --- | --- |
+| **Length** | 8 to 128 characters | Minimum length configurable from **6 to 128 characters** |
+| **Complexity** | Must include at least **3 of 4** character types | Independently selectable character requirements |
+| **Account/Email Restriction** | Cannot match AWS account name or email address | Enforced by AWS |
+| **Password Expiration** | Never expires | Valid for **1 to 1,095 days** |
+| **Reuse Prevention** | None | Block reuse of the last **1 to 24 passwords** |
 
-- **Length**: 8 to 128 characters
-- **Complexity**: At least 3 of the following character types—uppercase, lowercase, numbers, and non-alphanumeric characters (``! @ # $ % ^ & * ( ) _ + - = [ ] { } | '``)
-- **Restrictions**: Cannot match your AWS account name or email address
-- **Expiration**: Passwords never expire by default
+---
 
-## Custom Password Policy Options
+## Supported Character Types
 
-When configuring a custom password policy for your account, you can set:
+Used by both the default policy (at least 3 of 4 required) and custom policies (individually selectable):
 
-- **Minimum length**: 6 to 128 characters
-- **Character requirements** (selectable):
-  - At least one uppercase letter (`A–Z`)
-  - At least one lowercase letter (`a–z`)
-  - At least one number (`0–9`)
-  - At least one non-alphanumeric character (``! @ # $ % ^ & * ( ) _ + - = [ ] { } | '``)
-- **Password expiration**: Valid for 1 to 1,095 days
-- **Prevent password reuse**: Block reuse of the last 1 to 24 passwords
+- **Uppercase letters**: `A–Z`
+- **Lowercase letters**: `a–z`
+- **Numbers**: `0–9`
+- **Non-alphanumeric characters**: ``! @ # $ % ^ & * ( ) _ + - = [ ] { } | '``

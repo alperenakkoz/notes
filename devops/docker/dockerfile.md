@@ -1,19 +1,23 @@
 # Dockerfile
 
+A `Dockerfile` is a text document containing instructions that BuildKit executes to assemble a container image.
+
+## Instruction Reference
+
 | Instruction | Description |
 | --- | --- |
-| [`ADD`](https://docs.docker.com/reference/dockerfile/#add) | Add local or remote files and directories; automatically extracts local tar archives. |
-| [`ARG`](https://docs.docker.com/reference/dockerfile/#arg) | Define build-time variables. |
-| [`CMD`](https://docs.docker.com/reference/dockerfile/#cmd) | Specify default command or arguments. If multiple `CMD` instructions exist, only the last one takes effect. |
-| [`COPY`](https://docs.docker.com/reference/dockerfile/#copy) | Copy local files and directories into the image. |
-| [`ENTRYPOINT`](https://docs.docker.com/reference/dockerfile/#entrypoint) | Specify the main executable. Unlike `CMD`, additional arguments passed to `docker run` are appended rather than replacing it. |
-| [`ENV`](https://docs.docker.com/reference/dockerfile/#env) | Set environment variables. |
-| [`EXPOSE`](https://docs.docker.com/reference/dockerfile/#expose) | Document which ports the container listens on at runtime (does not publish ports on its own). |
+| [`ADD`](https://docs.docker.com/reference/dockerfile/#add) | Copy local files, remote URLs, or Git repos; automatically extracts local tar archives. |
+| [`ARG`](https://docs.docker.com/reference/dockerfile/#arg) | Define build-time variables (not persisted in the final image runtime environment). |
+| [`CMD`](https://docs.docker.com/reference/dockerfile/#cmd) | Specify default command or arguments. Only the last `CMD` in a stage takes effect. |
+| [`COPY`](https://docs.docker.com/reference/dockerfile/#copy) | Copy local files/directories (or files from another build stage with `--from`) into the image. |
+| [`ENTRYPOINT`](https://docs.docker.com/reference/dockerfile/#entrypoint) | Specify the main executable. Arguments passed to `docker run` are appended rather than replacing it. |
+| [`ENV`](https://docs.docker.com/reference/dockerfile/#env) | Set environment variables available at build time and runtime. |
+| [`EXPOSE`](https://docs.docker.com/reference/dockerfile/#expose) | Document which ports the container listens on at runtime (does not publish ports). |
 | [`FROM`](https://docs.docker.com/reference/dockerfile/#from) | Initialize a new build stage from a base image. |
 | [`HEALTHCHECK`](https://docs.docker.com/reference/dockerfile/#healthcheck) | Periodically check a container's health at runtime. |
 | [`LABEL`](https://docs.docker.com/reference/dockerfile/#label) | Add key-value metadata to an image. |
-| [`MAINTAINER`](https://docs.docker.com/reference/dockerfile/#maintainer-deprecated) | *(Deprecated)* Specify the author of an image; use `LABEL` instead. |
-| [`ONBUILD`](https://docs.docker.com/reference/dockerfile/#onbuild) | Add a trigger instruction executed when the image is used as the base for another build. |
+| [`MAINTAINER`](https://docs.docker.com/reference/dockerfile/#maintainer-deprecated) | *(Deprecated)* Specify the image author; use `LABEL org.opencontainers.image.authors="..."` instead. |
+| [`ONBUILD`](https://docs.docker.com/reference/dockerfile/#onbuild) | Add a trigger instruction executed when this image is used as a base for another build. |
 | [`RUN`](https://docs.docker.com/reference/dockerfile/#run) | Execute build commands in a new layer. |
 | [`SHELL`](https://docs.docker.com/reference/dockerfile/#shell) | Override the default shell used for the shell form of commands. |
 | [`STOPSIGNAL`](https://docs.docker.com/reference/dockerfile/#stopsignal) | Specify the system call signal sent to stop the container. |
@@ -23,64 +27,93 @@
 
 ## Exec Form vs. Shell Form
 
-```docker
-CMD ["executable", "param1", "param2"]   # exec form (preferred)
-CMD command param1 param2                # shell form
+```dockerfile
+CMD ["executable", "param1", "param2"]   # exec form (preferred — receives OS signals directly)
+CMD command param1 param2                # shell form (wrapped in /bin/sh -c)
 ```
 
 ## Example Dockerfile
 
-```docker
+```dockerfile
+# syntax=docker/dockerfile:1
+
 # Set the base image
-FROM ubuntu:20.04
+FROM ubuntu:24.04
 
 # Set build-time variable
 ARG APP_VERSION=1.0
 
 # Set environment variables
-ENV APP_HOME=/app
-ENV APP_VERSION=$APP_VERSION
+ENV APP_HOME=/app \
+    APP_VERSION=$APP_VERSION
 
 # Set the default shell
-SHELL ["/bin/bash", "-c"]
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Set a working directory
 WORKDIR $APP_HOME
 
+# Install dependencies and clean up apt cache in the same layer
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 # Copy local files to the container
 COPY . .
 
-# Add metadata
-LABEL maintainer="youremail@example.com" \
-      version=$APP_VERSION \
-      description="This is a sample Dockerfile."
+# Add OCI metadata
+LABEL org.opencontainers.image.authors="youremail@example.com" \
+      org.opencontainers.image.version="$APP_VERSION" \
+      org.opencontainers.image.description="This is a sample Dockerfile."
 
-# Expose port 80 (documentation only)
+# Document listening port (does not publish it)
 EXPOSE 80
 
-# Run build commands
-RUN apt-get update && apt-get install -y curl
-
 # Health check
-HEALTHCHECK CMD curl --fail http://localhost:80/ || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD curl --fail http://localhost:80/ || exit 1
 
 # Specify mount point for volumes
 VOLUME ["/data"]
 
-# Define the user and group
+# Run as a non-root user
 USER nobody:nogroup
 
-# Add a stop signal for graceful shutdown
+# Graceful shutdown signal
 STOPSIGNAL SIGTERM
 
-# Define the command that executes when the container starts
+# Main executable and default arguments
 ENTRYPOINT ["/bin/bash", "-c"]
-
-# Provide default arguments to ENTRYPOINT
 CMD ["echo 'Hello, World!'"]
+```
 
-# Triggered when this image is used as a base image in another build
-ONBUILD RUN echo "This is a triggered instruction for build time."
+## Modern BuildKit Features
+
+Include `# syntax=docker/dockerfile:1` at the top of your `Dockerfile` to enable the latest stable BuildKit syntax:
+
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM python:3.13-slim
+WORKDIR /app
+
+# 1. Cache mount: persist package manager caches across builds without bloating the image
+COPY requirements.txt .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r requirements.txt
+
+# 2. Secret mount: pass credentials safely at build time (never stored in image layers)
+# Build with: docker buildx build --secret id=pip_conf,src=$HOME/.pip/pip.conf .
+RUN --mount=type=secret,id=pip_conf,target=/etc/pip.conf \
+    pip install private-package
+
+# 3. Heredocs: clean multi-line scripts without backslash chains
+RUN <<EOF
+set -e
+echo "Running setup steps..."
+mkdir -p /app/data
+EOF
+
+# 4. Independent layer linking: avoid invalidating cache when base layers change
+COPY --link . .
 ```
 
 ## `ENTRYPOINT` vs. `CMD`

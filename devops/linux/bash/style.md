@@ -1,6 +1,18 @@
 # Style
 
-Concise Bash scripting style guidelines (based on the [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html)).
+Concise Bash scripting style and safety guidelines (based on the [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html)).
+
+## Safety & Linting
+
+- Start Bash scripts with a portable shebang and strict mode:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+```
+
+- Lint every script with **[ShellCheck](https://www.shellcheck.net/)** (`shellcheck script.sh`) and optionally format with **`shfmt`** (`shfmt -i 2 -w script.sh`).
+- Prefer **`[[ ... ]]`** over `[ ... ]` for tests, **`(( ... ))`** for integer arithmetic, and **`$(...)`** over legacy backticks (`` `...` ``) for command substitution.
 
 ## Comments & Documentation
 
@@ -16,12 +28,11 @@ Concise Bash scripting style guidelines (based on the [Google Shell Style Guide]
 
 ## Formatting
 
-- Indent with **2 spaces**; do not use tabs.
+- Indent with **2 spaces**; do not use tabs (except inside `<<-EOF` indented heredocs).
 - For strings longer than 80 characters, prefer a here document or embedded newlines.
 - Split long pipelines across multiple lines:
 
 ```bash
-# Split long pipelines across multiple lines
 command1 \
   | command2 \
   | command3 \
@@ -39,7 +50,12 @@ command1 \
 - **Constants & environment variables**: `ALL_CAPS_WITH_UNDERSCORES`, declared at the top of the file.
 - **Source filenames**: Lowercase, with underscores to separate words if needed.
 - **Read-only variables**: Use `readonly` or `declare -r`.
-- **Local variables**: Declare function-specific variables with `local`, keeping declaration and command-substitution assignment on separate lines so exit codes aren't masked.
+- **Local variables**: Declare function-specific variables with `local`, keeping declaration and command-substitution assignment on separate lines so exit codes aren't masked:
+
+```bash
+local output
+output="$(my_command)"
+```
 
 ## Structure & Best Practices
 

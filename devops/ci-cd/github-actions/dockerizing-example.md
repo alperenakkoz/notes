@@ -1,10 +1,14 @@
 # Dockerizing Example
 
+A complete GitHub Actions workflow that builds container images, verifies them with Docker Compose and Minikube, and pushes them to Docker Hub.
+
 See [My Docker and Kubernetes Experience with MSSQL and .NET](../../my-dockerize-and-k8s-experience-with-mssql-and-.net.md) for the `Dockerfile` and Docker Compose setup behind this workflow.
 
-This GitHub Actions workflow automates building, testing (with Docker Compose and Minikube), and pushing the container images to Docker Hub:
-
 Source: [Library-Website — `.github/workflows/dockerize.yaml`](https://github.com/alperenakkoz/Library-Website/blob/master/.github/workflows/dockerize.yaml)
+
+> **Note:** The workflow below updates the action major versions from the original repository (`actions/checkout@v4`, `docker/setup-buildx-action@v3`, `docker/login-action@v3`) to current major versions (`@v7` and `@v4`).
+
+## Workflow (`.github/workflows/dockerize.yaml`)
 
 ```yaml
 name: Dockerize and Test with Kubernetes
@@ -20,10 +24,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       # Set up Minikube
       - name: Start Minikube
@@ -88,7 +92,7 @@ jobs:
 
       # Push images to Docker Hub
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: alperenakkoz
           password: ${{ secrets.DOCKER_LOGIN_PASSWORD }}
@@ -98,3 +102,9 @@ jobs:
           docker push alperenakkoz/library-website-db:latest
           docker push alperenakkoz/library-website-server:latest
 ```
+
+## Notes & Modernization Tips
+
+> **Tip:**
+> * **Step-scoped environment variables**: `eval $(minikube docker-env)` only affects the shell of that single `run:` step. To share Minikube's Docker daemon across subsequent steps, append the exported variables to `$GITHUB_ENV` or run `minikube image load <image>` after building.
+> * **Multi-platform builds & caching**: For production pipelines, consider `docker/build-push-action` with registry caching (`cache-from` / `cache-to`) and pushing immutable tags (such as `${{ github.sha }}`) alongside `latest`.

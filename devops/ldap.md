@@ -30,12 +30,22 @@ dc=example,dc=com
 
 ## LDAP Operations
 
-* **Bind**: Authenticate a client session to the directory server.
-* **Search**: Query entries matching specific filter criteria (e.g., looking up a user's email).
-* **Add**: Create a new entry in the directory.
-* **Modify**: Update attributes of an existing entry.
-* **Delete**: Remove an entry from the directory.
-* **Compare**: Check whether an entry's attribute matches a given value.
+| Operation | Purpose |
+| --- | --- |
+| **Bind** | Authenticate a client session to the directory server. |
+| **Search** | Query entries matching specific filter criteria (e.g., looking up a user's email). |
+| **Add** | Create a new entry in the directory. |
+| **Modify** | Update attributes of an existing entry. |
+| **Delete** | Remove an entry from the directory. |
+| **Compare** | Check whether an entry's attribute matches a given value. |
+
+### Example Query (`ldapsearch`)
+
+```bash
+ldapsearch -x -H ldaps://ldap.example.com \
+  -D "uid=admin,ou=Users,dc=example,dc=com" -W \
+  -b "ou=Users,dc=example,dc=com" "(uid=john.doe)"
+```
 
 ## Common Uses
 
@@ -50,6 +60,9 @@ dc=example,dc=com
 
 ## Security & Ports
 
-* Standard LDAP communicates over TCP port `389` (unencrypted by default, or upgraded to TLS via **StartTLS**).
-* **LDAPS** (LDAP over TLS/SSL) encrypts traffic from the start of the connection on TCP port `636` to protect credentials and sensitive data in transit.
-* Clients such as `ldapsearch` and enterprise management tools connect over these ports to query or administer directory servers.
+| Protocol | Default Port | Encryption | Notes |
+| --- | --- | --- | --- |
+| **LDAP** | TCP `389` | Unencrypted by default; supports **StartTLS** | Upgrade the connection with StartTLS before sending credentials. |
+| **LDAPS** | TCP `636` | TLS/SSL from connection start | Encrypts all traffic (including credentials) end-to-end. |
+
+> **Warning:** Never transmit credentials over plaintext LDAP on port `389` in production—always enforce **LDAPS** (port `636`) or **StartTLS**.

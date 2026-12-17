@@ -1,5 +1,7 @@
 # Git Commands
 
+A quick reference for everyday Git commands, covering modern subcommands (`git switch`, `git restore`, `git maintenance`) alongside classic equivalents.
+
 ## Initializing Git
 
 ```bash
@@ -44,11 +46,13 @@ git branch -a
 # Create a new branch
 git branch <branch-name>
 
-# Switch to an existing branch
-git checkout <branch-name>    # or: git switch <branch-name>
+# Switch to an existing branch (modern: git switch; classic: git checkout)
+git switch <branch-name>
+git checkout <branch-name>
 
 # Create and switch to a new branch
-git checkout -b <branch-name> # or: git switch -c <branch-name>
+git switch -c <branch-name>
+git checkout -b <branch-name>
 
 # Merge another branch into the current branch
 git merge <branch-name>
@@ -69,8 +73,8 @@ git push origin --delete <branch-name>
 ## Reset, Revert, and Clean
 
 ```bash
-# Unstage a file while keeping working directory changes (--mixed is default)
-git reset <file-name>
+# Unstage a file while keeping working directory changes
+git restore --staged <file-name>  # classic: git reset <file-name>
 
 # Undo the last commit but keep changes staged
 git reset --soft HEAD~1
@@ -79,7 +83,7 @@ git reset --soft HEAD~1
 git reset --hard HEAD~1
 
 # Discard unstaged changes in a file (does not touch the staging area)
-git checkout -- <file-name>   # or: git restore <file-name>
+git restore <file-name>           # classic: git checkout -- <file-name>
 
 # Remove untracked files and directories (-x includes ignored files, -d directories, -f force)
 git clean -xdf
@@ -97,6 +101,9 @@ git revert HEAD
 ```bash
 # Push changes to a remote branch
 git push <remote> <branch-name>
+
+# Safely force-push after a rebase or amend (fails if remote has unexpected new commits)
+git push --force-with-lease origin <branch-name>
 
 # Fetch and merge changes from a remote branch
 git pull origin <branch-name>
@@ -156,12 +163,16 @@ git status
 git status -uall # Show all untracked files individually
 
 # View commit history
-git log --name-only # Include changed filenames
-git log -n 1        # Show only the latest commit
+git log --oneline --graph --decorate  # Compact visual branch graph
+git log --name-only                   # Include changed filenames
+git log -n 1                          # Show only the latest commit
 
-# View unstaged differences (--cached / --staged for staged changes)
+# View reference log (useful for recovering lost commits or branches)
+git reflog
+
+# View unstaged differences (--staged / --cached for staged changes)
 git diff
-git diff --cached
+git diff --staged
 
 # Show details and diff of a specific commit
 git show <commit-hash>
@@ -175,4 +186,9 @@ git config --list
 
 # Show the author and commit for each line of a file
 git blame <file-name>
+
+# Enable scheduled background repo maintenance (prefetch, commit-graph, gc)
+git maintenance start
 ```
+
+> **Tip:** Set `main` as your default branch name for new repositories with `git config --global init.defaultBranch main`.

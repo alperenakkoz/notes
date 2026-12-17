@@ -4,11 +4,70 @@
 
 * Automatically grows (up to petabytes) and shrinks as files are added or removed—pay only for storage used (Standard storage starts around \$0.30/GB-month).
 * Can be mounted concurrently by thousands of **Amazon EC2** instances (plus **ECS**, **EKS**, **AWS Fargate**, and **AWS Lambda**) via **mount targets** across VPC subnets.
-* Designed primarily for **Linux** workloads (also supports [EC2 macOS](https://docs.aws.amazon.com/efs/latest/ug/mounting-fs-mount-helper-ec2-mac.html) instances; not supported on Windows).
+* Designed primarily for **Linux** workloads (also supports [EC2 macOS](https://docs.aws.amazon.com/efs/latest/ug/mounting-fs-mount-helper-ec2-mac.html) instances; **not supported on Windows**).
 
 ---
 
-## EFS Client (`amazon-efs-utils`)
+## Redundancy & Storage Classes
+
+### File System Redundancy: Regional vs. One Zone
+
+| Feature | Regional (Multi-AZ) | One Zone |
+| --- | --- | --- |
+| **Availability Zones** | Redundantly stored across multiple AZs | Stored in a single AZ |
+| **Cost** | Standard | Lower cost |
+| **Best For** | Production workloads requiring high availability | Dev/test, build artifacts, or easily recreatable data |
+
+### Storage Classes (Hot → Cold)
+
+Managed automatically via **EFS Lifecycle Policies**:
+
+| Storage Class | Access Pattern | Latency & Retrieval Fees |
+| --- | --- | --- |
+| **Standard** | Frequently accessed active files | Lowest latency; **no retrieval fees** |
+| **Infrequent Access (IA)** | Files accessed infrequently (e.g., once a quarter) | Lower storage cost; incurs **per-GB retrieval fees** |
+| **Archive** | Long-lived, rarely accessed data (a few times per year or less) | Lowest storage cost; incurs retrieval fees |
+
+---
+
+## Performance Modes & Throughput Modes
+
+### Performance Modes *(Set at File System Creation)*
+
+| Performance Mode | Characteristics | Best For |
+| --- | --- | --- |
+| **General Purpose** *(Default)* | Lowest per-operation latency | Web servers, CMS, home directories, general apps |
+| **Max I/O** | Higher aggregate IOPS/throughput for tens to thousands of concurrent EC2 instances, with slightly higher latency | Big data analytics, media processing, parallel workloads |
+
+### Throughput Modes
+
+| Throughput Mode | How Throughput Scales | Best For |
+| --- | --- | --- |
+| **Elastic** *(Recommended Default)* | Automatically scales throughput up and down to match workload spikes; pay only for data read/written | Unpredictable or spiky workloads |
+| **Bursting** | Throughput scales proportionally with file system storage size (uses burst credits) | Workloads where throughput grows with stored data |
+| **Provisioned** | Explicitly specify fixed throughput (MiB/s) independent of stored data size | High-throughput workloads with small stored datasets |
+
+---
+
+## Security & Access Control
+
+* **EFS Access Points**: Application-specific entry points into an EFS file system that enforce a specific **POSIX user/group identity** and **root directory**—ideal for isolating **ECS**, **EKS**, and **AWS Lambda** workloads sharing one file system.
+* **Encryption at Rest**: Enabled at file system creation using **AWS KMS** (AWS managed or customer managed keys).
+* **Encryption in Transit**: Enforced via **TLS** when mounting with `-o tls` (via `amazon-efs-utils`).
+
+---
+
+## Backups & Replication
+
+| Option | How It Works | Best For |
+| --- | --- | --- |
+| **EFS Replication** | Managed, continuous asynchronous replication to a read-only destination EFS file system in the **same or another AWS Region** (typical **RPO < 15 minutes**) | Disaster recovery with low RPO |
+| **AWS Backup** *(Recommended)* | Fully managed automated schedules, cross-Region/cross-account copies, and item-level or full restores | Compliance backups & scheduled retention |
+| **AWS DataSync / EFS-to-EFS / Amazon S3** | Sync or archive EFS data to another EFS file system or Amazon S3 / S3 Glacier | Data migration or long-term archival to S3 |
+
+---
+
+## Mounting EFS (`amazon-efs-utils`)
 
 [`amazon-efs-utils`](https://github.com/aws/efs-utils) is an open-source collection of Amazon EFS tools that includes the **EFS mount helper** and CloudWatch mount-status monitoring.
 
@@ -17,7 +76,7 @@
 sudo yum install -y amazon-efs-utils
 ```
 
-> **Info:** The EFS mount helper provides the `efs` file system type for standard Linux `mount` and `/etc/fstab` entries, supporting TLS encryption in transit, IAM authorization, EFS Access Points, and automatic remount on reboot (always include `_netdev` in `/etc/fstab` so the instance doesn't hang on boot).
+> **Note:** The EFS mount helper provides the `efs` file system type for standard Linux `mount` and `/etc/fstab` entries, supporting TLS encryption in transit, IAM authorization, EFS Access Points, and automatic remount on reboot. Always include `_netdev` in `/etc/fstab` so the instance doesn't hang on boot.
 
 ### Mounting Examples
 
@@ -34,44 +93,14 @@ sudo mount -t efs -o tls,accesspoint=fsap-12345678 203.0.113.25:/ /mnt/efs
 
 ### Default Recommended Mount Options
 
-* `nfsvers=4.1` (Linux) / `nfsvers=4.0` + `mountport=2049` (EC2 Mac)
-* `rsize=1048576`, `wsize=1048576`: Maximum read/write buffer size (1 MiB) for optimal throughput.
-* `hard`: Retries NFS requests indefinitely on timeout to preserve data integrity.
-* `timeo=600` (60s timeout) and `retrans=2` (2 retries before recovery).
-* `noresvport`: Uses a new non-privileged TCP source port after network reconnection for uninterrupted availability.
+| Option | Purpose |
+| --- | --- |
+| `nfsvers=4.1` *(Linux)* / `nfsvers=4.0` + `mountport=2049` *(EC2 Mac)* | Specifies NFSv4 protocol version |
+| `rsize=1048576`, `wsize=1048576` | Maximum read/write buffer size (**1 MiB**) for optimal throughput |
+| `hard` | Retries NFS requests indefinitely on timeout to preserve data integrity |
+| `timeo=600`, `retrans=2` | 60-second timeout and 2 retries before recovery |
+| `noresvport` | Uses a new non-privileged TCP source port after network reconnection for uninterrupted availability |
 
 ---
-
-## EFS Storage Classes & Redundancy
-
-EFS supports **Regional** (Multi-AZ) and **One Zone** (single-AZ, lower cost for dev/test or recreatable data) file systems, with three storage tiers managed via Lifecycle Policies:
-
-1. **Standard**: Frequently accessed active files with lowest latency and no retrieval fees.
-2. **Infrequent Access (IA)**: Lower storage cost for files accessed infrequently (e.g., once a quarter); incurs per-GB data retrieval fees.
-3. **Archive**: Lowest-cost tier for long-lived, rarely accessed data (accessed a few times per year or less).
-
----
-
-## Performance Modes, Throughput Modes & Access Points (SAA-C03)
-
-* **Throughput Modes**:
-  * **Elastic** *(recommended default)*: Automatically scales throughput up and down to match workload spikes—pay only for data read/written (best for unpredictable workloads).
-  * **Bursting**: Throughput scales proportionally with file system storage size (uses burst credits).
-  * **Provisioned**: Explicitly specify fixed throughput (MiB/s) independent of stored data size.
-* **Performance Modes** *(set at creation)*:
-  * **General Purpose** *(default)*: Lowest per-operation latency (web servers, CMS, home directories).
-  * **Max I/O**: Higher aggregate IOPS/throughput for tens to thousands of concurrent EC2 instances, with slightly higher latency (big data, media processing).
-* **EFS Access Points**: Application-specific entry points into an EFS file system that enforce a specific POSIX user/group identity and root directory—ideal for isolating **ECS**, **EKS**, and **AWS Lambda** workloads sharing one file system.
-
----
-
-## Encryption & Backup
-
-* **Encryption at Rest**: Enabled at file system creation using **AWS KMS** (AWS managed or customer managed keys).
-* **Encryption in Transit**: Enforced via **TLS** when mounting with `-o tls` (via `amazon-efs-utils`).
-* **Backups & Replication**:
-  * **EFS Replication**: Managed, continuous asynchronous replication to a read-only destination EFS file system in the **same or another AWS Region** (typical RPO < 15 minutes) for disaster recovery.
-  * **AWS Backup** *(recommended)*: Fully managed automated schedules, cross-Region/cross-account copies, and item-level or full restores.
-  * **AWS DataSync / EFS-to-EFS / Amazon S3**: Sync or archive EFS data to another EFS file system or Amazon S3 / S3 Glacier.
 
 Source: [Amazon EFS Pricing](https://aws.amazon.com/efs/pricing/)

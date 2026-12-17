@@ -23,11 +23,13 @@
 | Feature | Type 1 (Bare-Metal) | Type 2 (Hosted) |
 | --- | --- | --- |
 | **Architecture** | Runs directly on physical hardware (or integrated into the kernel). | Runs as an application on top of a host OS. |
-| **Examples** | VMware ESXi, Microsoft Hyper-V, Xen, KVM. | VMware Workstation, Oracle VirtualBox, Parallels Desktop. |
+| **Examples** | **Proxmox VE (KVM)**, KVM/QEMU, VMware ESXi, Microsoft Hyper-V, Xen / XCP-ng. | VMware Workstation Pro / Fusion, Oracle VirtualBox, Parallels Desktop. |
 | **Performance** | Highest—direct hardware scheduling without host OS overhead. | Lower—subject to host OS scheduling and overhead. |
-| **Use Cases** | Data centers, cloud platforms, production servers. | Desktop development, testing, and labs. |
+| **Use Cases** | Data centers, cloud platforms, homelabs, production servers. | Desktop development, testing, and local labs. |
 
-> **Info:** Kernel-integrated hypervisors like **KVM** and **Hyper-V** are classified as Type 1 because they run with bare-metal hardware privileges alongside a management OS/host kernel.
+> **Note:** Kernel-integrated hypervisors like **KVM** (used by Proxmox VE and major cloud providers) and **Hyper-V** are classified as Type 1 because they run with bare-metal hardware privileges alongside a management OS/host kernel.
+
+> **Note:** Following Broadcom's acquisition of VMware, VMware ESXi moved to bundled subscription-only licensing (with the free ESXi tier discontinued), accelerating enterprise and homelab adoption of open-source Type 1 alternatives such as **Proxmox VE**, **KVM/QEMU**, and **XCP-ng**. Meanwhile, Broadcom made VMware Workstation Pro and Fusion Pro free for personal and commercial desktop use.
 
 ## VirtualBox Network Modes
 

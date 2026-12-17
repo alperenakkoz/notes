@@ -38,7 +38,20 @@ git bisect bad d4e5f6
 git bisect good a1b2c3
 ```
 
-> **Info:** You can also automate the search with `git bisect run <test-script>`, where exit code `0` means `good` and non-zero (except `125` for skip) means `bad`.
+## Automating with `git bisect run`
+
+If you have a test command or script that reproduces the bug, Git can run the binary search automatically:
+
+```bash
+git bisect start HEAD a1b2c3
+git bisect run npm test
+```
+
+* Exit code `0` marks the commit as **good**.
+* Exit codes `1`–`127` (except `125`) mark the commit as **bad**.
+* Exit code `125` tells Git to **skip** an untestable commit (e.g., a broken build).
+
+> **Tip:** During manual bisecting, use `git bisect skip` to bypass a commit that fails to build, and `git bisect log` to view the history of steps taken so far.
 
 ## When to Use
 

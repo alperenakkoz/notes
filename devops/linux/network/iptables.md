@@ -1,6 +1,26 @@
 # iptables
 
-**`iptables`** is a Linux command-line utility for configuring and managing kernel firewall rules (Netfilter) to filter and manipulate network traffic.
+**`iptables`** is a Linux command-line utility for configuring kernel firewall rules (Netfilter) to filter, log, and translate network traffic.
+
+> **Note:** **`nftables`** (`nft`) is the modern Linux kernel firewall framework replacing legacy `iptables`. Most current distributions ship **`iptables-nft`**, a compatibility layer that translates `iptables` commands into `nftables` rules behind the scenes. For everyday server administration, higher-level frontends like **`ufw`** (Ubuntu/Debian) or **`firewalld`** (RHEL/Fedora) are usually preferred over raw `iptables` rules.
+
+## Modern Alternatives: `nftables`, `ufw`, and `firewalld`
+
+```bash
+# nftables: inspect the active ruleset
+sudo nft list ruleset
+
+# ufw (Ubuntu / Debian): allow SSH and inspect status
+sudo ufw allow 22/tcp
+sudo ufw status verbose
+
+# firewalld (RHEL / Fedora): allow SSH permanently and inspect rules
+sudo firewall-cmd --permanent --add-service=ssh
+sudo firewall-cmd --reload
+sudo firewall-cmd --list-all
+```
+
+---
 
 ## Key Concepts
 
@@ -8,8 +28,8 @@
 
 `iptables` processes packets through **chains** of rules:
 
-- **Forwarded traffic:** `PREROUTING` -> `FORWARD` -> `POSTROUTING`
-- **Local traffic:** `PREROUTING` -> `INPUT` -> local process -> `OUTPUT` -> `POSTROUTING`
+- **Forwarded traffic:** `PREROUTING` → `FORWARD` → `POSTROUTING`
+- **Local traffic:** `PREROUTING` → `INPUT` → local process → `OUTPUT` → `POSTROUTING`
 
 | Chain | Purpose | Tables Involved | Typical Use Case |
 | --- | --- | --- | --- |
@@ -21,28 +41,30 @@
 
 ### 2. Tables
 
-Tables define the context in which rules are applied:
-
-- **`filter`**: Default table; handles packet filtering (allow or drop traffic).
-- **`nat`**: Network Address Translation; rewrites source or destination IP addresses and ports.
-- **`mangle`**: Specialized IP header modifications (e.g., TTL, TOS, packet marks).
-- **`raw`**: Configures exemptions from connection tracking (e.g., `NOTRACK`) before `conntrack` processes packets.
+| Table | Purpose |
+| --- | --- |
+| **`filter`** | Default table; handles packet filtering (allow or drop traffic). |
+| **`nat`** | Network Address Translation; rewrites source or destination IP addresses and ports. |
+| **`mangle`** | Specialized IP header modifications (e.g., TTL, TOS, packet marks). |
+| **`raw`** | Configures exemptions from connection tracking (e.g., `NOTRACK`) before `conntrack` processes packets. |
 
 ### 3. Rules & Targets
 
 Each rule combines **match criteria** (source/destination IP, port, protocol, interface, etc.) with an **action (target)**:
 
-- `ACCEPT` — Allow the packet.
-- `DROP` — Silently discard the packet.
-- `REJECT` — Discard the packet and send an error response to the sender.
-- `LOG` — Log packet details to kernel/system logs.
-- `RETURN` — Stop processing the current chain and return to the calling chain.
-- `SNAT` — Rewrite the source IP address (in `nat` / `POSTROUTING`).
-- `DNAT` — Rewrite the destination IP address (in `nat` / `PREROUTING` or `OUTPUT`).
-- `MASQUERADE` — Dynamically rewrite the source IP to the outgoing interface's IP (used in `nat` for internet sharing).
-- `REDIRECT` — Redirect packets to a local port (used in `nat` for local port forwarding).
-- `MARK` — Attach a kernel mark to the packet for routing or later rule matching.
-- `QUEUE` / `NFQUEUE` — Pass the packet to user-space programs for custom inspection/filtering.
+| Target | Action |
+| --- | --- |
+| `ACCEPT` | Allow the packet. |
+| `DROP` | Silently discard the packet. |
+| `REJECT` | Discard the packet and send an error response to the sender. |
+| `LOG` | Log packet details to kernel/system logs. |
+| `RETURN` | Stop processing the current chain and return to the calling chain. |
+| `SNAT` | Rewrite the source IP address (in `nat` / `POSTROUTING`). |
+| `DNAT` | Rewrite the destination IP address (in `nat` / `PREROUTING` or `OUTPUT`). |
+| `MASQUERADE` | Dynamically rewrite the source IP to the outgoing interface's IP (used in `nat` for internet sharing). |
+| `REDIRECT` | Redirect packets to a local port (used in `nat` for local port forwarding). |
+| `MARK` | Attach a kernel mark to the packet for routing or later rule matching. |
+| `QUEUE` / `NFQUEUE` | Pass the packet to user-space programs for custom inspection/filtering. |
 
 ---
 
@@ -51,12 +73,13 @@ Each rule combines **match criteria** (source/destination IP, port, protocol, in
 ### 1. View Current Rules
 
 ```bash
-sudo iptables -L -n -v
+sudo iptables -L -n -v --line-numbers
 ```
 
 - `-L`: List all rules.
 - `-n`: Show numeric IP addresses and ports (skip DNS lookups).
 - `-v`: Verbose output (includes packet and byte counters).
+- `--line-numbers`: Show rule numbers (useful when deleting rules by index).
 
 ### 2. Add a Rule
 
@@ -66,7 +89,7 @@ Allow incoming SSH traffic (TCP port 22):
 sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
 ```
 
-- `-A INPUT`: Append the rule to the `INPUT` chain.
+- `-A INPUT`: Append the rule to the `INPUT` chain (use `-I INPUT 1` to insert at the top).
 - `-p tcp`: Match TCP packets.
 - `--dport 22`: Match destination port 22.
 - `-j ACCEPT`: Jump to the `ACCEPT` target.
@@ -90,12 +113,14 @@ Delete all rules in a chain (or all chains in the table if no chain is specified
 sudo iptables -F
 ```
 
+> **Warning:** Flushing rules over SSH when the default `INPUT` policy is `DROP` will immediately lock you out. Check default policies (`iptables -L -n`) first.
+
 ### 5. Save and Restore Rules
 
 `iptables` rules do not persist across reboots by default.
 
 ```bash
-# Save rules
+# Save rules (or use iptables-persistent / netfilter-persistent on Debian/Ubuntu)
 sudo iptables-save > /etc/iptables/rules.v4
 sudo ip6tables-save > /etc/iptables/rules.v6   # IPv6
 
@@ -179,10 +204,10 @@ sudo iptables-restore < /etc/iptables/rules.v4
 
 ## Troubleshooting
 
-- **Check logs**: View `LOG` target output in `/var/log/syslog`, `/var/log/messages`, or `journalctl -k`:
+- **Check kernel firewall logs** (`LOG` target output):
 
   ```bash
-  sudo tail -f /var/log/syslog
+  sudo journalctl -k -f
   ```
 
-- **Test rules**: Verify connectivity and open ports with `ping`, `nc`, `curl`, or `nmap`.
+- **Test rules**: Verify connectivity and open ports with `ping`, `nc`, `curl`, `ss -tulnp`, or `nmap`.

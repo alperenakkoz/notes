@@ -21,11 +21,27 @@
 
 ## Common DNS Records
 
-* **`A`**: Maps a domain name to an IPv4 address (`example.com` → `192.0.2.1`).
-* **`AAAA`**: Maps a domain name to an IPv6 address (`example.com` → `2001:db8:85a3::8a2e:370:7334`).
-* **`CNAME`**: Canonical Name; aliases one domain name to another (`www.example.com` → `example.com`).
-* **`MX`**: Mail Exchange; directs email for a domain to mail servers (`example.com` → `mail.example.com`).
-* **`PTR`**: Pointer; used for reverse DNS lookups mapping an IP address back to a hostname (`192.0.2.1` → `example.com`).
+| Record | Full Name | Purpose | Example |
+| --- | --- | --- | --- |
+| **`A`** | Address | Maps a domain name to an IPv4 address. | `example.com` → `192.0.2.1` |
+| **`AAAA`** | Quad-A | Maps a domain name to an IPv6 address. | `example.com` → `2001:db8:85a3::8a2e:370:7334` |
+| **`CNAME`** | Canonical Name | Aliases one domain name to another. | `www.example.com` → `example.com` |
+| **`MX`** | Mail Exchange | Directs email for a domain to mail servers (with priority). | `example.com` → `10 mail.example.com` |
+| **`TXT`** | Text | Stores arbitrary text, commonly used for domain verification and email security (`SPF`, `DKIM`, `DMARC`). | `v=spf1 include:_spf.example.com ~all` |
+| **`NS`** | Name Server | Delegates a domain/zone to its authoritative nameservers. | `example.com` → `ns1.example.com` |
+| **`PTR`** | Pointer | Reverse DNS lookup mapping an IP address back to a hostname. | `192.0.2.1` → `example.com` |
+| **`SRV`** | Service | Specifies host and port for specific services. | `_sip._tcp.example.com` |
+
+## DNS Security & Privacy
+
+Traditional DNS queries travel in **plaintext** over UDP/TCP port `53`, exposing them to eavesdropping and spoofing. Modern deployments protect DNS with:
+
+| Mechanism | Port / Transport | What It Protects |
+| --- | --- | --- |
+| **DNSSEC** | Uses standard DNS (`53`) | **Integrity & authenticity**: Cryptographically signs DNS records so resolvers can verify answers were not forged or tampered with (does **not** encrypt queries). |
+| **DoT (DNS over TLS)** | TCP `853` | **Confidentiality**: Wraps DNS queries in a dedicated TLS tunnel between client and resolver. |
+| **DoH (DNS over HTTPS)** | TCP/UDP `443` (HTTPS) | **Confidentiality**: Encapsulates DNS queries inside standard HTTPS traffic, blending in with normal web traffic (widely supported in browsers and OSes). |
+| **DoQ (DNS over QUIC)** | UDP `853` | **Confidentiality & speed**: Runs DNS over QUIC (RFC 9250) for lower handshake latency and better resilience to packet loss. |
 
 ## DNS64
 

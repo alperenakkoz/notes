@@ -13,7 +13,7 @@
 2. **Switch to the target branch** (e.g., `main`):
 
    ```bash
-   git checkout main
+   git switch main
    ```
 
 3. **Apply the commit**:
@@ -22,7 +22,7 @@
    git cherry-pick <commit-hash>
    ```
 
-4. **Resolve conflicts** (if any), then continue:
+4. **Resolve conflicts** (if any), then continue (or abort with `--abort`):
 
    ```bash
    git add <resolved-files>
@@ -35,11 +35,23 @@
    git push origin main
    ```
 
-## Cherry-Picking a Range of Commits
+## Useful Options
 
 ```bash
+# Cherry-pick a range of commits (inclusive of <start-commit>)
 git cherry-pick <start-commit>^..<end-commit>
+
+# Append "(cherry picked from commit <hash>)" to the commit message
+git cherry-pick -x <commit-hash>
+
+# Apply changes to working tree and index without creating a commit
+git cherry-pick --no-commit <commit-hash>
+
+# Cherry-pick a merge commit by specifying the mainline parent (usually 1)
+git cherry-pick -m 1 <merge-commit-hash>
 ```
+
+> **Note:** Because `git cherry-pick` creates a new commit with a different hash, prefer `-x` when backporting to release branches so commit provenance remains traceable.
 
 ## When to Use
 

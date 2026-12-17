@@ -1,16 +1,20 @@
 # Solving Merge Conflicts
 
+A merge conflict occurs when Git cannot automatically reconcile competing changes to the same lines (or file paths) across branches.
+
 ## 1. Manual Conflict Resolution
 
 When Git cannot merge changes automatically, it inserts conflict markers into the affected files:
 
-```git
+```text
 <<<<<<< HEAD
 Changes from your current branch
 =======
 Changes from the branch you're merging
 >>>>>>> branch-name
 ```
+
+> **Tip:** Enable `zdiff3` conflict markers (`git config --global merge.conflictStyle zdiff3`) to also display the common ancestor (`|||||||`), making it much easier to see what each side changed.
 
 Steps:
 1. Open the conflicted file(s) and inspect the sections between `<<<<<<<`, `=======`, and `>>>>>>>`.
@@ -39,14 +43,14 @@ To resolve a specific conflicted file by taking one side completely:
 * **Keep your current branch's version (`--ours`):**
 
   ```bash
-  git checkout --ours <conflicted-file>
+  git restore --ours <conflicted-file>    # classic: git checkout --ours <conflicted-file>
   git add <conflicted-file>
   ```
 
 * **Keep the incoming branch's version (`--theirs`):**
 
   ```bash
-  git checkout --theirs <conflicted-file>
+  git restore --theirs <conflicted-file>  # classic: git checkout --theirs <conflicted-file>
   git add <conflicted-file>
   ```
 

@@ -1,5 +1,7 @@
 # IP Addressing & Subnetting
 
+Reference for Layer 2 MAC addresses, IPv4/IPv6 addressing, CIDR notation, private ranges, and subnet calculations.
+
 ## Address Types
 
 1. **MAC Address**:
@@ -14,14 +16,31 @@
 
 ## CIDR & Private IPv4 Ranges
 
-**CIDR (Classless Inter-Domain Routing)** replaces fixed address classes by specifying the network prefix length directly (e.g., `/24`).
+**CIDR (Classless Inter-Domain Routing)** replaces legacy fixed address classes by specifying the network prefix length directly (e.g., `/24`).
 
-**Private IPv4 Ranges (RFC 1918):**
-* `10.0.0.0/8` — 16,777,216 addresses
-* `172.16.0.0/12` — 1,048,576 addresses
-* `192.168.0.0/16` — 65,536 addresses
+### Private & Special IPv4 Ranges
 
-**Legacy IPv4 Classes:**
+| Range (CIDR) | Standard | Addresses | Purpose |
+| --- | --- | --- | --- |
+| `10.0.0.0/8` | RFC 1918 | 16,777,216 | Private networks (enterprise/cloud VPCs) |
+| `172.16.0.0/12` | RFC 1918 | 1,048,576 | Private networks (medium networks, Docker default bridges) |
+| `192.168.0.0/16` | RFC 1918 | 65,536 | Private networks (home and small office LANs) |
+| `100.64.0.0/10` | RFC 6598 | 4,194,304 | Shared Address Space for Carrier-Grade NAT (CGNAT) |
+| `127.0.0.0/8` | RFC 1122 | 16,777,216 | Loopback (`127.0.0.1` = `localhost`) |
+| `169.254.0.0/16` | RFC 3927 | 65,536 | Link-Local / APIPA (auto-assigned when DHCP fails) |
+
+### Common CIDR Subnet Sizes
+
+| Prefix | Subnet Mask | Total IPs | Usable Hosts |
+| --- | --- | --- | --- |
+| `/32` | `255.255.255.255` | 1 | 1 (single host route) |
+| `/30` | `255.255.255.252` | 4 | 2 (point-to-point links; `/31` also used per RFC 3021) |
+| `/28` | `255.255.255.240` | 16 | 14 |
+| `/24` | `255.255.255.0` | 256 | 254 |
+| `/16` | `255.255.0.0` | 65,536 | 65,534 |
+| `/8` | `255.0.0.0` | 16,777,216 | 16,777,214 |
+
+### Legacy IPv4 Classes (Historical)
 
 | Class | Address Range | Leading Bits | Networks | Usable Hosts / Network |
 | --- | --- | --- | --- | --- |
@@ -37,6 +56,8 @@ Example: `2001:0db8:85a3:0000:0000:8a2e:0370:7334/64`
 * **Subnet ID (16 bits)**: `0000` — used to subdivide networks within the site.
 * **Interface Identifier (64 bits)**: `0000:8a2e:0370:7334` — uniquely identifies a host interface on the subnet.
 * **Prefix `/64`**: First 64 bits are the network portion (`48 + 16`); remaining 64 bits are the host/interface portion.
+
+> **Note:** Key special IPv6 addresses include `::1/128` (loopback), `fe80::/10` (link-local, required on every IPv6 interface), and `fc00::/7` (Unique Local Addresses / ULA, analogous to RFC 1918 private ranges).
 
 ## Subnetting Calculations
 

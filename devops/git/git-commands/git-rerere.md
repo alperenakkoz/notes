@@ -13,9 +13,27 @@
 # Enable globally for all repositories
 git config --global rerere.enabled true
 
+# Automatically stage files resolved by rerere (optional)
+git config --global rerere.autoUpdate true
+
 # Enable only for the current repository
 git config rerere.enabled true
 ```
+
+## Useful Commands
+
+```bash
+# Show files with recorded resolutions for the current conflict
+git rerere status
+
+# Inspect the diff of the resolution rerere applied
+git rerere diff
+
+# Discard a bad recorded resolution for a file
+git rerere forget <path>
+```
+
+> **Note:** Recorded resolutions are stored locally in `.git/rr-cache` and are not pushed to remote repositories.
 
 ## When to Use
 

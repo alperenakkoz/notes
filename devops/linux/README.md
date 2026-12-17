@@ -1,5 +1,7 @@
 # Linux
 
+Core Linux administration concepts and commands covering the file system, storage, boot targets, shells, `systemd`, logging, and task scheduling.
+
 ## Distros
 
 <figure><img src="https://miro.medium.com/v2/resize:fit:770/1*1D1L1Gll8x3NfLfI3hMd1g.png" alt="" height="481" width="700"><figcaption><p><a href="https://en.wikipedia.org/wiki/List_of_Linux_distributions">List of Linux distributions — Wikipedia</a></p></figcaption></figure>
@@ -28,11 +30,11 @@ file a.txt
 
 ```bash
 # Show details about existing swap space
-swapon -s
+swapon --show
 cat /proc/swaps
 
-# View RAM and swap usage (in MB)
-free -m
+# View RAM and swap usage (human-readable)
+free -h
 
 # Disable swap
 sudo swapoff /path/to/swapfile
@@ -44,7 +46,7 @@ sudo mkswap /path/to/swapfile
 sudo swapon /path/to/swapfile
 ```
 
-> **Info:** Ideal swap size depends on system RAM and whether hibernation is used.
+> **Note:** Ideal swap size depends on system RAM and whether hibernation is used. Many modern distributions (such as Fedora and Ubuntu) also use **zram** (compressed swap in RAM) by default or alongside a swap file.
 
 ## Disk Quotas
 
@@ -56,17 +58,28 @@ Disk quotas prevent individual users or groups from monopolizing disk space and 
 
 <figure><img src="https://miro.medium.com/v2/resize:fit:699/1*JQ87J-ezIWHe9P01lu6eEw.png" alt="" height="506" width="635"><figcaption><p><a href="https://www.enablegeek.com/tutorial/linux-understanding-the-boot-process/">Linux: Understanding the boot process — EnableGeek</a></p></figcaption></figure>
 
-## Runlevels
+## Runlevels & `systemd` Targets
 
 <figure><img src="https://miro.medium.com/v2/resize:fit:770/1*ZAHWWUiqqBWXdWcKgbJ5QQ.png" alt="" height="399" width="700"><figcaption><p><a href="https://www.geeksforgeeks.org/run-levels-linux/">Run Levels in Linux — GeeksforGeeks</a></p></figcaption></figure>
 
-Runlevels 3 and 5 are both multi-user modes, with runlevel 5 adding a graphical interface (GUI). To boot into CLI-only mode (runlevel 3 / `multi-user.target`):
+Modern Linux distributions use `systemd` **targets** instead of legacy SysVinit runlevels.
+
+| SysV Runlevel | `systemd` Target | Description |
+| --- | --- | --- |
+| `0` | `poweroff.target` | Halt / shut down the system |
+| `1` | `rescue.target` | Single-user rescue mode |
+| `3` | `multi-user.target` | Multi-user CLI mode (no GUI) |
+| `5` | `graphical.target` | Multi-user mode with GUI |
+| `6` | `reboot.target` | Reboot the system |
 
 ```bash
-# Switch at runtime
-sudo init 3
+# Check the current default target
+systemctl get-default
 
-# Set permanently (systemd)
+# Switch to CLI-only mode at runtime (legacy equivalent: sudo init 3)
+sudo systemctl isolate multi-user.target
+
+# Set CLI-only mode permanently
 sudo systemctl set-default multi-user.target
 ```
 
@@ -96,13 +109,15 @@ sudo usermod --shell /bin/bash "$USER"
 chsh -s /bin/bash "$USER"
 ```
 
-## Shell Configuration Files
+### Shell Configuration Files
 
-- `~/.bashrc` — Executed for interactive non-login Bash shells (e.g., opening a new terminal tab).
-- `~/.bash_profile` — Executed for Bash login shells (e.g., SSH or TTY login); typically sources `~/.bashrc`.
-- `~/.profile` — Generic login shell configuration read by POSIX-compatible shells when `~/.bash_profile` is absent.
+| File | When It Runs |
+| --- | --- |
+| `~/.bashrc` | Interactive non-login Bash shells (e.g., opening a new terminal tab). |
+| `~/.bash_profile` | Bash login shells (e.g., SSH or TTY login); typically sources `~/.bashrc`. |
+| `~/.profile` | Generic login shell configuration read by POSIX-compatible shells when `~/.bash_profile` is absent. |
 
-[Difference Between .bashrc, .bash_profile, and .profile — TutorialsPoint](https://www.tutorialspoint.com/difference-between-bashrc-bash-profile-and-profile)
+- [Difference Between .bashrc, .bash_profile, and .profile — TutorialsPoint](https://www.tutorialspoint.com/difference-between-bashrc-bash-profile-and-profile)
 
 ## Logical Volume Manager (LVM)
 
@@ -110,50 +125,60 @@ chsh -s /bin/bash "$USER"
 
 ```bash
 # Physical Volumes (PV)
-pvcreate /dev/sdb1
-pvdisplay
-pvscan
-pvremove /dev/sdb1
+sudo pvcreate /dev/sdb1
+sudo pvdisplay
+sudo pvscan
+sudo pvremove /dev/sdb1
 
 # Volume Groups (VG)
-vgcreate VG_NAME /dev/sdb1
-vgdisplay
-vgremove VG_NAME
+sudo vgcreate VG_NAME /dev/sdb1
+sudo vgdisplay
+sudo vgremove VG_NAME
 
 # Logical Volumes (LV)
-lvcreate -L 100M -n LV_NAME VG_NAME
-lvcreate --name LV_NAME -l 50%FREE VG_NAME
-lvdisplay
-lvremove /dev/VG_NAME/LV_NAME
+sudo lvcreate -L 100M -n LV_NAME VG_NAME
+sudo lvcreate --name LV_NAME -l 50%FREE VG_NAME
+sudo lvdisplay
+sudo lvremove /dev/VG_NAME/LV_NAME
 
 # Create a file system
-mkfs.ext4 /dev/VG_NAME/LV_NAME
+sudo mkfs.ext4 /dev/VG_NAME/LV_NAME
 
 # Mount the logical volume
-mount /dev/VG_NAME/LV_NAME /mnt/lvm-mount/
+sudo mount /dev/VG_NAME/LV_NAME /mnt/lvm-mount/
 ```
 
-## Archives
+## Archives (`tar`)
+
+| Flag | Meaning |
+| --- | --- |
+| `-c` | Create a new archive |
+| `-x` | Extract an archive |
+| `-t` | List archive contents |
+| `-v` | Verbose output |
+| `-f` | Archive filename |
+| `-z` / `-J` / `--zstd` | Compress with gzip (`.gz`), xz (`.xz`), or zstd (`.zst`) |
 
 ```bash
-# Create a new archive (create, verbose, filename)
+# Create an uncompressed archive
 tar -cvf archive.tar file1 directory1
 
-# Extract an archive (extract, verbose, filename)
-tar -xvf archive.tar
-
-# List archive contents (list, verbose, filename)
-tar -tvf archive.tar
-
-# Create a gzip-compressed archive (create, gzip, verbose, filename)
+# Create a gzip- or zstd-compressed archive
 tar -czvf archive.tar.gz file1 directory1
+tar --zstd -cvf archive.tar.zst file1 directory1
+
+# Extract an archive (modern tar auto-detects compression)
+tar -xvf archive.tar.gz
+
+# List archive contents without extracting
+tar -tvf archive.tar.gz
 ```
 
 ## Systemctl
 
 `systemctl` is the command-line tool used to manage `systemd` services and units. Services are background processes that provide system and application functionality.
 
-[How To Use Systemctl to Manage Systemd Services and Units — DigitalOcean](https://www.digitalocean.com/community/tutorials/how-to-use-systemctl-to-manage-systemd-services-and-units)
+- [How To Use Systemctl to Manage Systemd Services and Units — DigitalOcean](https://www.digitalocean.com/community/tutorials/how-to-use-systemctl-to-manage-systemd-services-and-units)
 
 ```bash
 sudo systemctl start <name>
@@ -161,11 +186,15 @@ sudo systemctl stop <name>
 sudo systemctl restart <name>
 sudo systemctl reload <name>
 
-sudo systemctl enable <name>
-sudo systemctl disable <name>
+# Enable on boot (add --now to also start immediately)
+sudo systemctl enable --now <name>
+sudo systemctl disable --now <name>
 
 sudo systemctl status <name>
 sudo systemctl list-units --type=service --state=inactive
+
+# Reload unit files after editing them
+sudo systemctl daemon-reload
 
 sudo systemctl mask <name>
 sudo systemctl unmask <name>
@@ -177,13 +206,19 @@ sudo systemctl unmask <name>
 
 Centralized logging collected by `systemd-journald` and queried with `journalctl`.
 
-[How To Use Journalctl to View and Manipulate Systemd Logs — DigitalOcean](https://www.digitalocean.com/community/tutorials/how-to-use-journalctl-to-view-and-manipulate-systemd-logs)
+- [How To Use Journalctl to View and Manipulate Systemd Logs — DigitalOcean](https://www.digitalocean.com/community/tutorials/how-to-use-journalctl-to-view-and-manipulate-systemd-logs)
 
 <figure><img src="https://miro.medium.com/v2/resize:fit:716/1*VKKI0MINDA1fuvkslh8kyw.jpeg" alt="" height="283" width="651"><figcaption></figcaption></figure>
 
 ```bash
 # Filter logs by unit (-u) and time range
 journalctl -u nginx.service --since yesterday --until now
+
+# Follow logs in real time (-f) showing the last 50 lines (-n)
+journalctl -u nginx.service -n 50 -f
+
+# Show logs from the current boot only
+journalctl -b
 
 # Filter by priority level (-p): shows err (3) through emerg (0)
 journalctl -p err
@@ -203,8 +238,10 @@ crontab -l
 crontab -e
 ```
 
+> **Tip:** On `systemd`-based systems, **systemd timers** (`systemctl list-timers`) are a modern alternative to `cron` with built-in `journald` logging, dependency ordering, and missed-run catch-up (`Persistent=true`).
+
 ## Alternatives
 
 The `alternatives` (or `update-alternatives` on Debian/Ubuntu) command manages symbolic links that determine the default version of a command when multiple versions are installed (e.g., Java, Python, or text editors).
 
-[alternatives Command in Linux — TutorialsPoint](https://www.tutorialspoint.com/unix_commands/alternatives.htm)
+- [alternatives Command in Linux — TutorialsPoint](https://www.tutorialspoint.com/unix_commands/alternatives.htm)

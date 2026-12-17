@@ -1,24 +1,34 @@
 # Helm
 
-**Helm** is a package manager for Kubernetes that manages **Charts**—packages of pre-configured Kubernetes resources consisting of:
+**Helm** is the package manager for Kubernetes. It packages pre-configured Kubernetes resources into **Charts**—reusable bundles consisting of:
 
 - A package description (`Chart.yaml`)
-- One or more templates that render Kubernetes manifest files
+- Default configuration (`values.yaml`)
+- Go templates (`templates/`) that render into Kubernetes manifests
 
-Sources: [Helm Docs — Charts](https://helm.sh/docs/topics/charts/) | [freeCodeCamp — What is a Helm Chart?](https://www.freecodecamp.org/news/what-is-a-helm-chart-tutorial-for-kubernetes-beginners/) | [Helm GitHub README](https://github.com/helm/helm/blob/main/README.md)
+Sources: [Helm Docs — Charts](https://helm.sh/docs/topics/charts/) | [Helm OCI Registries](https://helm.sh/docs/topics/registries/) | [Helm GitHub](https://github.com/helm/helm)
 
-Use Helm to:
+## Why Use Helm?
 
-- Find and deploy [popular software packaged as Helm Charts](https://artifacthub.io/packages/search?kind=0)
-- Share your own applications as Helm Charts
-- Create reproducible builds of Kubernetes applications
-- Manage templated Kubernetes manifests cleanly
-- Track, upgrade, and roll back Helm releases
+- Discover and deploy [community and vendor software packaged as Helm Charts](https://artifacthub.io/packages/search?kind=0)
+- Package and share your own applications across environments (dev, staging, prod)
+- Create reproducible, versioned releases of Kubernetes applications
+- Manage templated manifests cleanly with `values.yaml` overrides
+- Track, upgrade, diff, and roll back Kubernetes releases
+
+## Helm Versions (v3 vs. v4)
+
+| Version | Status | Highlights |
+| --- | --- | --- |
+| **Helm 4** *(released Nov 2025)* | Current GA | Defaults to **Server-Side Apply (SSA)** for installs, adds **WebAssembly (Wasm) plugins**, requires post-renderers as registered plugins, and enhances OCI digest & caching support. Existing Chart API `v2` charts remain compatible. |
+| **Helm 3** | Maintenance *(feature freeze Sept 2026; EOL Feb 2027)* | Widely deployed; client-side 3-way merge apply. Plan migrations to Helm 4 for CLI/SDK and CI/CD pipelines. |
+
+> **Note:** Existing Helm 3 charts (`apiVersion: v2` in `Chart.yaml`) work in Helm 4 without rewriting templates, though some CLI flags, plugins, and SDK calls changed.
 
 ## Chart Directory Structure
 
 ```text
-wordpress/
+my-app/
   Chart.yaml          # Metadata about the chart
   LICENSE             # OPTIONAL: Plain text license file
   README.md           # OPTIONAL: Human-readable README
@@ -32,46 +42,71 @@ wordpress/
 
 ## `Chart.yaml` Reference
 
+| Field | Required | Description |
+| --- | --- | --- |
+| `apiVersion` | Yes | Chart API version (`v2` for Helm 3 & 4). |
+| `name` | Yes | Name of the chart. |
+| `version` | Yes | SemVer 2 version of the chart itself (e.g., `1.2.0`). |
+| `appVersion` | No | Version of the application packaged by the chart (quote as a string, e.g., `"2.4.1"`). |
+| `type` | No | `application` *(default)* or `library` (provides reusable template helpers only). |
+| `kubeVersion` | No | SemVer range of compatible Kubernetes versions (e.g., `>=1.30.0-0`). |
+| `dependencies` | No | List of subcharts (`name`, `version`, `repository`, `condition`, `tags`, `alias`). |
+| `deprecated` | No | Boolean marking whether the chart is deprecated. |
+
 ```yaml
-apiVersion: The chart API version (required)
-name: The name of the chart (required)
-version: A SemVer 2 version (required)
-kubeVersion: A SemVer range of compatible Kubernetes versions (optional)
-description: A single-sentence description of this project (optional)
-type: The type of the chart (optional)
-keywords:
-  - A list of keywords about this project (optional)
-home: The URL of this project's home page (optional)
-sources:
-  - A list of URLs to source code for this project (optional)
-dependencies: # A list of the chart requirements (optional)
-  - name: The name of the chart (nginx)
-    version: The version of the chart ("1.2.3")
-    repository: (optional) The repository URL ("https://example.com/charts") or alias ("@repo-name")
-    condition: (optional) A YAML path resolving to a boolean, used for enabling/disabling charts (e.g. subchart1.enabled)
-    tags: # (optional)
-      - Tags can be used to group charts for enabling/disabling together
-    import-values: # (optional)
-      - ImportValues holds the mapping of source values to parent key to be imported
-    alias: (optional) Alias to be used for the chart (useful when adding the same chart multiple times)
-maintainers: # (optional)
-  - name: The maintainer's name (required for each maintainer)
-    email: The maintainer's email (optional for each maintainer)
-    url: A URL for the maintainer (optional for each maintainer)
-icon: A URL to an SVG or PNG image to be used as an icon (optional)
-appVersion: The version of the app that this contains (optional; quotes recommended)
-deprecated: Whether this chart is deprecated (optional, boolean)
-annotations:
-  example: A list of annotations keyed by name (optional)
+apiVersion: v2
+name: my-app
+description: A Helm chart for my-app
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+kubeVersion: ">=1.30.0-0"
+dependencies:
+  - name: redis
+    version: "20.x.x"
+    repository: "oci://registry-1.docker.io/bitnamicharts"
+    condition: redis.enabled
+```
+
+## OCI Registries vs. Classic Chart Repositories
+
+Modern Helm workflows increasingly distribute charts via **OCI-compliant container registries** (`oci://...`, such as GHCR, ECR, GAR, ACR, or Docker Hub) rather than traditional HTTP `index.yaml` chart repositories—reusing the same registry auth, signing, and mirroring infrastructure as container images.
+
+```bash
+# Authenticate to an OCI registry (Helm 4 takes the registry hostname)
+helm registry login ghcr.io -u <username>
+
+# Package and push a chart to an OCI registry
+helm package ./my-app
+helm push my-app-0.1.0.tgz oci://ghcr.io/my-org/charts
+
+# Install or upgrade directly from an OCI registry (no `helm repo add` needed)
+helm upgrade --install my-release oci://ghcr.io/my-org/charts/my-app \
+  --version 0.1.0 \
+  --namespace prod --create-namespace \
+  -f values-prod.yaml
 ```
 
 ## Common Helm Commands
 
 ```bash
+# Classic chart repositories
 helm search hub wordpress
 helm repo add <name> <url>
+helm repo update
 helm search repo <name>
-helm install happy-panda bitnami/wordpress
-helm list
-helm uninstall happy-panda
+
+# Render templates locally without installing (useful for debugging / GitOps)
+helm template my-release ./my-app -f values-prod.yaml
+
+# Install or idempotently upgrade a release
+helm upgrade --install my-release ./my-app -n default -f values.yaml
+
+# Inspect releases, history, and roll back
+helm list -A
+helm history my-release
+helm rollback my-release 1
+
+# Uninstall a release
+helm uninstall my-release
 ```

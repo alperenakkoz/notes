@@ -1,20 +1,23 @@
 # Pipeline Artifacts
 
-**Pipeline artifacts** are files or packages produced by a CI/CD pipeline (such as compiled binaries, container images, test reports, or packages).
+**Pipeline artifacts** are files or packages produced by a CI/CD pipeline—such as compiled binaries, container images, Helm charts, SBOMs, test reports, or language packages.
 
 ## Artifact Storage
 
-An **artifact repository** acts as both a source of dependencies needed during a build and a destination for build outputs ready to be deployed to testing, staging, or production environments.
+An **artifact repository** acts as both a source of dependencies needed during a build and a destination for build outputs ready to be promoted to testing, staging, or production environments.
 
 Key capabilities:
 * Fully traceable builds
 * Artifact search and metadata lookup
 * Artifact promotion and lifecycle management
 
-Repository categories:
-* **Local repository**: Stores internally built packages and artifacts.
-* **Remote repository**: Proxies and caches external repositories (often split into immutable **Release** and mutable **Snapshot** repositories).
-* **Virtual repository**: Aggregates multiple local and remote repositories behind a single URL.
+### Repository Categories
+
+| Repository Type | Role |
+| --- | --- |
+| **Local** | Stores internally built packages and artifacts (often split into immutable **Release** and mutable **Snapshot** repositories). |
+| **Remote (Proxy)** | Proxies and caches external public registries to improve build speed and reliability. |
+| **Virtual (Group)** | Aggregates multiple local and remote repositories behind a single unified URL. |
 
 ## Artifact Management Tools
 
@@ -35,19 +38,15 @@ Tools like Maven identify dependencies using **GAV** coordinates:
 
 ### Common Tools
 
-Self-hosted / general-purpose:
-* JFrog Artifactory
-* Sonatype Nexus Repository
-* GitLab Package Registry
-* NuGet
+| Category | Tools |
+| --- | --- |
+| **Self-hosted / Universal** | JFrog Artifactory, Sonatype Nexus Repository, Harbor (OCI/containers) |
+| **Platform-integrated** | GitHub Packages & Container Registry (`ghcr.io`), GitLab Package & Container Registry |
+| **Cloud-managed** | AWS CodeArtifact, Amazon ECR, Google Artifact Registry, Azure Artifacts / ACR |
+| **Ecosystem-specific** | Docker Hub, NuGet, npm, PyPI |
 
-Cloud-hosted:
-* AWS CodeArtifact
-* GitHub Packages
-* Docker Hub
+## Container & OCI Registries
 
-## Docker Registry
+A **container registry** (such as Docker Hub, `ghcr.io`, ECR, or Harbor) stores container images organized into repositories, where each repository holds tagged versions (and immutable SHA-256 digests) of an image. Modern **OCI-compliant registries** can also store non-image artifacts such as Helm charts, WebAssembly modules, SBOMs, and cryptographic signatures.
 
-A **Docker registry** stores container images organized into repositories, where each repository holds tagged versions of an image.
-
-Integrated with CI/CD, a commit to version control triggers the pipeline to build and push a new image to the registry, making it immediately available for deployment across servers or clusters.
+Integrated with CI/CD, a commit to version control triggers the pipeline to build, scan, sign, and push a new image to the registry, making it immediately available for deployment across servers or clusters.

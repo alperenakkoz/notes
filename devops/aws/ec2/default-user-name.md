@@ -1,12 +1,5 @@
 # Default User Names
 
-When connecting via **AWS Systems Manager Session Manager**, you start as `ssm-user`. Switch to the default OS user when needed to run user-specific commands:
-
-```bash
-whoami # ssm-user
-sudo su - ec2-user
-```
-
 ## Default User Names by AMI
 
 | Operating System / AMI | Default User |
@@ -20,3 +13,14 @@ sudo su - ec2-user
 | **Ubuntu** | `ubuntu` |
 | **Oracle Linux** | `ec2-user` |
 | **Bitnami** | `bitnami` |
+
+---
+
+## Connecting via SSM Session Manager
+
+When connecting through **AWS Systems Manager Session Manager**, your shell starts as `ssm-user` rather than the AMI's default user. Switch to the default OS user when you need to run user-specific commands:
+
+```bash
+whoami # ssm-user
+sudo su - ec2-user
+```

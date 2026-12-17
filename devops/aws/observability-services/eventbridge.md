@@ -2,19 +2,33 @@
 
 **Amazon EventBridge** is a serverless event bus service that connects AWS services, custom applications, and third-party SaaS providers using a decoupled **publish-subscribe** model. It supports event filtering, routing, transformation, archiving, and replay.
 
+---
+
+## Core EventBridge Capabilities
+
+| Capability | Pattern | Key Characteristics | Best For |
+| --- | --- | --- | --- |
+| **Event Buses & Rules** | Many-to-many pub/sub | Content-based pattern matching; up to 300 rules/bus, 5 targets/rule; archiving & replay | Event-driven routing across AWS services, custom apps, and SaaS partners |
+| **EventBridge Scheduler** | Serverless cron / one-time scheduler | **Millions** of schedules, **time zone & DST** awareness, flexible time windows, 270+ AWS targets | Large-scale recurring or one-time scheduled invocations |
+| **EventBridge Pipes** | Point-to-point integration | Connects 1 producer directly to 1 target with optional filtering, batching, and enrichment | Connecting queues/streams (SQS, Kinesis, DynamoDB Streams, MSK, MQ) to targets without glue code |
+
+---
+
 ## Anatomy of an Event
 
 Every EventBridge event shares a standard top-level JSON envelope, while the `detail` object varies by service:
 
-* **`version`**: Defaults to `"0"`.
-* **`id`**: Unique event identifier.
-* **`detail-type`**: Describes the event type and structure of `detail`.
-* **`source`**: Service or application that emitted the event (e.g., `aws.ec2`).
-* **`account`**: 12-digit AWS account ID.
-* **`time`**: Event timestamp (UTC).
-* **`region`**: AWS Region where the event originated.
-* **`resources`**: Array of ARNs involved in the event.
-* **`detail`**: Service-specific JSON payload.
+| Field | Description |
+| --- | --- |
+| `version` | Defaults to `"0"` |
+| `id` | Unique event identifier |
+| `detail-type` | Describes the event type and structure of `detail` |
+| `source` | Service or application that emitted the event (e.g., `aws.ec2`) |
+| `account` | 12-digit AWS account ID |
+| `time` | Event timestamp (UTC) |
+| `region` | AWS Region where the event originated |
+| `resources` | Array of ARNs involved in the event |
+| `detail` | Service-specific JSON payload |
 
 ```json
 {
@@ -37,28 +51,7 @@ Every EventBridge event shares a standard top-level JSON envelope, while the `de
 
 ---
 
-## Scheduled Expressions & EventBridge Scheduler
-
-* **EventBridge Rules (Cron/Rate)**: Serverless schedules running in **UTC** with **1-minute** minimum precision (up to 300 rules per event bus):
-  * **Cron Expressions**: 6 fields (`Minutes`, `Hours`, `Day-of-month`, `Month`, `Day-of-week`, `Year`).
-  * **Rate Expressions**: Simple fixed intervals (`minute(s)`, `hour(s)`, or `day(s)`).
-* **EventBridge Scheduler**: Purpose-built serverless scheduler supporting **millions** of one-time or recurring schedules, **time zone** and daylight-saving awareness, flexible time windows, and direct invocation of 270+ AWS services.
-
----
-
-## EventBridge Pipes
-
-Point-to-point integration connecting event producers (**SQS**, **Kinesis Data Streams**, **DynamoDB Streams**, **Amazon MSK**, **Amazon MQ**) directly to targets with optional **filtering**, **batching**, and **enrichment** (Lambda, Step Functions, API Gateway, API Destinations) without writing glue code.
-
----
-
-## CloudTrail Events
-
-For AWS API calls not natively emitted as EventBridge events, enabling **AWS CloudTrail** lets EventBridge match them using `"detail-type": ["AWS API Call via CloudTrail"]` (events larger than 256 KB are not delivered).
-
----
-
-## Event Patterns
+## Event Patterns & Content-Based Filtering
 
 Event patterns filter which events match a rule and get routed to targets. Example matching terminated EC2 instances:
 
@@ -72,14 +65,16 @@ Event patterns filter which events match a rule and get routed to targets. Examp
 }
 ```
 
-### Common Content-Based Matching Operators
+### Content-Based Matching Operators
 
-* **Prefix**: `{ "region": [{ "prefix": "ca-" }] }`
-* **Exists**: `{ "c-count": [{ "exists": false }] }`
-* **Anything-but**: `{ "state": [{ "anything-but": ["stopped", "overloaded"] }] }`
-* **Empty / Null**: `{ "eventVersion": [""] }` or `{ "responseElements": [null] }`
-* **Numeric**: `{ "x-limit": [{ "numeric": [">", 0, "<=", 5] }] }`
-* **CIDR (IPv4/IPv6)**: `{ "source-ip": [{ "cidr": "10.0.0.0/24" }] }`
+| Operator | Example |
+| --- | --- |
+| **Prefix** | `{ "region": [{ "prefix": "ca-" }] }` |
+| **Exists** | `{ "c-count": [{ "exists": false }] }` |
+| **Anything-but** | `{ "state": [{ "anything-but": ["stopped", "overloaded"] }] }` |
+| **Empty / Null** | `{ "eventVersion": [""] }` or `{ "responseElements": [null] }` |
+| **Numeric** | `{ "x-limit": [{ "numeric": [">", 0, "<=", 5] }] }` |
+| **CIDR (IPv4/IPv6)** | `{ "source-ip": [{ "cidr": "10.0.0.0/24" }] }` |
 
 Combined example:
 
@@ -96,29 +91,59 @@ Combined example:
 
 ---
 
-## EventBridge Rules & Input Transformation
+## Rules & Input Transformation
 
-Each rule can route matching events to **up to 5 targets** (e.g., AWS Lambda, SQS, SNS, Kinesis Data Firehose, ECS Tasks, Step Functions, API Destinations).
+Each rule can route matching events to **up to 5 targets** (e.g., AWS Lambda, SQS, SNS, Amazon Data Firehose, ECS Tasks, Step Functions, API Destinations).
 
-**Configure Input** controls the payload sent to a target:
-* **Matched Event**: Passes the full event JSON.
-* **Part of the Matched Event**: Passes a JSONPath subset (e.g., `$.detail`).
-* **Constant (JSON Text)**: Sends static JSON (e.g., `{"Success": true}`).
-* **Input Transformer**: Maps event fields to custom variables and renders a formatted JSON or string template (reserved variable names: `aws.events.rule-arn`, `aws.events.rule-name`, `aws.events.event`).
+**Configure Input** controls the payload delivered to each target:
+
+| Input Option | Behavior |
+| --- | --- |
+| **Matched Event** | Passes the full event JSON unchanged |
+| **Part of the Matched Event** | Passes a JSONPath subset (e.g., `$.detail`) |
+| **Constant (JSON Text)** | Sends static JSON (e.g., `{"Success": true}`) |
+| **Input Transformer** | Maps event fields to custom variables and renders a formatted JSON or string template *(reserved variable names: `aws.events.rule-arn`, `aws.events.rule-name`, `aws.events.event`)* |
 
 ---
 
-## Partner Event Sources & Schema Registry
+## Scheduled Rules vs. EventBridge Scheduler
 
-* **Partner Event Sources**: Receive events directly from integrated SaaS providers (e.g., Datadog, Zendesk, Auth0, Shopify) into a partner event bus. ([SaaS Integrations Docs](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html))
+| Feature | EventBridge Scheduled Rules | EventBridge Scheduler |
+| --- | --- | --- |
+| **Schedule Types** | Recurring **Cron** (6 fields: `Minutes`, `Hours`, `Day-of-month`, `Month`, `Day-of-week`, `Year`) or **Rate** (`minute(s)`, `hour(s)`, `day(s)`) | **One-time** or recurring schedules |
+| **Scale** | Up to **300 rules** per event bus | **Millions** of schedules |
+| **Time Zones & DST** | **UTC only** (1-minute minimum precision) | Full **time zone** & daylight-saving awareness + flexible time windows |
+| **Targets** | Standard EventBridge targets | Direct invocation of **270+ AWS services** |
+
+---
+
+## EventBridge Pipes
+
+Point-to-point integration connecting event producers directly to targets without writing custom glue code:
+
+```text
+[ Source ] --> [ Filtering (optional) ] --> [ Enrichment (optional) ] --> [ Target ]
+```
+
+* **Supported Sources**: **Amazon SQS**, **Kinesis Data Streams**, **DynamoDB Streams**, **Amazon MSK**, **Amazon MQ**.
+* **Processing**: Optional **filtering**, **batching**, and **enrichment** (via AWS Lambda, Step Functions, API Gateway, or API Destinations).
+
+---
+
+## CloudTrail Integration, SaaS Partners & Schema Registry
+
+* **AWS CloudTrail Events**: For AWS API calls not natively emitted as EventBridge events, enabling **AWS CloudTrail** allows EventBridge to match them via `"detail-type": ["AWS API Call via CloudTrail"]` *(events larger than **256 KB** are not delivered)*.
+* **Partner Event Sources**: Receive events directly from integrated SaaS providers (e.g., Datadog, Zendesk, Auth0, Shopify) into a dedicated partner event bus ([SaaS Integrations Docs](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html)).
 * **Schema Registry**: Discovers, stores, and versions OpenAPI/JSON schemas for events on your event bus, and generates **code bindings** (Java, Python, TypeScript, Go) downloadable via the AWS Console or AWS Toolkit for VS Code.
 
 ---
 
 ## Key Limits & Quotas
 
-* **Event Buses**: Up to **100** per account per Region.
-* **Rules**: Up to **300 rules** per event bus.
-* **Targets**: Up to **5 targets** per rule.
-* **Connections / API Destinations**: Up to **3,000** each per account.
-* **PutEvents Throughput**: 2,500–10,000 requests/second depending on Region (soft quota).
+| Resource / Operation | Quota |
+| --- | --- |
+| **Event Buses** | Up to **100** per account per Region |
+| **Rules** | Up to **300 rules** per event bus |
+| **Targets** | Up to **5 targets** per rule |
+| **Connections / API Destinations** | Up to **3,000** each per account |
+| **PutEvents Throughput** | **2,500–10,000 requests/second** depending on Region (soft quota) |
